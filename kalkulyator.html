@@ -211,7 +211,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
             <div class="q"><span class="ql">Что сейчас в квартире</span>
               <div class="opts" role="radiogroup">
                 <label class="op"><input type="radio" name="state" value="concrete" id="st1" checked><span class="dot"></span><span class="t">Бетон, без отделки</span><span class="p"></span><span class="d">делаем всё с нуля</span></label>
-                <label class="op"><input type="radio" name="state" value="whitebox" id="st2"><span class="dot"></span><span class="t">White box</span><span class="p"></span><span class="d">штукатурку и стяжку застройщика проверяем и обычно сохраняем</span></label>
+                <label class="op"><input type="radio" name="state" value="whitebox" id="st2"><span class="dot"></span><span class="t">White box (предчистовая от застройщика)</span><span class="p"></span><span class="d">стены и пол уже выровнены — проверяем и обычно сохраняем</span></label>
                 <label class="op"><input type="radio" name="state" value="secondary" id="st3"><span class="dot"></span><span class="t">Вторичка, старая отделка</span><span class="p" data-rate="demolition" data-u="м²"></span><span class="d">добавится демонтаж</span></label>
               </div></div>
           </div>
@@ -248,8 +248,8 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
             <div class="q"><span class="ql">Потолки</span>
               <div class="opts" role="radiogroup">
                 <label class="op"><input type="radio" name="ceiling" value="stretch" id="c1"><span class="dot"></span><span class="t">Натяжные</span><span class="p" data-rate="ceilStretch" data-u="м²"></span><span class="d">быстро и ровно</span></label>
-                <label class="op"><input type="radio" name="ceiling" value="gkl" id="c2" checked><span class="dot"></span><span class="t">ГКЛ под покраску</span><span class="p" data-rate="ceilGkl" data-u="м²"></span><span class="d">скрытые карнизы, точечный свет</span></label>
-                <label class="op"><input type="radio" name="ceiling" value="complex" id="c3"><span class="dot"></span><span class="t">ГКЛ многоуровневый</span><span class="p" data-rate="ceilComplex" data-u="м²"></span><span class="d">теневой профиль, подсветка</span></label>
+                <label class="op"><input type="radio" name="ceiling" value="gkl" id="c2" checked><span class="dot"></span><span class="t">Гипсокартон под покраску</span><span class="p" data-rate="ceilGkl" data-u="м²"></span><span class="d">скрытые карнизы, точечный свет</span></label>
+                <label class="op"><input type="radio" name="ceiling" value="complex" id="c3"><span class="dot"></span><span class="t">Многоуровневый гипсокартон</span><span class="p" data-rate="ceilComplex" data-u="м²"></span><span class="d">ступени, скрытая подсветка</span></label>
               </div></div>
           </div>
         </div>
@@ -261,9 +261,9 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
               <div class="opts" role="radiogroup">
                 <label class="op"><input type="radio" name="tile" value="std" id="t1"><span class="dot"></span><span class="t">Стандартный формат</span><span class="p" data-rate="tileStd" data-u="м²"></span><span class="d">до 30×60</span></label>
                 <label class="op"><input type="radio" name="tile" value="large" id="t2" checked><span class="dot"></span><span class="t">Крупный формат 60×120</span><span class="p" data-rate="tileLarge" data-u="м²"></span><span class="d">меньше швов, ровная раскладка</span></label>
-                <label class="op"><input type="radio" name="tile" value="xl" id="t3"><span class="dot"></span><span class="t">120×60 и больше, запил 45°</span><span class="p" data-rate="tileXL" data-u="м²"></span><span class="d">углы без раскладки, ниши</span></label>
+                <label class="op"><input type="radio" name="tile" value="xl" id="t3"><span class="dot"></span><span class="t">Очень крупная, 120×60 и больше</span><span class="p" data-rate="tileXL" data-u="м²"></span><span class="d">аккуратные углы без торцов, ниши</span></label>
               </div></div>
-            <div class="step-row"><span class="tx">Инсталляции<small data-rate="installation" data-u="шт"></small></span>
+            <div class="step-row"><span class="tx">Подвесной унитаз (скрытый бачок)<small data-rate="installation" data-u="шт"></small></span>
               <div class="step-in"><button type="button" data-step="-1" data-for="installations" aria-label="Меньше">−</button><input id="installations" type="number" min="0" max="6" value="1" aria-label="Инсталляции"><button type="button" data-step="1" data-for="installations" aria-label="Больше">+</button></div></div>
             <label class="sw"><span class="tx">Душевой трап<small>душ без поддона</small></span><input type="checkbox" id="drain"><span class="tr"></span></label>
             <label class="sw"><span class="tx">Кухонный фартук плиткой<small>около 3 м²</small></span><input type="checkbox" id="backsplash" checked><span class="tr"></span></label>
@@ -274,13 +274,13 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
         <div class="kb">
           <div class="kb-h"><span class="num">06</span><h2>Электрика, двери, плинтусы</h2></div>
           <div class="kb-b">
-            <div class="q"><span class="ql">Сколько электроточек</span>
+            <div class="q"><span class="ql">Сколько розеток и светильников</span>
               <div class="opts" role="radiogroup">
                 <label class="op"><input type="radio" name="electric" value="std" id="e1"><span class="dot"></span><span class="t">Стандарт</span><span class="p">≈ 1,4 на м²</span><span class="d">розетки и свет по нормам</span></label>
                 <label class="op"><input type="radio" name="electric" value="ext" id="e2" checked><span class="dot"></span><span class="t">Расширенная</span><span class="p">≈ 1,7 на м²</span><span class="d">розетки у кровати, на кухне, под технику</span></label>
                 <label class="op"><input type="radio" name="electric" value="project" id="e3"><span class="dot"></span><span class="t">По электропроекту</span><span class="p">≈ 2,1 на м²</span><span class="d">сценарии света, умный дом</span></label>
               </div>
-              <p class="hint">Точка — <span data-rate="elPoint" data-u="шт"></span>, включая штробу, кабель и подрозетник.</p></div>
+              <p class="hint">Точка — это розетка, выключатель или светильник: <span data-rate="elPoint" data-u="шт"></span> с проводом.</p></div>
             <div class="step-row"><span class="tx">Подсветка лентой<small data-rate="ledStrip" data-u="м"></small></span>
               <div class="step-in"><button type="button" data-step="-2" data-for="led" aria-label="Меньше">−</button><input id="led" type="number" min="0" value="6" aria-label="Подсветка, м"><button type="button" data-step="2" data-for="led" aria-label="Больше">+</button></div></div>
             <div class="cols">
@@ -299,7 +299,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
         <dl>
           <div><dt>Материалы</dt><dd id="rMat">—</dd></div>
           <div><dt>Срок</dt><dd id="rDays">—</dd></div>
-          <div><dt>Оплата</dt><dd id="rActs">—</dd></div>
+          <div><dt>Платежей</dt><dd id="rActs">—</dd></div>
         </dl>
         <div class="list" id="rStages"></div>
         <div class="foot">
@@ -353,7 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('rPer').textContent = `≈ ${fmt(r.perM2)} ₽ за м² · ${r.input.area} м²`;
     $('rMat').textContent = 'отдельно';
     $('rDays').textContent = `${r.days}–${r.days + 15} дн.`;
-    $('rActs').textContent = `${r.acts} актов`;
+    $('rActs').textContent = `${r.acts}, по этапам`;
     $('vFlat').textContent = `${r.input.area} м² · ${radio('rooms') === '4' ? '4+' : radio('rooms')}-комн.`;
     const open = [...document.querySelectorAll('.rs[open]')].map(d => d.dataset.n);
     $('rStages').innerHTML = r.stages.map(s => `

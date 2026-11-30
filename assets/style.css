@@ -66,7 +66,7 @@ p{margin:0}
 .site-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(247,248,250,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .site-header .wrap{display:flex;align-items:center;gap:12px;min-height:var(--header-h)}
 .logo{display:flex;align-items:center;text-decoration:none;color:var(--ink);flex:none}
-.logo svg{height:32px;width:auto}
+.logo svg{height:38px;width:auto}
 .nav{display:none}
 .header-contact{margin-left:auto;display:flex;align-items:center;gap:8px}
 .icon-btn{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);background:var(--white);color:var(--ink);cursor:pointer;text-decoration:none;flex:none}
@@ -80,7 +80,7 @@ p{margin:0}
 .mobile-nav .contacts a.wide{grid-column:1/-1;font-family:var(--f-mono);background:var(--blue);color:#fff;border-color:var(--blue)}
 @media (min-width:640px){
   :root{--header-h:64px}
-  .logo svg{height:36px}
+  .logo svg{height:42px}
   .phone-block{display:block}
   .header-phone{font:500 16px var(--f-mono);color:var(--ink);text-decoration:none;white-space:nowrap}
   .header-hours{display:block;font:12px var(--f-sans);color:var(--muted)}
@@ -151,7 +151,14 @@ p{margin:0}
 .stage .n{font:500 13px var(--f-mono);color:var(--blue)}
 .stage ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px}
 .stage .meta{display:flex;justify-content:space-between;font:14px var(--f-mono);color:var(--ink-2)}
-.stage .foot{margin-top:auto;padding-top:8px;display:flex;flex-direction:column;gap:8px}
+.stage .foot{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.stage .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding-top:12px;border-top:1px dashed var(--line)}
+.stage .kv dt{font-size:12px;color:var(--muted)}
+.stage .kv dd{margin:0;font:500 15px var(--f-mono)}
+.stage .cap{font-size:12px;color:var(--muted)}
+.est-card .what{font-size:15px;color:var(--ink-2)}
+.est-card .ex{font-size:14px;color:var(--muted);padding-top:12px;border-top:1px dashed var(--line)}
+.est-card .ex b{font-family:var(--f-mono);font-weight:500;color:var(--ink);white-space:nowrap}
 .bar{height:6px;background:var(--grid);position:relative}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--blue)}
 @media (min-width:760px){
@@ -174,6 +181,13 @@ p{margin:0}
 .spec span:last-child{border-right:0;margin-right:0}
 .spec .tbd{color:var(--muted)}
 .obj p{font-size:14px;color:var(--muted)}
+.obj .tag{background:rgba(20,33,61,.86)}
+.ofacts{display:flex;flex-wrap:wrap;margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ofacts div{padding:8px 14px 8px 0;margin-right:14px;border-right:1px solid var(--line);min-width:0}
+.ofacts div:last-child{border-right:0;margin-right:0;padding-right:0}
+.ofacts dt{font:11px var(--f-sans);color:var(--muted)}
+.ofacts dd{margin:0;font:500 14px var(--f-mono);white-space:nowrap}
+.obj .yr{font:12px var(--f-mono);color:var(--muted)}
 .objects{display:grid;gap:28px}
 @media (min-width:640px){.objects{grid-template-columns:repeat(2,1fr);gap:28px 20px}}
 @media (min-width:1100px){.objects{grid-template-columns:repeat(3,1fr)}}
@@ -228,7 +242,7 @@ tfoot td{font-weight:600;border-top:1px solid var(--ink);border-bottom:0}
 .step .n{font:500 14px var(--f-mono);color:var(--blue);grid-row:span 3}
 .step p{color:var(--muted);font-size:15px}
 .step .out{font:13px var(--f-mono);color:var(--ink-2)}
-.step .out::before{content:"на руках: ";color:var(--muted)}
+.step .out::before{content:"вы получаете: ";color:var(--muted)}
 @media (min-width:760px){
   .process{display:grid;grid-template-columns:repeat(3,1fr)}
   .step{display:flex;flex-direction:column;gap:8px;padding:24px 24px 28px 0}

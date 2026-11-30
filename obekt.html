@@ -47,7 +47,7 @@
   <div class="wrap">
     <div class="section-head"><span class="label">Паспорт объекта</span><h2>Что за объект</h2></div>
     <dl class="passport" id="passport"></dl>
-    <p class="note">Площадь, срок и стоимость работ уточняются у прораба — в рабочей версии здесь будут точные цифры и смета по этапам.</p>
+    <p class="note">В прототипе площадь, срок и уровень отделки — примерные, заменим реальными.</p>
   </div>
 </section>
 
@@ -77,9 +77,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('summary').textContent = o.summary;
   const tbd = '<dd class="tbd">уточняется</dd>';
   document.getElementById('passport').innerHTML = [
-    ['Тип', `<dd>${o.kind}</dd>`], ['Где', `<dd>${o.place}</dd>`], ['Исходно', `<dd>${o.state}</dd>`], ['Период', `<dd>${o.period}</dd>`],
-    ['Площадь', o.area ? `<dd>${o.area} м²</dd>` : tbd], ['Срок', o.days ? `<dd>${o.days} дней</dd>` : tbd],
-    ['Работы', o.budget ? `<dd>${o.budget.toLocaleString('ru-RU')} ₽</dd>` : tbd], ['Фото', `<dd>${o.done} готово · ${o.process} этапы</dd>`],
+    ['Что', `<dd>${o.kind}</dd>`], ['Где', `<dd>${o.place}</dd>`], ['Было', `<dd>${OBJ.from(o)}</dd>`], ['Отделка', o.level ? `<dd>${o.level}</dd>` : tbd],
+    ['Площадь', o.area ? `<dd>${o.area} м²</dd>` : tbd], ['Комнат', o.rooms ? `<dd>${o.rooms}</dd>` : '<dd>—</dd>'],
+    ['Срок ремонта', o.months ? `<dd>${OBJ.months(o)}</dd>` : tbd], ['Когда', `<dd>${o.period}</dd>`],
   ].map(([k, v]) => `<div><dt>${k}</dt>${v}</div>`).join('');
   // если фото только этапов — сразу показываем вкладку «Этапы»
   if (!o.done) document.querySelector('.gallery-tabs [data-f="d"]').remove();

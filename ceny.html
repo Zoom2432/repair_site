@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Цены на ремонт квартиры под ключ в Москве за м² | Статов. Ремонт</title>
-<meta name="description" content="Расценки на работы, стоимость каждого этапа и три полные сметы на квартиру 58 м². Калькулятор по работам, материалы отдельно, оплата по актам.">
+<meta name="description" content="Расценки на работы, стоимость каждого этапа и три полные сметы на квартиру 58 м². Калькулятор по работам, материалы отдельно, оплата по этапам.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -56,7 +56,7 @@
 
 <section class="section white">
   <div class="wrap">
-    <div class="section-head"><span class="label">По этапам</span><h2>Сколько стоит каждый этап</h2><p>Уровень «Комфорт», 58 м². Платите по акту после этапа.</p></div>
+    <div class="section-head"><span class="label">По этапам</span><h2>Сколько стоит каждый этап</h2><p>Уровень «Комфорт», 58 м². Платите после приёмки каждого этапа.</p></div>
     <div class="rows" id="st"></div>
   </div>
 </section>
@@ -98,7 +98,7 @@
     <div class="process">
       <div class="step"><span class="n">01</span><h3>Без аванса за работы</h3><p>Первый платёж — после приёмки первого этапа.</p></div>
       <div class="step"><span class="n">02</span><h3>Материалы на этап вперёд</h3><p>Согласуем список и сумму, закупаем, присылаем чеки.</p></div>
-      <div class="step"><span class="n">03</span><h3>Акт после этапа</h3><p>Принимаете этап, подписываете акт, оплачиваете.</p></div>
+      <div class="step"><span class="n">03</span><h3>Оплата после приёмки</h3><p>Проверяете этап, подписываете акт приёмки, оплачиваете.</p></div>
     </div>
   </div>
 </section>
@@ -118,14 +118,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const L = {
     walls: { wallpaper: 'обои', paint: 'покраска', decor: 'покраска и декор' },
     floor: { lam: 'ламинат', wood: 'инженерная доска', tile: 'керамогранит' },
-    ceiling: { stretch: 'натяжные', gkl: 'ГКЛ', complex: 'ГКЛ многоуровневые' },
-    tile: { std: 'стандартная плитка', large: 'керамогранит 60×120', xl: '120×60, запил 45°' },
+    ceiling: { stretch: 'натяжные', gkl: 'гипсокартон', complex: 'многоуровневые' },
+    tile: { std: 'обычная плитка', large: 'плитка 60×120', xl: 'плитка 120×60 и больше' },
     heat: { none: 'нет', bath: 'в санузле', bathKitchen: 'санузел и кухня' },
   };
 
   const c = r.comfort;
   document.getElementById('st').innerHTML = c.stages.map(s =>
-    `<div class="row"><span class="n">${String(s.n).padStart(2, '0')}</span><span class="t">${s.name}</span><span class="v">${fmt(s.sum)} ₽</span><span class="s">${(s.sum / c.work * 100).toFixed(1).replace('.', ',')} % от работ</span></div>`).join('') +
+    `<div class="row"><span class="n">${String(s.n).padStart(2, '0')}</span><span class="t">${s.name}</span><span class="v">${fmt(s.sum)} ₽</span><span class="s">${(s.sum / c.work * 100).toFixed(1).replace('.', ',')} % от суммы</span></div>`).join('') +
     `<div class="row total"><span class="n"></span><span class="t">Итого работы</span><span class="v">${fmt(c.work)} ₽</span></div>`;
 
   const types = [['Студия', 28, 1, 1], ['Однокомнатная', 38, 1, 1], ['Двухкомнатная', 58, 2, 1], ['Трёхкомнатная', 80, 3, 2]];

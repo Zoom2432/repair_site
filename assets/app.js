@@ -10,8 +10,8 @@ const LOGO = `<svg viewBox="0 0 160 46" role="img" aria-label="Статов. Р�
     <path d="M28 12.5h4v8H20v5" fill="none" stroke-width="2.6" stroke-linejoin="round" style="stroke:var(--logo-mono,#fff)"/>
     <rect x="17" y="25" width="6" height="9" rx="1.5" style="fill:var(--logo-mono,#fff)"/>
   </g>
-  <text x="54" y="25" font-family="'IBM Plex Sans','Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" letter-spacing="2.5" fill="currentColor">СТАТОВ</text>
-  <text x="55" y="40" font-family="'IBM Plex Mono',Consolas,monospace" font-weight="500" font-size="10.5" letter-spacing="2.4" style="fill:var(--logo-sub,#2B59C3)">РЕМОНТ</text>
+  <text x="54" y="22" font-family="'IBM Plex Sans','Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" letter-spacing="2" fill="currentColor">СТАТОВ</text>
+  <text x="54.5" y="40" font-family="'IBM Plex Sans','Segoe UI',Arial,sans-serif" font-weight="600" font-size="13.5" letter-spacing="2.6" style="fill:var(--logo-sub,#2B59C3)">РЕМОНТ</text>
 </svg>`;
 const PHONE = '+7 (900) 000-00-00';
 const PHONE_HREF = 'tel:+79000000000';
@@ -78,19 +78,25 @@ function footer() {
 }
 
 /* ---------- объекты ---------- */
-const fmtMoney = n => n >= 1e6 ? (n / 1e6).toFixed(2).replace('.', ',').replace(/0$/, '') + ' млн ₽' : Math.round(n / 1000) + ' тыс. ₽';
-function specLine(o) {
-  const a = o.area ? `<span>${o.area} м²</span>` : '';
-  const d = o.days ? `<span>${o.days} дн.</span>` : '';
-  const b = o.budget ? `<span>${fmtMoney(o.budget)}</span>` : '';
-  return `<div class="spec"><span>${o.kind}</span>${a}${d}${b}<span>${o.year}</span></div>`;
-}
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+const num = n => String(n).replace('.', ',');
+const OBJ = {
+  rooms: o => o.rooms ? `${o.rooms} ${plural(o.rooms, 'комната', 'комнаты', 'комнат')}` : '',
+  months: o => o.months ? `${num(o.months)} мес.` : '',
+  from: o => o.kind === 'Дом' ? 'частный дом' : { 'Бетон': 'новостройка, бетон', 'Вторичка': 'вторичное жильё' }[o.state] || o.state,
+};
+// Карточка: площадь, комнаты, срок, исходное состояние, уровень отделки. Цену не показываем.
 function objCard(o) {
   const c = o.coverPhoto;
+  const facts = [
+    ['Площадь', o.area ? `${o.area} м²` : ''], ['Комнат', o.rooms || ''], ['Срок', OBJ.months(o)], ['Отделка', o.level || ''],
+  ].filter(([, v]) => v);
   return `<a class="obj" href="obekt.html?o=${o.slug}" data-tags="${o.kind === 'Дом' ? 'house' : 'flat'} ${o.done ? 'done' : 'process'} ${o.state === 'Вторичка' ? 'old' : 'new'}">
     <div class="img"><img src="${c.sm}" alt="${o.title}: ${c.caption}" loading="lazy" width="640" height="480">
-      ${o.done ? '' : '<span class="tag">этапы работ</span>'}<span class="count">${o.photos.length} фото</span></div>
-    <h3>${o.title}</h3>${specLine(o)}<p>${o.summary}</p></a>`;
+      <span class="tag">${o.done ? OBJ.from(o) : 'этапы работ'}</span><span class="count">${o.photos.length} фото</span></div>
+    <h3>${o.title}</h3>
+    <dl class="ofacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <p>${o.summary}</p><span class="yr">${o.place} · ${o.year}</span></a>`;
 }
 
 /* ---------- галерея-слайдер ---------- */
@@ -126,34 +132,44 @@ const REF = { area: 58, rooms: 2, baths: 1, height: 2.7, state: 'concrete' };
 const PL = {
   walls: { wallpaper: 'обои', paint: 'покраска', decor: 'покраска и декор' },
   floor: { lam: 'ламинат', wood: 'инженерная доска', tile: 'керамогранит' },
-  ceiling: { stretch: 'натяжные', gkl: 'ГКЛ', complex: 'ГКЛ многоуровневые' },
-  tile: { std: 'стандартная плитка', large: 'керамогранит 60×120', xl: '120×60, запил 45°' },
+  ceiling: { stretch: 'натяжные', gkl: 'гипсокартон', complex: 'многоуровневые' },
+  tile: { std: 'обычная плитка', large: 'плитка 60×120', xl: 'плитка 120×60 и больше' },
 };
 function renderPricing() {
   const O = window.OTVES; if (!O) return;
   const fmt = O.fmt, keys = ['base', 'comfort', 'design'];
   const res = Object.fromEntries(keys.map(k => [k, O.compute({ ...REF, ...O.PRESETS[k], level: k })]));
   document.querySelectorAll('[data-pm2]').forEach(el => el.textContent = fmt(Math.round(res[el.dataset.pm2].perM2 / 1000) * 1000));
+  const mln = n => (n / 1e6).toFixed(2).replace(/0$/, '').replace('.', ',') + ' млн ₽';
+  const mon = d => num(Math.round(d / 15) / 2) + ' мес.';
+  const WHAT = {
+    base: 'Аккуратный ремонт без сложных решений: обои, ламинат, натяжные потолки, обычная плитка.',
+    comfort: 'Покраска стен, инженерная доска, потолки из гипсокартона, крупная плитка в санузле.',
+    design: 'По проекту дизайнера: сложные потолки с подсветкой, декоративные стены, крупноформатная плитка.',
+  };
   document.querySelectorAll('[data-price-cards]').forEach(el => {
     el.innerHTML = keys.map(k => { const p = O.PRESETS[k], r = res[k];
       return `<div class="est-card${k === 'comfort' ? ' hl' : ''}"><h3>${p.title}</h3>
-        <span class="t">${fmt(Math.round(r.perM2 / 1000) * 1000)} ₽<small> / м²</small></span>
-        <span class="per">2-комн. 58 м²: ${fmt(r.work)} ₽ · ${r.days}–${r.days + 15} дн.</span>
-        <dl><dt>Стены</dt><dd>${PL.walls[p.walls]}</dd><dt>Полы</dt><dd>${PL.floor[p.floor]}</dd><dt>Санузел</dt><dd>${PL.tile[p.tile]}</dd><dt>Потолки</dt><dd>${PL.ceiling[p.ceiling]}</dd></dl>
-        <a href="kalkulyator.html#${k}">Посчитать в калькуляторе →</a></div>`; }).join('');
+        <span class="t">${fmt(Math.round(r.perM2 / 1000) * 1000)} ₽ <small>за м²</small></span>
+        <p class="what">${WHAT[k]}</p>
+        <p class="ex">Например, двухкомнатная 58 м² — около <b>${mln(r.work)}</b> за работу, срок около ${mon(r.days)}</p>
+        <a href="kalkulyator.html#${k}">Посчитать свою квартиру →</a></div>`; }).join('');
   });
   document.querySelectorAll('[data-stage-groups]').forEach(el => {
     const r = res.comfort, s = n => r.stages.filter(x => n.includes(x.n)).reduce((a, x) => a + x.sum, 0);
-    const G = [['01–02', 'Подготовка и перегородки', [1, 2], ['защита общих зон, вынос мусора', 'перегородки, проёмы'], 10],
-               ['03–04', 'Инженерия', [3, 4], ['электрика: щит, линии, точки', 'вода, канализация, вентиляция'], 14],
-               ['05–08', 'Черновая отделка', [5, 6, 7, 8], ['штукатурка, стяжка', 'гидроизоляция и плитка санузлов', 'потолки'], 56],
-               ['09–12', 'Чистовая отделка и сдача', [9, 10, 11, 12], ['стены, полы, двери', 'розетки, сантехника, уборка'], 30]];
-    el.innerHTML = G.map(([n, t, ids, li, d]) => { const v = s(ids), pc = v / r.work * 100;
-      return `<div class="stage"><div class="top"><span class="n">${n}</span><span class="mono" style="font-size:14px">${fmt(v)} ₽</span></div><h3>${t}</h3>
+    const G = [['Подготовка и перегородки', [1, 2], ['защита лифта и подъезда, вывоз мусора', 'новые стены и проёмы'], 10],
+               ['Электрика и сантехника', [3, 4], ['щиток, провода, розетки и свет', 'трубы, канализация, вытяжка'], 14],
+               ['Стены, полы, потолки, санузел', [5, 6, 7, 8], ['выравнивание стен и пола', 'плитка в санузле', 'потолки'], 56],
+               ['Отделка и сдача', [9, 10, 11, 12], ['покраска или обои, напольное покрытие, двери', 'розетки, сантехника, уборка'], 30]];
+    el.innerHTML = G.map(([t, ids, li, d], i) => { const v = s(ids), pc = v / r.work * 100;
+      return `<div class="stage"><span class="n">Этап ${i + 1}</span><h3>${t}</h3>
         <ul>${li.map(x => `<li>${x}</li>`).join('')}</ul>
-        <div class="foot"><div class="bar"><i style="width:${pc.toFixed(1)}%"></i></div><div class="meta"><span>${pc.toFixed(1).replace('.', ',')} %</span><span>≈ ${d} дней</span></div></div></div>`; }).join('');
+        <div class="foot">
+          <dl class="kv"><div><dt>Стоимость</dt><dd>${fmt(v)} ₽</dd></div><div><dt>Срок</dt><dd>около ${d} дней</dd></div></dl>
+          <div class="bar" aria-hidden="true"><i style="width:${pc.toFixed(1)}%"></i></div>
+          <span class="cap">${Math.round(pc)} % от всей суммы</span></div></div>`; }).join('');
     const note = document.querySelector('[data-stage-note]');
-    if (note) note.innerHTML = `Итого работы ${fmt(r.work)} ₽, около ${r.days} дней. Материалы — отдельно, по чекам. <a href="kalkulyator.html#comfort">Открыть в калькуляторе →</a>`;
+    if (note) note.innerHTML = `Всего за работу ${fmt(r.work)} ₽, около ${mon(r.days)} Материалы — отдельно, по чекам.`;
   });
   document.querySelectorAll('[data-typical]').forEach(el => {
     const T = [['Студия', 28, 1, 1], ['Однокомнатная', 38, 1, 1], ['Двухкомнатная', 58, 2, 1], ['Трёхкомнатная', 80, 3, 2]];
