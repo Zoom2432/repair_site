@@ -13,16 +13,65 @@
 <script src="assets/pricing.js?v=202611302155" defer></script>
 <script src="assets/app.js?v=202611302155" defer></script>
 <style>
+/* карточки-ссылки */
 .entry{display:grid;gap:10px}
-.entry a{background:var(--white);border:1px solid var(--line);padding:18px;text-decoration:none;color:var(--ink);display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
-.entry .k{font:500 12px var(--f-mono);color:var(--blue);grid-column:1}
-.entry h3{grid-column:1}
-.entry p{color:var(--muted);font-size:14px;grid-column:1}
-.entry .go{grid-column:2;grid-row:1/4;font:20px var(--f-mono);color:var(--blue)}
-@media (min-width:860px){.entry{grid-template-columns:repeat(3,1fr);gap:16px}.entry a{padding:24px}}
-.rates .row{grid-template-columns:1fr auto}
-.rates .row.head{grid-column:1/-1;background:var(--paper);font:12px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.rates .row.head .t,.rates .row.head .v{font:inherit}
+.entry a{position:relative;background:var(--white);border:1px solid var(--line);padding:18px 52px 18px 18px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px;transition:border-color .15s}
+.entry a:hover{border-color:var(--blue)}
+.entry .k{font:500 12px var(--f-mono);color:var(--blue);text-transform:uppercase;letter-spacing:.06em}
+.entry p{color:var(--muted);font-size:14px}
+.entry .go{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);font:16px var(--f-mono);color:var(--blue)}
+@media (min-width:860px){
+  .entry{grid-template-columns:repeat(3,1fr);gap:16px}
+  .entry a{padding:24px 24px 64px}
+  .entry .go{top:auto;bottom:20px;right:20px;transform:none}
+}
+/* этапы: на всю ширину, с полосой доли */
+.stl{border:1px solid var(--line);background:var(--white)}
+.st{display:grid;grid-template-columns:28px 1fr auto;gap:6px 12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.st .n{font:13px var(--f-mono);color:var(--blue)}
+.st .nm{font-size:15px}
+.st .pr{font:500 15px var(--f-mono);white-space:nowrap;text-align:right}
+.st .br{grid-column:2/4;display:flex;align-items:center;gap:10px}
+.st .tr{flex:1;height:6px;background:var(--grid);position:relative}
+.st .tr i{position:absolute;inset:0 auto 0 0;background:var(--blue)}
+.st .pc{font:12px var(--f-mono);color:var(--muted);min-width:44px;text-align:right}
+.st.total{background:var(--paper);border-top:1px solid var(--ink);border-bottom:0}
+.st.total .nm,.st.total .pr{font-weight:600}
+@media (min-width:860px){
+  .st{grid-template-columns:36px minmax(220px,1fr) minmax(0,1.6fr) 150px;gap:16px;padding:12px 20px}
+  .st .br{grid-column:3;grid-row:1}
+  .st .pr{grid-column:4}
+}
+/* типовые квартиры: карточки */
+.types{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ty{background:var(--white);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:4px}
+.ty .a{font:12px var(--f-mono);color:var(--muted)}
+.ty h3{font-size:16px}
+.ty .w{font:500 20px var(--f-mono);margin-top:8px;letter-spacing:-.01em}
+.ty .d{font-size:13px;color:var(--muted)}
+@media (min-width:860px){.types{grid-template-columns:repeat(4,1fr);gap:16px}.ty{padding:22px}.ty .w{font-size:24px}}
+/* прайс по группам */
+.pl{border-top:1px solid var(--ink)}
+.pg{border-bottom:1px solid var(--line)}
+.pg summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;font-size:17px;font-weight:500;min-height:52px}
+.pg summary::-webkit-details-marker{display:none}
+.pg summary small{font:13px var(--f-mono);color:var(--muted);font-weight:400;margin-left:8px}
+.pg summary::after{content:"+";font:22px var(--f-mono);color:var(--blue)}
+.pg[open] summary::after{content:"−"}
+.pi{display:grid;grid-template-columns:1fr;gap:4px;padding:12px 0;border-top:1px dashed var(--line);font-size:15px}
+.pi .u{font:12px var(--f-mono);color:var(--muted)}
+.pi .ps{display:flex;gap:16px;flex-wrap:wrap;font:14px var(--f-mono)}
+.pi .ps span small{font:12px var(--f-sans);color:var(--muted);margin-right:6px}
+.pi.h{display:none}
+@media (min-width:760px){
+  .pi{grid-template-columns:1fr 110px 140px 170px;align-items:baseline;gap:16px;padding:10px 0}
+  .pi .ps{display:contents}
+  .pi .ps span{text-align:right}
+  .pi .ps span small{display:none}
+  .pi.h{display:grid;font:12px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-top:0;padding-top:0}
+  .pi.h span:nth-child(n+3){text-align:right}
+}
+.pg-body{padding-bottom:12px}
 </style>
 </head>
 <body data-page="ceny">
@@ -32,16 +81,16 @@
   <div class="wrap">
     <nav class="crumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span>/</span><span>Цены</span></nav>
     <h1 style="margin-top:16px">Цены на ремонт квартир</h1>
-    <p class="hero-lead">Мы не продаём «пакеты». Смета собирается из конкретных работ: сколько метров штукатурки, сколько электроточек, какая плитка.</p>
+    <p class="hero-lead">Мы не продаём «пакеты». Смета собирается из конкретных работ: сколько метров выровнять, сколько розеток, какая плитка.</p>
   </div>
 </section>
 
 <section class="section white" style="padding-top:24px">
   <div class="wrap">
     <div class="entry">
-      <a href="kalkulyator.html"><span class="k">калькулятор</span><h3>Посчитать свою квартиру</h3><p>Смета по этапам за пару минут.</p><span class="go">→</span></a>
-      <a href="#za-metr"><span class="k">цена за м²</span><h3>25 / 45 / 55 тыс. ₽ за м²</h3><p>Три уровня отделки.</p><span class="go">→</span></a>
-      <a href="#rates"><span class="k">расценки</span><h3>Цены на отдельные работы</h3><p>Прайс, по которому считаем.</p><span class="go">→</span></a>
+      <a href="kalkulyator.html"><span class="k">Калькулятор</span><h3>Посчитать свою квартиру</h3><p>Смета по этапам за пару минут.</p><span class="go">→</span></a>
+      <a href="#za-metr"><span class="k">Цена за м²</span><h3>25 / 45 / 55 тыс. ₽</h3><p>Три уровня отделки, только работы.</p><span class="go">→</span></a>
+      <a href="#rates"><span class="k">Прайс</span><h3>Цены на отдельные работы</h3><p>По ним считается любая смета.</p><span class="go">→</span></a>
     </div>
   </div>
 </section>
@@ -57,21 +106,21 @@
 <section class="section white">
   <div class="wrap">
     <div class="section-head"><span class="label">По этапам</span><h2>Сколько стоит каждый этап</h2><p>Уровень «Комфорт», 58 м². Платите после приёмки каждого этапа.</p></div>
-    <div class="rows" id="st"></div>
+    <div class="stl" id="st"></div>
   </div>
 </section>
 
 <section class="section" id="tipovye">
   <div class="wrap">
     <div class="section-head"><span class="label">Типовые квартиры</span><h2>Ремонт студии, одно-, двух- и трёхкомнатной</h2><p>Уровень «Комфорт», бетон. Трёхкомнатная — с двумя санузлами.</p></div>
-    <div class="rows" id="tp"></div>
+    <div class="types" id="tp"></div>
   </div>
 </section>
 
 <section class="section white" id="rates">
   <div class="wrap">
-    <div class="section-head"><span class="label">Расценки</span><h2>Цены на работы</h2><p>Только работы, без материалов. В «Комфорте» и «Под дизайн-проект» допуски строже (ровность стен и полов, подготовка под покраску), поэтому расценки выше.</p></div>
-    <div class="rows rates" id="rt"></div>
+    <div class="section-head"><span class="label">Расценки</span><h2>Цены на работы</h2><p>Только работы, без материалов. В «Комфорте» и «Под дизайн-проект» требования к ровности и аккуратности выше, поэтому и расценки выше.</p></div>
+    <div class="pl" id="rt"></div>
   </div>
 </section>
 
@@ -113,29 +162,37 @@
 document.addEventListener('DOMContentLoaded', () => {
   const O = window.OTVES, fmt = O.fmt;
   const ref = { area: 58, rooms: 2, baths: 1, height: 2.7, state: 'concrete' };
-  const keys = ['base', 'comfort', 'design'];
-  const r = Object.fromEntries(keys.map(k => [k, O.compute({ ...ref, ...O.PRESETS[k], level: k })]));
-  const L = {
-    walls: { wallpaper: 'обои', paint: 'покраска', decor: 'покраска и декор' },
-    floor: { lam: 'ламинат', wood: 'инженерная доска', tile: 'керамогранит' },
-    ceiling: { stretch: 'натяжные', gkl: 'гипсокартон', complex: 'многоуровневые' },
-    tile: { std: 'обычная плитка', large: 'плитка 60×120', xl: 'плитка 120×60 и больше' },
-    heat: { none: 'нет', bath: 'в санузле', bathKitchen: 'санузел и кухня' },
-  };
-
-  const c = r.comfort;
-  document.getElementById('st').innerHTML = c.stages.map(s =>
-    `<div class="row"><span class="n">${String(s.n).padStart(2, '0')}</span><span class="t">${s.name}</span><span class="v">${fmt(s.sum)} ₽</span><span class="s">${(s.sum / c.work * 100).toFixed(1).replace('.', ',')} % от суммы</span></div>`).join('') +
-    `<div class="row total"><span class="n"></span><span class="t">Итого работы</span><span class="v">${fmt(c.work)} ₽</span></div>`;
+  const c = O.compute({ ...ref, ...O.PRESETS.comfort, level: 'comfort' });
+  const max = Math.max(...c.stages.map(s => s.sum));
+  document.getElementById('st').innerHTML = c.stages.map(s => { const pc = s.sum / c.work * 100;
+    return `<div class="st"><span class="n">${s.n}</span><span class="nm">${s.name}</span>
+      <span class="br"><span class="tr"><i style="width:${(s.sum / max * 100).toFixed(1)}%"></i></span><span class="pc">${pc.toFixed(1).replace('.', ',')} %</span></span>
+      <span class="pr">${fmt(s.sum)} ₽</span></div>`; }).join('') +
+    `<div class="st total"><span class="n"></span><span class="nm">Всего за работу</span><span class="br"></span><span class="pr">${fmt(c.work)} ₽</span></div>`;
 
   const types = [['Студия', 28, 1, 1], ['Однокомнатная', 38, 1, 1], ['Двухкомнатная', 58, 2, 1], ['Трёхкомнатная', 80, 3, 2]];
   document.getElementById('tp').innerHTML = types.map(([n, a, rooms, baths]) => {
     const t = O.compute({ ...O.PRESETS.comfort, level: 'comfort', area: a, rooms, baths, state: 'concrete' });
-    return `<div class="row"><span class="n">${a} м²</span><span class="t">${n}</span><span class="v">${fmt(t.work)} ₽</span><span class="s">срок ${t.days}–${t.days + 15} дн.</span></div>`;
+    return `<div class="ty"><span class="a">${a} м²</span><h3>${n}</h3><span class="w">${fmt(Math.round(t.work / 1000) * 1000)} ₽</span><span class="d">около ${t.days}–${t.days + 15} дней</span></div>`;
   }).join('');
 
-  document.getElementById('rt').innerHTML = '<div class="row head"><span class="t">Работа</span><span class="v">Базовый / Комфорт и дизайн</span></div>' + Object.keys(O.R).map(k =>
-    `<div class="row"><span class="t">${O.R[k].name}</span><span class="v">${fmt(O.rate(k, 'base'))} / ${fmt(O.rate(k, 'comfort'))} ₽</span><span class="s" style="grid-column:1/-1">за ${O.R[k].unit}</span></div>`).join('');
+  const GROUPS = [
+    ['Подготовка и перегородки', ['protect', 'demolition', 'partitions']],
+    ['Электрика', ['panel', 'elPoint', 'lowVoltage', 'ledStrip', 'elFinish']],
+    ['Сантехника и вентиляция', ['plumbBath', 'plumbKitchen', 'installation', 'drain', 'vent', 'plumbFinish']],
+    ['Стены', ['plaster', 'puttyWall', 'wallpaper', 'puttyPaint', 'paint', 'decor', 'slopes']],
+    ['Полы', ['screed', 'floorHeat', 'floorLam', 'floorWood', 'floorTile']],
+    ['Санузел и кухонный фартук', ['waterproof', 'tileStd', 'tileLarge', 'tileXL', 'backsplash']],
+    ['Потолки', ['ceilStretch', 'ceilGkl', 'ceilComplex']],
+    ['Двери, плинтусы, уборка', ['doorStd', 'doorHidden', 'skirtStd', 'skirtShadow', 'clean']],
+  ];
+  document.getElementById('rt').innerHTML = GROUPS.map(([g, ks], gi) => `
+    <details class="pg"${gi === 0 ? ' open' : ''}><summary><span>${g}<small>${ks.length}</small></span></summary>
+      <div class="pg-body">
+        <div class="pi h"><span>Работа</span><span>Ед.</span><span>Базовый</span><span>Комфорт и дизайн</span></div>
+        ${ks.map(k => `<div class="pi"><span>${O.R[k].name}</span><span class="u">за ${O.R[k].unit}</span>
+          <span class="ps"><span><small>Базовый</small>${fmt(O.rate(k, 'base'))} ₽</span><span><small>Комфорт</small>${fmt(O.rate(k, 'comfort'))} ₽</span></span></div>`).join('')}
+      </div></details>`).join('');
 });
 </script>
 </body>
