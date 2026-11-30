@@ -304,7 +304,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
         <div class="list" id="rStages"></div>
         <div class="foot">
           <a class="btn btn-primary arrow" href="kontakty.html#brief">Отправить расчёт прорабу</a>
-          <p>Ориентир по нашим расценкам. Точная смета — после бесплатного замера, с реальными объёмами вашей квартиры.</p>
+          <p>Ориентир по нашим расценкам, только работы. Материалы — отдельно, по чекам. Точная смета — после замера, с реальными объёмами вашей квартиры.</p>
         </div>
       </aside>
 
@@ -351,7 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('rTotal').textContent = fmt(r.work) + ' ₽';
     $('mTotal').textContent = fmt(r.work) + ' ₽';
     $('rPer').textContent = `≈ ${fmt(r.perM2)} ₽ за м² · ${r.input.area} м²`;
-    $('rMat').textContent = `${fmt(r.materials[0] / 1000)}–${fmt(r.materials[1] / 1000)} т.₽`;
+    $('rMat').textContent = 'отдельно';
     $('rDays').textContent = `${r.days}–${r.days + 15} дн.`;
     $('rActs').textContent = `${r.acts} актов`;
     $('vFlat').textContent = `${r.input.area} м² · ${radio('rooms') === '4' ? '4+' : radio('rooms')}-комн.`;

@@ -81,7 +81,7 @@
     <div class="inout">
       <div class="yes"><h3>Входит</h3><ul>
         <li>все работы по смете, от защиты подъезда до уборки</li>
-        <li>закупка и доставка черновых материалов</li>
+        <li>закупка и доставка материалов по согласованному списку</li>
         <li>подъём, вынос и вывоз мусора</li>
         <li>согласование работ с управляющей компанией</li>
         <li>фото- и видеоотчёты, схемы электрики и сантехники</li>
@@ -104,8 +104,8 @@
 </section>
 
 <section class="cta-band"><div class="wrap">
-  <div><h2>Посчитаем смету по этапам</h2><p>Замер бесплатный, смета за 3 рабочих дня.</p></div>
-  <div class="btn-row"><a class="btn btn-primary arrow" href="kalkulyator.html">Калькулятор</a><a class="btn btn-line" href="kontakty.html#brief">Записаться на замер</a></div>
+  <div><h2>Обсудить ремонт</h2><p>Позвоните или напишите — договоримся о замере. Смета по этапам — за 3 рабочих дня после него.</p></div>
+  <div class="btn-row"><a class="btn btn-primary arrow" href="kontakty.html">Контакты</a><a class="btn btn-line" href="kalkulyator.html">Калькулятор</a></div>
 </div></section>
 
 </main>
@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const types = [['Студия', 28, 1, 1], ['Однокомнатная', 38, 1, 1], ['Двухкомнатная', 58, 2, 1], ['Трёхкомнатная', 80, 3, 2]];
   document.getElementById('tp').innerHTML = types.map(([n, a, rooms, baths]) => {
     const t = O.compute({ ...O.PRESETS.comfort, level: 'comfort', area: a, rooms, baths, state: 'concrete' });
-    return `<div class="row"><span class="n">${a} м²</span><span class="t">${n}</span><span class="v">${fmt(t.work)} ₽</span><span class="s">материалы ${fmt(t.materials[0] / 1000)}–${fmt(t.materials[1] / 1000)} тыс. ₽ · ${t.days}–${t.days + 15} дн.</span></div>`;
+    return `<div class="row"><span class="n">${a} м²</span><span class="t">${n}</span><span class="v">${fmt(t.work)} ₽</span><span class="s">срок ${t.days}–${t.days + 15} дн.</span></div>`;
   }).join('');
 
   document.getElementById('rt').innerHTML = '<div class="row head"><span class="t">Работа</span><span class="v">Базовый / Комфорт и дизайн</span></div>' + Object.keys(O.R).map(k =>

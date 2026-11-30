@@ -1,16 +1,13 @@
 /* «Статов. Ремонт» — прототип. Общие шапка/подвал, карточки объектов, галерея.
    В рабочей версии (Astro) это станет компонентами и статическим HTML. */
 
-// Логотип: СТАТОВ, первая «Т» — отвес (перекладина, нить и груз). Справа — «РЕМОНТ».
-const F = "font-family=\"'IBM Plex Sans','Segoe UI',Arial,sans-serif\" font-weight=\"600\" font-size=\"26\" fill=\"currentColor\" text-anchor=\"middle\"";
-const LOGO = `<svg viewBox="0 0 214 44" role="img" aria-label="Статов. Ремонт">
-  <text x="10.5" y="31" ${F}>С</text>
-  <rect x="22.5" y="12.4" width="18" height="3.4" fill="currentColor"/>
-  <line x1="31.5" y1="15.8" x2="31.5" y2="24" stroke="#2B59C3" stroke-width="1.6"/>
-  <path d="M29 24 h5 v2.2 l3 3 l-5.5 8.5 l-5.5 -8.5 l3 -3 z" fill="currentColor"/>
-  <text x="52.5" y="31" ${F}>А</text><text x="73.5" y="31" ${F}>Т</text><text x="94.5" y="31" ${F}>О</text><text x="115.5" y="31" ${F}>В</text>
-  <line x1="134" y1="12" x2="134" y2="33" stroke="#2B59C3" stroke-width="1.2"/>
-  <text x="141" y="27.5" font-family="'IBM Plex Mono',Consolas,monospace" font-weight="500" font-size="13" letter-spacing="1.6" fill="#2B59C3">РЕМОНТ</text>
+// Логотип: монограмма «ПС» в квадрате (клеймо мастера) + СТАТОВ / РЕМОНТ.
+// --logo-box / --logo-mono задают цвета квадрата и букв (в подвале — инверсия).
+const LOGO = `<svg viewBox="0 0 150 44" role="img" aria-label="Статов. Ремонт">
+  <rect x="0" y="2" width="40" height="40" style="fill:var(--logo-box,#14213D)"/>
+  <text x="20" y="30" text-anchor="middle" font-family="'IBM Plex Mono',Consolas,monospace" font-weight="500" font-size="19" letter-spacing="1" style="fill:var(--logo-mono,#fff)">ПС</text>
+  <text x="52" y="25" font-family="'IBM Plex Sans','Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" letter-spacing="2.5" fill="currentColor">СТАТОВ</text>
+  <text x="53" y="40" font-family="'IBM Plex Mono',Consolas,monospace" font-weight="500" font-size="10.5" letter-spacing="2.4" style="fill:var(--logo-sub,#2B59C3)">РЕМОНТ</text>
 </svg>`;
 const PHONE = '+7 (900) 000-00-00';
 const PHONE_HREF = 'tel:+79000000000';
@@ -32,7 +29,7 @@ const I = {
 function header(active) {
   const links = NAV.map(([k, h, t]) => `<a href="${h}"${k === active ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   return `
-  <div class="proto-flag">Прототип · цифры черновые, отзывы — образцы</div>
+  <div class="proto-flag">Прототип · цифры предварительные, отзывы — образцы</div>
   <header class="site-header">
     <div class="wrap">
       <a class="logo" href="index.html" aria-label="Статов. Ремонт — на главную">${LOGO}</a>
@@ -45,7 +42,7 @@ function header(active) {
       </div>
     </div>
     <nav class="mobile-nav" id="mnav" aria-label="Меню">${links}
-      <div class="contacts"><a class="wide" href="${PHONE_HREF}">${PHONE}</a><a href="#">Telegram</a><a href="#">WhatsApp</a><a href="#">MAX</a><a href="kontakty.html#brief">Заявка</a></div>
+      <div class="contacts"><a class="wide" href="${PHONE_HREF}">${PHONE}</a><a href="#">Telegram</a><a href="#">WhatsApp</a><a href="#">MAX</a></div>
     </nav>
   </header>`;
 }
@@ -56,7 +53,7 @@ function footer() {
     <div class="wrap">
       <div class="about">
         <a class="logo" href="index.html" style="color:#fff">${LOGO}</a>
-        <p style="max-width:36ch">Пётр Статов и бригада. Ремонт квартир и домов под ключ в Москве и Подмосковье: от бетона до заезда.</p>
+        <p style="max-width:36ch">Пётр Статов и бригада. Ремонт квартир и домов в Москве и Подмосковье.</p>
       </div>
       <div><h4>Разделы</h4><ul>
         <li><a href="obekty.html">Объекты</a></li><li><a href="ceny.html">Цены</a></li>
@@ -152,12 +149,12 @@ function renderPricing() {
         <ul>${li.map(x => `<li>${x}</li>`).join('')}</ul>
         <div class="foot"><div class="bar"><i style="width:${pc.toFixed(1)}%"></i></div><div class="meta"><span>${pc.toFixed(1).replace('.', ',')} %</span><span>≈ ${d} дней</span></div></div></div>`; }).join('');
     const note = document.querySelector('[data-stage-note]');
-    if (note) note.innerHTML = `Итого работы ${fmt(r.work)} ₽, около ${r.days} дней. Черновые материалы ${fmt(r.materials[0] / 1000)}–${fmt(r.materials[1] / 1000)} тыс. ₽ — отдельно, по чекам. <a href="kalkulyator.html#comfort">Открыть в калькуляторе →</a>`;
+    if (note) note.innerHTML = `Итого работы ${fmt(r.work)} ₽, около ${r.days} дней. Материалы — отдельно, по чекам. <a href="kalkulyator.html#comfort">Открыть в калькуляторе →</a>`;
   });
   document.querySelectorAll('[data-typical]').forEach(el => {
     const T = [['Студия', 28, 1, 1], ['Однокомнатная', 38, 1, 1], ['Двухкомнатная', 58, 2, 1], ['Трёхкомнатная', 80, 3, 2]];
     el.innerHTML = T.map(([n, a, rooms, baths]) => { const t = O.compute({ ...O.PRESETS.comfort, level: 'comfort', area: a, rooms, baths, state: 'concrete' });
-      return `<div class="row"><span class="n">${a} м²</span><span class="t">${n}</span><span class="v">${fmt(t.work)} ₽</span><span class="s">материалы ${fmt(t.materials[0] / 1000)}–${fmt(t.materials[1] / 1000)} тыс. ₽ · ${t.days}–${t.days + 15} дн.</span></div>`; }).join('');
+      return `<div class="row"><span class="n">${a} м²</span><span class="t">${n}</span><span class="v">${fmt(t.work)} ₽</span><span class="s">срок ${t.days}–${t.days + 15} дн.</span></div>`; }).join('');
   });
 }
 

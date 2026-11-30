@@ -75,7 +75,7 @@ p{margin:0}
 .mobile-nav{display:none;border-top:1px solid var(--line);background:var(--paper);max-height:calc(100dvh - var(--header-h));overflow:auto}
 .mobile-nav.open{display:block}
 .mobile-nav a{display:block;padding:16px var(--gr) 16px var(--gl);color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font-size:18px}
-.mobile-nav .contacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px var(--gr) 20px var(--gl)}
+.mobile-nav .contacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px var(--gr) 20px var(--gl)}
 .mobile-nav .contacts a{border:1px solid var(--line);padding:12px;font-size:15px;text-align:center;background:var(--white)}
 .mobile-nav .contacts a.wide{grid-column:1/-1;font-family:var(--f-mono);background:var(--blue);color:#fff;border-color:var(--blue)}
 @media (min-width:640px){
@@ -129,12 +129,14 @@ p{margin:0}
 }
 
 /* ---------- горизонтальная лента (свайп на телефоне) ---------- */
-.rail{display:grid;grid-auto-flow:column;grid-auto-columns:84%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;
-  margin-inline:calc(var(--gl) * -1) calc(var(--gr) * -1);padding-inline:var(--gl) var(--gr);padding-bottom:6px;scrollbar-width:none;overscroll-behavior-x:contain}
+/* Лента: карточка встаёт ровно у левого поля (отступ = поле страницы), листается строго по одной */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc(100% - 48px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;
+  margin-inline:calc(var(--gl) * -1) calc(var(--gr) * -1);padding-inline:var(--gl) var(--gr);scroll-padding-inline:var(--gl) var(--gr);
+  padding-bottom:6px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .rail::-webkit-scrollbar{display:none}
-.rail > *{scroll-snap-align:start;min-width:0}
+.rail > *{scroll-snap-align:start;scroll-snap-stop:always;min-width:0}
 .rail-hint{font:12px var(--f-mono);color:var(--muted);margin-top:8px}
-@media (min-width:640px){.rail{grid-auto-columns:46%}}
+@media (min-width:640px){.rail{grid-auto-columns:calc(50% - 30px)}}
 @media (min-width:960px){
   .rail{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);grid-auto-columns:auto;overflow:visible;margin-inline:0;padding-inline:0;gap:24px}
   .rail.four{grid-template-columns:repeat(4,1fr)}
@@ -247,6 +249,12 @@ tfoot td{font-weight:600;border-top:1px solid var(--ink);border-bottom:0}
 .reason p{color:var(--muted);font-size:15px;grid-column:2}
 @media (min-width:760px){.reasons{grid-template-columns:repeat(2,1fr);gap:32px}.reason b{font-size:34px}}
 
+/* ---------- спокойный список «заголовок + пояснение» ---------- */
+.notes{display:flex;flex-direction:column;border-top:1px solid var(--ink)}
+.notes > div{padding:16px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.notes p{color:var(--muted);font-size:15px}
+@media (min-width:640px){.notes > div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:baseline}}
+
 /* ---------- отзывы ---------- */
 .review{background:var(--white);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px;position:relative;margin:0;height:100%}
 .review blockquote{margin:0;font-size:16px;line-height:1.55}
@@ -300,7 +308,7 @@ fieldset.field{border:0;margin:0;padding:0}
 .slides{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
   margin-inline:calc(var(--gl) * -1) calc(var(--gr) * -1);background:#0E1526}
 .slides::-webkit-scrollbar{display:none}
-.slide{scroll-snap-align:center;position:relative;margin:0;display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;max-height:78vh}
+.slide{scroll-snap-align:center;scroll-snap-stop:always;position:relative;margin:0;display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;max-height:78vh}
 .slide img{width:100%;height:100%;object-fit:contain}
 .slide figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 16px 12px;background:linear-gradient(0deg,rgba(14,21,38,.85),rgba(14,21,38,0));color:#fff;font-size:14px;display:flex;justify-content:space-between;gap:12px}
 .slide figcaption .st{font:12px var(--f-mono);opacity:.8;white-space:nowrap}
@@ -361,7 +369,8 @@ fieldset.field{border:0;margin:0;padding:0}
 .site-footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .site-footer a{color:#fff;text-decoration:none}
 .site-footer .legal{grid-column:1/-1;border-top:1px solid #26314A;padding-top:18px;font-size:13px;color:#8895B3;display:flex;flex-direction:column;gap:8px}
-.site-footer .logo svg{height:28px}
+.site-footer .logo svg{height:36px}
+.site-footer .logo{--logo-box:#fff;--logo-mono:#14213D;--logo-sub:#9FB7EE}
 @media (min-width:860px){.site-footer .wrap{grid-template-columns:1.3fr 1fr 1fr 1fr}.site-footer .about{grid-column:auto}.site-footer .legal{flex-direction:row;justify-content:space-between}}
 
 /* ---------- плашка прототипа ---------- */
