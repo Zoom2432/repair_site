@@ -12,13 +12,32 @@
 <link rel="stylesheet" href="assets/style.css?v=202611302131">
 <script src="assets/app.js?v=202611302131" defer></script>
 <style>
-.gantt{border:1px solid var(--line);background:var(--white)}
-.g{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:6px 12px}
-.g:last-child{border-bottom:0}
-.g .d{font:13px var(--f-mono);color:var(--muted)}
-.g .track{grid-column:1/-1;height:10px;background:var(--grid);position:relative}
-.g .track i{position:absolute;top:0;bottom:0;background:var(--blue)}
-.gscale{display:flex;justify-content:space-between;font:12px var(--f-mono);color:var(--muted);padding:8px 16px;border-bottom:1px solid var(--line);background:var(--paper)}
+/* Временная шкала работ */
+.tl{border:1px solid var(--line);background:var(--white);padding:16px}
+.tl-legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px;font-size:13px;color:var(--ink-2)}
+.tl-legend span{display:inline-flex;align-items:center;gap:6px}
+.tl-legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.tl-row{display:grid;grid-template-columns:1fr;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.tl-name{font-size:14px;display:flex;justify-content:space-between;gap:12px}
+.tl-name small{font:12px var(--f-mono);color:var(--muted);white-space:nowrap}
+.tl-track{position:relative;height:26px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),var(--line) calc(25% - 1px),var(--line) 25%),var(--paper)}
+.tl-bar{position:absolute;top:3px;bottom:3px;border-radius:3px;display:flex;align-items:center;padding:0 8px;font:500 12px var(--f-mono);white-space:nowrap;overflow:hidden}
+.tl-out{position:absolute;top:50%;transform:translateY(-50%);font:500 12px var(--f-mono);color:var(--ink-2);white-space:nowrap}
+.tl-head{display:grid;grid-template-columns:1fr;margin-bottom:4px}
+.tl-months{display:grid;grid-template-columns:repeat(4,1fr);font:12px var(--f-mono);color:var(--muted)}
+.tl-months span{padding-left:6px;border-left:1px solid var(--line)}
+.tl-head .sp{display:none}
+.tl-total{border-top:1px solid var(--ink);margin-top:4px;padding-top:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px}
+.tl-total b{font-family:var(--f-mono);font-weight:500}
+@media (max-width:859px){.tl-bar{font-size:0;padding:0}.tl-out{display:none}}
+@media (min-width:860px){
+  .tl{padding:24px}
+  .tl-row,.tl-head{grid-template-columns:260px 1fr;gap:16px;align-items:center}
+  .tl-name small{display:none}
+  .tl-head .sp{display:block}
+  .tl-track{height:32px}
+  .tl-bar{top:4px;bottom:4px}
+}
 </style>
 </head>
 <body data-page="process">
@@ -34,10 +53,10 @@
 
 <section class="section white">
   <div class="wrap">
-    <div class="section-head"><span class="label">Шаги</span><h2>От заявки до ключей</h2></div>
+    <div class="section-head"><span class="label">Шаги</span><h2>От первого звонка до ключей</h2></div>
     <div class="process">
       <div class="step"><span class="n">01</span><h3>Разговор</h3><p>Обсуждаем квартиру и задачу, договариваемся о замере.</p><span class="out">дата замера</span></div>
-      <div class="step"><span class="n">02</span><h3>Выезд и замер</h3><p>Прораб проверяет геометрию, стяжку, электрику и разводку. Бесплатно.</p><span class="out">план квартиры с размерами</span></div>
+      <div class="step"><span class="n">02</span><h3>Выезд и замер</h3><p>Пётр Статов смотрит квартиру: ровность стен и пола, электрику и трубы. Бесплатно.</p><span class="out">план квартиры с размерами</span></div>
       <div class="step"><span class="n">03</span><h3>Смета по этапам</h3><p>За 3 рабочих дня. Каждая позиция — с объёмом и ценой.</p><span class="out">смета и график</span></div>
       <div class="step"><span class="n">04</span><h3>Договор</h3><p>Цена работ, срок, гарантия, порядок оплаты и приёмки.</p><span class="out">договор</span></div>
       <div class="step"><span class="n">05</span><h3>Работы</h3><p>Фото два раза в неделю, видео после этапа. После каждого этапа — приёмка и оплата.</p><span class="out">документы приёмки и чеки</span></div>
@@ -48,20 +67,8 @@
 
 <section class="section">
   <div class="wrap">
-    <div class="section-head"><span class="label">График</span><h2>График на двухкомнатную 58 м²</h2><p>Около 110 дней. Часть этапов идёт параллельно.</p></div>
-    <div class="gantt">
-      <div class="gscale"><span>0</span><span>30</span><span>60</span><span>90</span><span>110 дн.</span></div>
-      <div class="g"><span>Подготовка, перегородки</span><span class="d">1–10</span><span class="track"><i style="left:0;width:9%"></i></span></div>
-      <div class="g"><span>Инженерия</span><span class="d">10–24</span><span class="track"><i style="left:9%;width:13%"></i></span></div>
-      <div class="g"><span>Штукатурка</span><span class="d">24–38</span><span class="track"><i style="left:22%;width:13%"></i></span></div>
-      <div class="g"><span>Стяжка и сушка</span><span class="d">38–52</span><span class="track"><i style="left:35%;width:12%"></i></span></div>
-      <div class="g"><span>Санузлы</span><span class="d">44–65</span><span class="track"><i style="left:40%;width:19%"></i></span></div>
-      <div class="g"><span>Потолки</span><span class="d">62–69</span><span class="track"><i style="left:56%;width:7%"></i></span></div>
-      <div class="g"><span>Стены чистовые</span><span class="d">69–90</span><span class="track"><i style="left:63%;width:19%"></i></span></div>
-      <div class="g"><span>Полы, двери</span><span class="d">90–101</span><span class="track"><i style="left:82%;width:10%"></i></span></div>
-      <div class="g"><span>Чистовая инженерия, уборка</span><span class="d">101–110</span><span class="track"><i style="left:92%;width:8%"></i></span></div>
-    </div>
-  </div>
+    <div class="section-head"><span class="label">График</span><h2>Сколько длится ремонт</h2><p>Пример для двухкомнатной квартиры 58 м². Некоторые работы идут одновременно, поэтому весь ремонт занимает около 3,5–4 месяцев.</p></div>
+    <div class="tl" id="tl"></div>  </div>
 </section>
 
 <section class="section white">
@@ -82,5 +89,29 @@
 </div></section>
 
 </main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const G = { prep: ['Подготовка', '#C9D6F3', '#14213D'], eng: ['Электрика и сантехника', '#2B59C3', '#fff'], rough: ['Стены, полы, санузлы', '#6B86C9', '#fff'], fin: ['Отделка и сдача', '#14213D', '#fff'] };
+  const R = [
+    ['Подготовка и новые стены', 0, 10, 'prep'],
+    ['Электрика и сантехника', 10, 24, 'eng'],
+    ['Выравнивание стен', 24, 38, 'rough'],
+    ['Выравнивание пола и сушка', 38, 52, 'rough'],
+    ['Санузел: гидроизоляция и плитка', 44, 65, 'rough'],
+    ['Потолки', 62, 69, 'rough'],
+    ['Покраска или обои', 69, 90, 'fin'],
+    ['Пол и двери', 90, 101, 'fin'],
+    ['Розетки, сантехника, уборка', 101, 110, 'fin'],
+  ];
+  const MAX = 120, pc = d => (d / MAX * 100).toFixed(2) + '%';
+  document.getElementById('tl').innerHTML =
+    `<div class="tl-legend">${Object.values(G).map(([n, bg]) => `<span><i style="background:${bg}"></i>${n}</span>`).join('')}</div>
+     <div class="tl-head"><span class="sp"></span><div class="tl-months"><span>1-й месяц</span><span>2-й</span><span>3-й</span><span>4-й</span></div></div>` +
+    R.map(([n, a, b, g]) => { const [, bg, fg] = G[g], len = b - a;
+      return `<div class="tl-row"><div class="tl-name"><span>${n}</span><small>${len} дн.</small></div>
+        <div class="tl-track"><span class="tl-bar" style="left:${pc(a)};width:${pc(len)};background:${bg};color:${fg}">${len >= 10 ? len + ' дн.' : ''}</span>${len < 10 ? `<span class="tl-out" style="left:calc(${pc(b)} + 6px)">${len} дн.</span>` : ''}</div></div>`; }).join('') +
+    `<div class="tl-total"><span>Весь ремонт</span><b>около 110 дней</b></div>`;
+});
+</script>
 </body>
 </html>

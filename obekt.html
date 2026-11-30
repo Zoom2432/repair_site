@@ -85,8 +85,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!o.done) document.querySelector('.gallery-tabs [data-f="d"]').remove();
   if (!o.process) document.querySelector('.gallery-tabs [data-f="p"]').remove();
   initGallery(document.getElementById('gallery'), o.photos);
-  // открыть на обложке
-  requestAnimationFrame(() => { const s = document.querySelector('.slides'); s.scrollLeft = (o.cover - 1) * s.clientWidth; });
   document.getElementById('more').innerHTML = all.filter(x => x !== o && x.done >= 4).slice(0, 4).map(objCard).join('');
 });
 </script>

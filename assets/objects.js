@@ -29,7 +29,7 @@
       area: 71, rooms: 3, months: 4, level: 'Под дизайн-проект', budget: null,
       summary: 'Утеплённая лоджия, тёплый пол, рейки с подсветкой, кухня с камнем и скрытым светом.',
       photos: [[P,'Коллекторы водоснабжения'],[P,'Электрощит'],[P,'Утепление лоджии'],[P,'Тёплый пол'],[D,'Стена с рейками и подсветкой'],[D,'Полотенцесушитель'],[D,'Туалет с инсталляцией'],[D,'Стена с фотообоями'],[D,'Скрытая подсветка'],[D,'Кухня: фартук и столешница'],[D,'Кухня'],[D,'Коридор']] },
-    { slug: 'usievicha', title: 'Квартира у метро «Аэропорт»', place: 'Москва, Аэропорт', kind: 'Квартира', year: 2022, period: 'сентябрь 2021 — январь 2022', state: 'Вторичка', cover: 7,
+    { slug: 'usievicha', title: 'Квартира у метро «Аэропорт»', place: 'Москва, Аэропорт', kind: 'Квартира', year: 2022, period: 'сентябрь 2021 — январь 2022', state: 'Вторичка', cover: 11,
       area: 58, rooms: 2, months: 4, level: 'Комфорт', budget: null,
       summary: 'Ремонт с полной заменой инженерии: щит, санузел с гексагоном, паркетная доска, классические двери.',
       photos: [[P,'Новый электрощит'],[P,'Санузел: гидроизоляция и плитка'],[P,'Плитка-гексагон'],[P,'Кухонный фартук'],[D,'Стена с рейками'],[D,'Кухонный фартук'],[D,'Паркетная доска'],[D,'Стены и свет'],[D,'Двери'],[D,'Двери'],[D,'Двустворчатая дверь']] },
@@ -55,12 +55,27 @@
       photos: [[P,'Электрика по полу'],[P,'Разводка по комнате'],[P,'Трассы по стенам'],[P,'Электрощит'],[P,'Электрощит'],[P,'Санузел']] },
   ];
 
+  // Порядок в галерее: лучшее фото (обложка) → готовые жилые комнаты → кухня → коридоры, двери, лестницы →
+  // санузлы → этапы работ от поздних к самым ранним («до начала работ» — в самом конце).
+  const rank = c => {
+    c = c.toLowerCase();
+    if (/гостин|спальн|комнат|стен[аы]|рейк|световые|подсветк|паркет|доск|фотообо/.test(c)) return 1;
+    if (/кухн|фартук/.test(c)) return 2;
+    if (/коридор|прихож|двер|лестниц/.test(c)) return 3;
+    if (/ванн|санузел|туалет|душ|тумба|ниша|полотенце|инсталляц|плитка/.test(c)) return 4;
+    return 5;
+  };
   O.forEach(o => {
-    o.photos = o.photos.map(([stage, caption], i) => {
+    let photos = o.photos.map(([stage, caption], i) => {
       const n = String(i + 1).padStart(2, '0');
-      return { stage, caption, src: `media/objects/${o.slug}/${n}.jpg`, sm: `media/objects/${o.slug}/${n}-sm.jpg` };
+      return { stage, caption, i, src: `media/objects/${o.slug}/${n}.jpg`, sm: `media/objects/${o.slug}/${n}-sm.jpg` };
     });
-    o.coverPhoto = o.photos[o.cover - 1];
+    const cover = photos[o.cover - 1];
+    const done = photos.filter(p => p.stage === D && p !== cover).sort((a, b) => rank(a.caption) - rank(b.caption) || a.i - b.i);
+    const proc = photos.filter(p => p.stage === P && p !== cover)
+      .sort((a, b) => (/^до /i.test(a.caption) - /^до /i.test(b.caption)) || b.i - a.i);
+    o.photos = [cover, ...done, ...proc];
+    o.coverPhoto = cover;
     o.done = o.photos.filter(p => p.stage === D).length;
     o.process = o.photos.filter(p => p.stage === P).length;
   });
