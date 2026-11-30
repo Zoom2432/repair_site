@@ -60,8 +60,8 @@
     },
     design: {
       title: 'Под дизайн-проект', note: 'По чертежам вашего дизайнера',
-      walls: 'decor', floor: 'wood', ceiling: 'complex', tile: 'xl', electric: 'project',
-      heat: 'bath', installations: 1, drain: true, backsplash: true, led: 10, doors: 'hidden', skirt: 'shadow', vent: true, decorShare: 0.2,
+      walls: 'decor', floor: 'wood', ceiling: 'complex', tile: 'xl', electric: 'ext',
+      heat: 'bath', installations: 1, drain: true, backsplash: true, led: 4, doors: 'hidden', skirt: 'shadow', vent: true, decorShare: 0.1,
     },
   };
 
@@ -72,7 +72,9 @@
   // QUALITY — класс работ: в «Комфорте» и «Под дизайн-проект» повышенные допуски
   // (ровность стен и полов, подготовка под покраску, раскладка), поэтому та же работа дороже.
   const G = 1.63;
-  const QUALITY = { base: 1, comfort: 1.37, design: 1.37 };
+  // Класс работ: «Комфорт» — повышенные требования к ровности; «Под дизайн-проект» — ещё строже,
+  // работа по чертежам дизайнера, сложные узлы и примыкания.
+  const QUALITY = { base: 1, comfort: 1.37, design: 1.45 };
   const rate = (key, lvl) => Math.round(R[key].price * G * (QUALITY[lvl] || 1) / 10) * 10;
 
   const STAGES = [

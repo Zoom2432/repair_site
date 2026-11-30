@@ -34,20 +34,19 @@
 @media (min-width:640px){.cols{grid-template-columns:1fr 1fr}}
 
 /* уровень */
-.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.levels{display:grid;grid-template-columns:1fr;gap:8px}
 .lv{position:relative;cursor:pointer}
 .lv input{position:absolute;opacity:0;width:1px;height:1px}
-.lv .box{display:flex;flex-direction:column;gap:2px;padding:12px 10px;border:1px solid var(--line);background:var(--paper);height:100%;transition:border-color .15s,background .15s}
-.lv b{font-size:14px;font-weight:600;line-height:1.2}
-.lv .pr{font:500 13px var(--f-mono);color:var(--blue);margin-top:auto;padding-top:6px;white-space:nowrap}
-.lv .pr small{display:block;font:11px var(--f-sans);color:var(--muted)}
-.lv input:checked + .box .pr small{color:#B6C0D6}
-.lv .ds{display:none;font-size:13px;color:var(--muted)}
-.lv input:checked + .box{border-color:var(--ink);background:var(--ink);color:#fff}
-.lv input:checked + .box .pr{color:#9FB7EE}
-.lv input:checked + .box .ds{color:#B6C0D6}
+.lv .box{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);background:var(--paper);height:100%;transition:border-color .15s,background .15s}
+.lv .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lv b{font-size:16px;font-weight:600;line-height:1.2}
+.lv .pr{font:500 14px var(--f-mono);color:var(--blue);white-space:nowrap}
+.lv .pr small{font:12px var(--f-sans);color:var(--muted);margin-left:4px}
+.lv .who{font-size:14px;font-weight:500;color:var(--ink-2)}
+.lv .ds{font-size:13px;color:var(--muted);line-height:1.45}
+.lv input:checked + .box{border-color:var(--blue);background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--blue)}
 .lv input:focus-visible + .box{outline:2px solid var(--blue);outline-offset:2px}
-@media (min-width:640px){.lv .box{padding:16px}.lv b{font-size:16px}.lv .ds{display:block}}
+@media (min-width:900px){.levels{grid-template-columns:repeat(3,1fr)}.lv .hd{flex-direction:column;gap:4px}.lv input:checked + .box{box-shadow:inset 0 3px 0 var(--blue)}}
 
 /* площадь */
 .area{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
@@ -185,11 +184,20 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
           <div class="kb-h"><span class="num">01</span><h2>Уровень ремонта</h2></div>
           <div class="kb-b">
             <div class="levels" role="radiogroup" aria-label="Уровень ремонта">
-              <label class="lv"><input type="radio" name="level" value="base" id="lv1"><span class="box"><b>Базовый</b><span class="ds">аккуратно, без сложных решений</span><span class="pr" data-lvpm="base">—</span></span></label>
-              <label class="lv"><input type="radio" name="level" value="comfort" id="lv2" checked><span class="box"><b>Комфорт</b><span class="ds">продуманный ремонт для жизни</span><span class="pr" data-lvpm="comfort">—</span></span></label>
-              <label class="lv"><input type="radio" name="level" value="design" id="lv3"><span class="box"><b>Под дизайн-проект</b><span class="ds">по чертежам дизайнера</span><span class="pr" data-lvpm="design">—</span></span></label>
+              <label class="lv"><input type="radio" name="level" value="base" id="lv1"><span class="box">
+                <span class="hd"><b>Базовый</b><span class="pr" data-lvpm="base">—</span></span>
+                <span class="who">Под сдачу в аренду, продажу или когда важен бюджет.</span>
+                <span class="ds">Обои, ламинат, натяжные потолки, обычная плитка в санузле.</span></span></label>
+              <label class="lv"><input type="radio" name="level" value="comfort" id="lv2" checked><span class="box">
+                <span class="hd"><b>Комфорт</b><span class="pr" data-lvpm="comfort">—</span></span>
+                <span class="who">Для жизни в своей квартире.</span>
+                <span class="ds">Покраска стен, инженерная доска, потолки из гипсокартона, крупная плитка, тёплый пол в санузле, скрытые двери.</span></span></label>
+              <label class="lv"><input type="radio" name="level" value="design" id="lv3"><span class="box">
+                <span class="hd"><b>Под дизайн-проект</b><span class="pr" data-lvpm="design">—</span></span>
+                <span class="who">Если у вас есть проект от дизайнера.</span>
+                <span class="ds">Работа по чертежам: многоуровневые потолки с подсветкой, декоративные стены, крупноформатная плитка, теневой плинтус.</span></span></label>
             </div>
-            <p class="hint">Уровень задаёт класс работ и заполняет пункты ниже. Любой пункт можно поменять.</p>
+            <p class="hint">Чем выше уровень, тем строже требования к ровности и аккуратности и тем сложнее решения. Уровень сам заполнит пункты ниже — их можно поменять.</p>
           </div>
         </div>
 
@@ -359,7 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     ['base', 'comfort', 'design'].forEach(k => {
       const r = O.compute({ area: 58, rooms: 2, baths: 1, height: 2.7, state: 'concrete', ...O.PRESETS[k], level: k });
-      document.querySelector(`[data-lvpm="${k}"]`).innerHTML = `${fmt(Math.round(r.perM2 / 1000) * 1000)} ₽<small>за м² работ</small>`;
+      document.querySelector(`[data-lvpm="${k}"]`).innerHTML = `${fmt(Math.round(r.perM2 / 1000) * 1000)} ₽<small>за м²</small>`;
     });
   }
   function render() {
