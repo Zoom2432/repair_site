@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Цены на ремонт квартиры под ключ в Москве: расценки и сметы | Отвес</title>
+<title>Цены на ремонт квартиры под ключ в Москве за м² | Статов. Ремонт</title>
 <meta name="description" content="Расценки на работы, стоимость каждого этапа и три полные сметы на квартиру 58 м². Калькулятор по работам, материалы отдельно, оплата по актам.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +21,8 @@
 .entry .go{grid-column:2;grid-row:1/4;font:20px var(--f-mono);color:var(--blue)}
 @media (min-width:860px){.entry{grid-template-columns:repeat(3,1fr);gap:16px}.entry a{padding:24px}}
 .rates .row{grid-template-columns:1fr auto}
+.rates .row.head{grid-column:1/-1;background:var(--paper);font:12px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.rates .row.head .t,.rates .row.head .v{font:inherit}
 </style>
 </head>
 <body data-page="ceny">
@@ -38,37 +40,37 @@
   <div class="wrap">
     <div class="entry">
       <a href="kalkulyator.html"><span class="k">калькулятор</span><h3>Посчитать свою квартиру</h3><p>Смета по этапам за пару минут.</p><span class="go">→</span></a>
-      <a href="smeta.html"><span class="k">примеры смет</span><h3>Три сметы на 58 м²</h3><p>Каждая работа с объёмом и ценой.</p><span class="go">→</span></a>
+      <a href="#za-metr"><span class="k">цена за м²</span><h3>25 / 45 / 55 тыс. ₽ за м²</h3><p>Три уровня отделки.</p><span class="go">→</span></a>
       <a href="#rates"><span class="k">расценки</span><h3>Цены на отдельные работы</h3><p>Прайс, по которому считаем.</p><span class="go">→</span></a>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="za-metr">
   <div class="wrap">
-    <div class="section-head"><span class="label">Примеры</span><h2>Одна квартира — три сметы</h2><p>Двухкомнатная 58 м², бетон, один санузел. Разница — только в отделке.</p></div>
-    <div class="rail" id="cmp"></div>
+    <div class="section-head"><span class="label">Цена за м²</span><h2>Сколько стоит ремонт за квадратный метр</h2><p>Только работы. Пример суммы — двухкомнатная 58 м², бетон, один санузел.</p></div>
+    <div class="rail" data-price-cards></div>
     <p class="rail-hint">← листайте →</p>
   </div>
 </section>
 
 <section class="section white">
   <div class="wrap">
-    <div class="section-head"><span class="label">По этапам</span><h2>Сколько стоит каждый этап</h2><p>Смета «Комфорт» на 58 м². Платите по акту после этапа.</p></div>
+    <div class="section-head"><span class="label">По этапам</span><h2>Сколько стоит каждый этап</h2><p>Уровень «Комфорт», 58 м². Платите по акту после этапа.</p></div>
     <div class="rows" id="st"></div>
   </div>
 </section>
 
 <section class="section" id="tipovye">
   <div class="wrap">
-    <div class="section-head"><span class="label">Типовые квартиры</span><h2>Ремонт студии, одно-, двух- и трёхкомнатной</h2><p>Смета «Комфорт», бетон. Трёхкомнатная — с двумя санузлами.</p></div>
+    <div class="section-head"><span class="label">Типовые квартиры</span><h2>Ремонт студии, одно-, двух- и трёхкомнатной</h2><p>Уровень «Комфорт», бетон. Трёхкомнатная — с двумя санузлами.</p></div>
     <div class="rows" id="tp"></div>
   </div>
 </section>
 
 <section class="section white" id="rates">
   <div class="wrap">
-    <div class="section-head"><span class="label">Расценки</span><h2>Цены на работы</h2><p>Только работы, без материалов. По этим расценкам считаются калькулятор и сметы.</p></div>
+    <div class="section-head"><span class="label">Расценки</span><h2>Цены на работы</h2><p>Только работы, без материалов. В «Комфорте» и «Под дизайн-проект» допуски строже (ровность стен и полов, подготовка под покраску), поэтому расценки выше.</p></div>
     <div class="rows rates" id="rt"></div>
   </div>
 </section>
@@ -120,15 +122,6 @@ document.addEventListener('DOMContentLoaded', () => {
     tile: { std: 'стандартная плитка', large: 'керамогранит 60×120', xl: '120×60, запил 45°' },
     heat: { none: 'нет', bath: 'в санузле', bathKitchen: 'санузел и кухня' },
   };
-  document.getElementById('cmp').innerHTML = keys.map(k => {
-    const p = O.PRESETS[k], x = r[k];
-    return `<div class="est-card${k === 'comfort' ? ' hl' : ''}"><h3>${p.title}</h3><span class="t">${fmt(x.work)} ₽</span>
-      <span class="per">≈ ${fmt(x.perM2)} ₽/м² · ${x.days}–${x.days + 15} дн.</span>
-      <dl><dt>Стены</dt><dd>${L.walls[p.walls]}</dd><dt>Полы</dt><dd>${L.floor[p.floor]}</dd><dt>Тёплый пол</dt><dd>${L.heat[p.heat]}</dd>
-      <dt>Санузел</dt><dd>${L.tile[p.tile]}</dd><dt>Потолки</dt><dd>${L.ceiling[p.ceiling]}</dd>
-      <dt>Материалы</dt><dd>${fmt(x.materials[0] / 1000)}–${fmt(x.materials[1] / 1000)} тыс. ₽</dd></dl>
-      <a href="smeta.html#${k}">Смета по позициям →</a></div>`;
-  }).join('');
 
   const c = r.comfort;
   document.getElementById('st').innerHTML = c.stages.map(s =>
@@ -141,8 +134,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return `<div class="row"><span class="n">${a} м²</span><span class="t">${n}</span><span class="v">${fmt(t.work)} ₽</span><span class="s">материалы ${fmt(t.materials[0] / 1000)}–${fmt(t.materials[1] / 1000)} тыс. ₽ · ${t.days}–${t.days + 15} дн.</span></div>`;
   }).join('');
 
-  document.getElementById('rt').innerHTML = Object.values(O.R).map(x =>
-    `<div class="row"><span class="t">${x.name}</span><span class="v">${fmt(x.price)} ₽</span><span class="s" style="grid-column:1/-1">за ${x.unit}</span></div>`).join('');
+  document.getElementById('rt').innerHTML = '<div class="row head"><span class="t">Работа</span><span class="v">Базовый / Комфорт и дизайн</span></div>' + Object.keys(O.R).map(k =>
+    `<div class="row"><span class="t">${O.R[k].name}</span><span class="v">${fmt(O.rate(k, 'base'))} / ${fmt(O.rate(k, 'comfort'))} ₽</span><span class="s" style="grid-column:1/-1">за ${O.R[k].unit}</span></div>`).join('');
 });
 </script>
 </body>

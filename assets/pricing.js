@@ -61,11 +61,19 @@
     design: {
       title: 'Под дизайн-проект', note: 'По чертежам вашего дизайнера',
       walls: 'decor', floor: 'wood', ceiling: 'complex', tile: 'xl', electric: 'project',
-      heat: 'bathKitchen', installations: 2, drain: true, backsplash: true, led: 20, doors: 'hidden', skirt: 'shadow', vent: true,
+      heat: 'bath', installations: 1, drain: true, backsplash: true, led: 10, doors: 'hidden', skirt: 'shadow', vent: true, decorShare: 0.2,
     },
   };
 
   const MATERIALS = { base: 5500, comfort: 6500, design: 7500 }; // черновые материалы, ₽/м² — ориентир
+
+  // Калибровка под цены прораба (30.11.2026): работы ≈ 25 / 45 / 55 тыс. ₽ за м²
+  // для типовой 2-комн. 58 м². G — общий множитель к базовым расценкам,
+  // QUALITY — класс работ: в «Комфорте» и «Под дизайн-проект» повышенные допуски
+  // (ровность стен и полов, подготовка под покраску, раскладка), поэтому та же работа дороже.
+  const G = 1.63;
+  const QUALITY = { base: 1, comfort: 1.37, design: 1.37 };
+  const rate = (key, lvl) => Math.round(R[key].price * G * (QUALITY[lvl] || 1) / 10) * 10;
 
   const STAGES = [
     'Подготовка', 'Перегородки', 'Электрика, черновой этап', 'Сантехника и вентиляция',
@@ -97,11 +105,12 @@
     const partitions = i.partitions != null ? +i.partitions : (wb ? 0 : Math.round(A * 0.35));
 
     const st = STAGES.map((name, n) => ({ n: n + 1, name, items: [], sum: 0 }));
+    const lvl = i.level in MATERIALS ? i.level : 'comfort';
     const add = (stage, key, qty) => {
       qty = Math.round(qty * 10) / 10;
       if (!qty) return;
-      const r = R[key];
-      st[stage - 1].items.push({ key, name: r.name, unit: r.unit, qty, price: r.price, sum: Math.round(qty * r.price) });
+      const r = R[key], price = rate(key, lvl);
+      st[stage - 1].items.push({ key, name: r.name, unit: r.unit, qty, price, sum: Math.round(qty * price) });
     };
 
     add(1, 'protect', A);
@@ -126,7 +135,7 @@
     add(8, { stretch: 'ceilStretch', gkl: 'ceilGkl', complex: 'ceilComplex' }[i.ceiling], A);
     if (i.walls === 'wallpaper') { add(9, 'puttyWall', walls); add(9, 'wallpaper', walls); }
     if (i.walls === 'paint') { add(9, 'puttyPaint', walls); add(9, 'paint', walls); }
-    if (i.walls === 'decor') { add(9, 'puttyPaint', walls); add(9, 'paint', walls * 0.75); add(9, 'decor', walls * 0.25); }
+    if (i.walls === 'decor') { add(9, 'puttyPaint', walls); const ds = i.decorShare || 0.25; add(9, 'paint', walls * (1 - ds)); add(9, 'decor', walls * ds); }
     add(9, 'slopes', windows);
     add(10, { lam: 'floorLam', wood: 'floorWood', tile: 'floorTile' }[i.floor], dryFloor - kitchenFloor);
     add(10, 'floorTile', kitchenFloor);
@@ -139,7 +148,6 @@
     st.forEach(s => s.sum = s.items.reduce((a, b) => a + b.sum, 0));
     const stages = st.filter(s => s.items.length);
     const work = stages.reduce((a, s) => a + s.sum, 0);
-    const lvl = i.level in MATERIALS ? i.level : 'comfort';
     const levelK = { base: 1, comfort: 1.15, design: 1.35 }[lvl];
     const days = Math.round(30 + A * 1.2 * levelK + (old ? 10 : 0) - (wb ? 15 : 0));
     return {
@@ -151,5 +159,5 @@
   }
 
   const fmt = n => Math.round(n).toLocaleString('ru-RU');
-  window.OTVES = { R, PRESETS, STAGES, MATERIALS, compute, fmt };
+  window.OTVES = { R, PRESETS, STAGES, MATERIALS, QUALITY, rate, compute, fmt };
 })();

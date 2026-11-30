@@ -1,10 +1,16 @@
-/* «Отвес» — прототип. Общие шапка/подвал, карточки объектов, галерея.
+/* «Статов. Ремонт» — прототип. Общие шапка/подвал, карточки объектов, галерея.
    В рабочей версии (Astro) это станет компонентами и статическим HTML. */
 
-const LOGO = `<svg viewBox="0 0 168 44" role="img" aria-label="Отвес">
-  <line x1="14" y1="2" x2="14" y2="18" stroke="#2B59C3" stroke-width="2"/>
-  <path d="M10.5 18 h7 v3 l4 4 l-7.5 12 l-7.5 -12 l4 -4 z" fill="currentColor"/>
-  <text x="34" y="31" font-family="'IBM Plex Sans','Segoe UI',Arial,sans-serif" font-weight="600" font-size="24" letter-spacing="4" fill="currentColor">ОТВЕС</text>
+// Логотип: СТАТОВ, первая «Т» — отвес (перекладина, нить и груз). Справа — «РЕМОНТ».
+const F = "font-family=\"'IBM Plex Sans','Segoe UI',Arial,sans-serif\" font-weight=\"600\" font-size=\"26\" fill=\"currentColor\" text-anchor=\"middle\"";
+const LOGO = `<svg viewBox="0 0 214 44" role="img" aria-label="Статов. Ремонт">
+  <text x="10.5" y="31" ${F}>С</text>
+  <rect x="22.5" y="12.4" width="18" height="3.4" fill="currentColor"/>
+  <line x1="31.5" y1="15.8" x2="31.5" y2="24" stroke="#2B59C3" stroke-width="1.6"/>
+  <path d="M29 24 h5 v2.2 l3 3 l-5.5 8.5 l-5.5 -8.5 l3 -3 z" fill="currentColor"/>
+  <text x="52.5" y="31" ${F}>А</text><text x="73.5" y="31" ${F}>Т</text><text x="94.5" y="31" ${F}>О</text><text x="115.5" y="31" ${F}>В</text>
+  <line x1="134" y1="12" x2="134" y2="33" stroke="#2B59C3" stroke-width="1.2"/>
+  <text x="141" y="27.5" font-family="'IBM Plex Mono',Consolas,monospace" font-weight="500" font-size="13" letter-spacing="1.6" fill="#2B59C3">РЕМОНТ</text>
 </svg>`;
 const PHONE = '+7 (900) 000-00-00';
 const PHONE_HREF = 'tel:+79000000000';
@@ -13,7 +19,6 @@ const NAV = [
   ['ceny', 'ceny.html', 'Цены'],
   ['calc', 'kalkulyator.html', 'Калькулятор'],
   ['process', 'kak-my-rabotaem.html', 'Как мы работаем'],
-  ['about', 'o-brigade.html', 'О бригаде'],
   ['kontakty', 'kontakty.html', 'Контакты'],
 ];
 const I = {
@@ -30,7 +35,7 @@ function header(active) {
   <div class="proto-flag">Прототип · цифры черновые, отзывы — образцы</div>
   <header class="site-header">
     <div class="wrap">
-      <a class="logo" href="index.html" aria-label="Отвес — на главную">${LOGO}</a>
+      <a class="logo" href="index.html" aria-label="Статов. Ремонт — на главную">${LOGO}</a>
       <nav class="nav" aria-label="Основное меню">${links}</nav>
       <div class="header-contact">
         <div class="phone-block"><a class="header-phone" href="${PHONE_HREF}">${PHONE}</a><span class="header-hours">ежедневно 9:00–21:00</span></div>
@@ -51,11 +56,11 @@ function footer() {
     <div class="wrap">
       <div class="about">
         <a class="logo" href="index.html" style="color:#fff">${LOGO}</a>
-        <p style="max-width:34ch">Частная бригада. Ремонт квартир под ключ в Москве и Подмосковье: от бетона до заезда.</p>
+        <p style="max-width:36ch">Пётр Статов и бригада. Ремонт квартир и домов под ключ в Москве и Подмосковье: от бетона до заезда.</p>
       </div>
       <div><h4>Разделы</h4><ul>
         <li><a href="obekty.html">Объекты</a></li><li><a href="ceny.html">Цены</a></li>
-        <li><a href="kalkulyator.html">Калькулятор</a></li><li><a href="smeta.html">Пример сметы</a></li>
+        <li><a href="kalkulyator.html">Калькулятор</a></li>
         <li><a href="kak-my-rabotaem.html">Как мы работаем</a></li>
       </ul></div>
       <div><h4>Связь</h4><ul>
@@ -64,7 +69,7 @@ function footer() {
         <li style="color:#8895B3">ежедневно 9:00–21:00</li>
       </ul></div>
       <div class="legal">
-        <span>ИП [ФИО скрыто], ИНН 000000000000 · Москва и Московская область</span>
+        <span>ИП Статов П. [уточнить], ИНН 000000000000 · Москва и Московская область</span>
         <a href="#">Политика обработки персональных данных</a>
       </div>
     </div>
@@ -115,7 +120,49 @@ function initGallery(root, photos) {
   render();
 }
 
+/* ---------- блоки цен из модели расценок (pricing.js) ---------- */
+const REF = { area: 58, rooms: 2, baths: 1, height: 2.7, state: 'concrete' };
+const PL = {
+  walls: { wallpaper: 'обои', paint: 'покраска', decor: 'покраска и декор' },
+  floor: { lam: 'ламинат', wood: 'инженерная доска', tile: 'керамогранит' },
+  ceiling: { stretch: 'натяжные', gkl: 'ГКЛ', complex: 'ГКЛ многоуровневые' },
+  tile: { std: 'стандартная плитка', large: 'керамогранит 60×120', xl: '120×60, запил 45°' },
+};
+function renderPricing() {
+  const O = window.OTVES; if (!O) return;
+  const fmt = O.fmt, keys = ['base', 'comfort', 'design'];
+  const res = Object.fromEntries(keys.map(k => [k, O.compute({ ...REF, ...O.PRESETS[k], level: k })]));
+  document.querySelectorAll('[data-pm2]').forEach(el => el.textContent = fmt(Math.round(res[el.dataset.pm2].perM2 / 1000) * 1000));
+  document.querySelectorAll('[data-price-cards]').forEach(el => {
+    el.innerHTML = keys.map(k => { const p = O.PRESETS[k], r = res[k];
+      return `<div class="est-card${k === 'comfort' ? ' hl' : ''}"><h3>${p.title}</h3>
+        <span class="t">${fmt(Math.round(r.perM2 / 1000) * 1000)} ₽<small> / м²</small></span>
+        <span class="per">2-комн. 58 м²: ${fmt(r.work)} ₽ · ${r.days}–${r.days + 15} дн.</span>
+        <dl><dt>Стены</dt><dd>${PL.walls[p.walls]}</dd><dt>Полы</dt><dd>${PL.floor[p.floor]}</dd><dt>Санузел</dt><dd>${PL.tile[p.tile]}</dd><dt>Потолки</dt><dd>${PL.ceiling[p.ceiling]}</dd></dl>
+        <a href="kalkulyator.html#${k}">Посчитать в калькуляторе →</a></div>`; }).join('');
+  });
+  document.querySelectorAll('[data-stage-groups]').forEach(el => {
+    const r = res.comfort, s = n => r.stages.filter(x => n.includes(x.n)).reduce((a, x) => a + x.sum, 0);
+    const G = [['01–02', 'Подготовка и перегородки', [1, 2], ['защита общих зон, вынос мусора', 'перегородки, проёмы'], 10],
+               ['03–04', 'Инженерия', [3, 4], ['электрика: щит, линии, точки', 'вода, канализация, вентиляция'], 14],
+               ['05–08', 'Черновая отделка', [5, 6, 7, 8], ['штукатурка, стяжка', 'гидроизоляция и плитка санузлов', 'потолки'], 56],
+               ['09–12', 'Чистовая отделка и сдача', [9, 10, 11, 12], ['стены, полы, двери', 'розетки, сантехника, уборка'], 30]];
+    el.innerHTML = G.map(([n, t, ids, li, d]) => { const v = s(ids), pc = v / r.work * 100;
+      return `<div class="stage"><div class="top"><span class="n">${n}</span><span class="mono" style="font-size:14px">${fmt(v)} ₽</span></div><h3>${t}</h3>
+        <ul>${li.map(x => `<li>${x}</li>`).join('')}</ul>
+        <div class="foot"><div class="bar"><i style="width:${pc.toFixed(1)}%"></i></div><div class="meta"><span>${pc.toFixed(1).replace('.', ',')} %</span><span>≈ ${d} дней</span></div></div></div>`; }).join('');
+    const note = document.querySelector('[data-stage-note]');
+    if (note) note.innerHTML = `Итого работы ${fmt(r.work)} ₽, около ${r.days} дней. Черновые материалы ${fmt(r.materials[0] / 1000)}–${fmt(r.materials[1] / 1000)} тыс. ₽ — отдельно, по чекам. <a href="kalkulyator.html#comfort">Открыть в калькуляторе →</a>`;
+  });
+  document.querySelectorAll('[data-typical]').forEach(el => {
+    const T = [['Студия', 28, 1, 1], ['Однокомнатная', 38, 1, 1], ['Двухкомнатная', 58, 2, 1], ['Трёхкомнатная', 80, 3, 2]];
+    el.innerHTML = T.map(([n, a, rooms, baths]) => { const t = O.compute({ ...O.PRESETS.comfort, level: 'comfort', area: a, rooms, baths, state: 'concrete' });
+      return `<div class="row"><span class="n">${a} м²</span><span class="t">${n}</span><span class="v">${fmt(t.work)} ₽</span><span class="s">материалы ${fmt(t.materials[0] / 1000)}–${fmt(t.materials[1] / 1000)} тыс. ₽ · ${t.days}–${t.days + 15} дн.</span></div>`; }).join('');
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  renderPricing();
   document.body.insertAdjacentHTML('afterbegin', header(document.body.dataset.page || ''));
   document.body.insertAdjacentHTML('beforeend', footer());
 
