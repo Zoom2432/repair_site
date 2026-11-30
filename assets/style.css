@@ -195,6 +195,18 @@ tfoot td{font-weight:600;border-top:1px solid var(--ink);border-bottom:0}
 .row .s{grid-column:2/4;font:13px var(--f-mono);color:var(--muted)}
 .row.total{background:var(--paper);border-top:1px solid var(--ink)}
 .row.total .t,.row.total .v{font-weight:600}
+@media (min-width:960px){
+  .rows{max-width:880px}
+  .rows.rates{max-width:none;display:grid;grid-template-columns:1fr 1fr}
+  .rows.rates .row:nth-child(odd){border-right:1px solid var(--line)}
+  .rows.rates .row:nth-last-child(2):nth-child(odd){border-bottom:0}
+}
+
+/* десктоп: заголовок секции слева, содержимое справа */
+@media (min-width:960px){
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:56px;align-items:start}
+  .split > .section-head{position:sticky;top:calc(var(--header-h) + 32px);margin-bottom:0}
+}
 
 /* три сметы — карточки в ленте */
 .est-card{background:var(--white);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px;height:100%}
@@ -297,7 +309,10 @@ fieldset.field{border:0;margin:0;padding:0}
   .slide{aspect-ratio:4/3}
   .thumbs{grid-template-columns:repeat(8,1fr)}
 }
-@media (min-width:960px){.thumbs{grid-template-columns:repeat(10,1fr)}}
+@media (min-width:960px){
+  .thumbs{grid-template-columns:repeat(12,1fr)}
+  .slide{aspect-ratio:auto;height:min(68vh,640px);max-height:none}
+}
 
 /* ---------- паспорт объекта ---------- */
 .passport{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);margin:0}

@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css">
-<script src="assets/pricing.js" defer></script>
-<script src="assets/app.js" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=202611302023">
+<script src="assets/pricing.js?v=202611302023" defer></script>
+<script src="assets/app.js?v=202611302023" defer></script>
 <style>
 .kgrid{display:grid;gap:32px;align-items:start}
 @media (min-width:1080px){.kgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
@@ -46,6 +46,8 @@
 .stepper button{width:44px;border:0;background:none;font:20px var(--f-mono);cursor:pointer;color:var(--ink)}
 .stepper button:hover{background:var(--blue-soft)}
 .stepper input{width:64px;text-align:center;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);font:500 16px var(--f-mono);background:var(--white);min-height:44px;color:var(--ink)}
+.field .opt label,.field .seg label,.field label.toggle{font:15px/1.4 var(--f-sans);color:var(--ink)}
+.seg label{flex:1 1 0;min-width:0}
 .presets{display:grid;gap:6px;grid-template-columns:repeat(3,1fr)}
 @media (max-width:639px){.presets button{padding:10px 8px;text-align:center;justify-content:center;min-height:52px}.presets button span{display:none}.presets button b{font-size:14px;line-height:1.2}}
 .presets button{text-align:left;border:1px solid var(--line);background:var(--paper);padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;color:var(--ink)}
