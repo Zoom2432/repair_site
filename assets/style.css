@@ -370,7 +370,7 @@ fieldset.field{border:0;margin:0;padding:0}
 .site-footer a{color:#fff;text-decoration:none}
 .site-footer .legal{grid-column:1/-1;border-top:1px solid #26314A;padding-top:18px;font-size:13px;color:#8895B3;display:flex;flex-direction:column;gap:8px}
 .site-footer .logo svg{height:36px}
-.site-footer .logo{--logo-box:#fff;--logo-mono:#14213D;--logo-sub:#9FB7EE}
+.site-footer .logo{--logo-box:#fff;--logo-mono:#14213D;--logo-acc:#2B59C3;--logo-sub:#9FB7EE}
 @media (min-width:860px){.site-footer .wrap{grid-template-columns:1.3fr 1fr 1fr 1fr}.site-footer .about{grid-column:auto}.site-footer .legal{flex-direction:row;justify-content:space-between}}
 
 /* ---------- плашка прототипа ---------- */

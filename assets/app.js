@@ -1,13 +1,17 @@
 /* «Статов. Ремонт» — прототип. Общие шапка/подвал, карточки объектов, галерея.
    В рабочей версии (Astro) это станет компонентами и статическим HTML. */
 
-// Логотип: монограмма «ПС» в квадрате (клеймо мастера) + СТАТОВ / РЕМОНТ.
-// --logo-box / --logo-mono задают цвета квадрата и букв (в подвале — инверсия).
-const LOGO = `<svg viewBox="0 0 150 44" role="img" aria-label="Статов. Ремонт">
-  <rect x="0" y="2" width="40" height="40" style="fill:var(--logo-box,#14213D)"/>
-  <text x="20" y="30" text-anchor="middle" font-family="'IBM Plex Mono',Consolas,monospace" font-weight="500" font-size="19" letter-spacing="1" style="fill:var(--logo-mono,#fff)">ПС</text>
-  <text x="52" y="25" font-family="'IBM Plex Sans','Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" letter-spacing="2.5" fill="currentColor">СТАТОВ</text>
-  <text x="53" y="40" font-family="'IBM Plex Mono',Consolas,monospace" font-weight="500" font-size="10.5" letter-spacing="2.4" style="fill:var(--logo-sub,#2B59C3)">РЕМОНТ</text>
+// Логотип: знак-валик в тёмном квадрате + СТАТОВ / РЕМОНТ.
+// --logo-box / --logo-mono / --logo-acc / --logo-sub — цвета (в подвале инверсия).
+const LOGO = `<svg viewBox="0 0 160 46" role="img" aria-label="Статов. Ремонт">
+  <rect x="0" y="2" width="42" height="42" style="fill:var(--logo-box,#14213D)"/>
+  <g transform="translate(1,3)">
+    <rect x="6" y="8" width="22" height="9" rx="2" style="fill:var(--logo-acc,#7FA2F0)"/>
+    <path d="M28 12.5h4v8H20v5" fill="none" stroke-width="2.6" stroke-linejoin="round" style="stroke:var(--logo-mono,#fff)"/>
+    <rect x="17" y="25" width="6" height="9" rx="1.5" style="fill:var(--logo-mono,#fff)"/>
+  </g>
+  <text x="54" y="25" font-family="'IBM Plex Sans','Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" letter-spacing="2.5" fill="currentColor">СТАТОВ</text>
+  <text x="55" y="40" font-family="'IBM Plex Mono',Consolas,monospace" font-weight="500" font-size="10.5" letter-spacing="2.4" style="fill:var(--logo-sub,#2B59C3)">РЕМОНТ</text>
 </svg>`;
 const PHONE = '+7 (900) 000-00-00';
 const PHONE_HREF = 'tel:+79000000000';
@@ -157,6 +161,13 @@ function renderPricing() {
       return `<div class="row"><span class="n">${a} м²</span><span class="t">${n}</span><span class="v">${fmt(t.work)} ₽</span><span class="s">срок ${t.days}–${t.days + 15} дн.</span></div>`; }).join('');
   });
 }
+
+// иконка вкладки — тот же валик
+(() => {
+  const ico = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'><rect width='42' height='42' fill='#14213D'/><g transform='translate(1,1)'><rect x='6' y='8' width='22' height='9' rx='2' fill='#7FA2F0'/><path d='M28 12.5h4v8H20v5' fill='none' stroke='#fff' stroke-width='2.6' stroke-linejoin='round'/><rect x='17' y='25' width='6' height='9' rx='1.5' fill='#fff'/></g></svg>`;
+  const l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/svg+xml';
+  l.href = 'data:image/svg+xml,' + encodeURIComponent(ico); document.head.appendChild(l);
+})();
 
 document.addEventListener('DOMContentLoaded', () => {
   renderPricing();
