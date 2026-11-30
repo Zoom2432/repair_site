@@ -33,7 +33,6 @@ const I = {
 function header(active) {
   const links = NAV.map(([k, h, t]) => `<a href="${h}"${k === active ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   return `
-  <div class="proto-flag">Прототип · цифры предварительные, отзывы — образцы</div>
   <header class="site-header">
     <div class="wrap">
       <a class="logo" href="index.html" aria-label="Статов. Ремонт — на главную">${LOGO}</a>
