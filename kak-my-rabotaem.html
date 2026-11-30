@@ -38,7 +38,25 @@
   .tl-track{height:32px}
   .tl-bar{top:4px;bottom:4px}
 }
-</style>
+/* телефон: вертикальная лента вместо полос */
+.vt{list-style:none;margin:0;padding:0;border:1px solid var(--line);background:var(--white)}
+.vt li{display:grid;grid-template-columns:64px 18px 1fr;gap:0 10px;padding:0 16px 0 12px}
+.vt .d{font:12px var(--f-mono);color:var(--muted);padding-top:16px;text-align:right;line-height:1.3}
+.vt .ln{position:relative}
+.vt .ln::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--line)}
+.vt li:first-child .ln::before{top:20px}
+.vt li:last-child .ln::before{bottom:calc(100% - 20px)}
+.vt .ln i{position:absolute;left:2px;top:16px;width:14px;height:14px;border-radius:50%;border:2px solid var(--white);box-shadow:0 0 0 1px var(--line)}
+.vt .tx{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.vt li:last-child .tx{border-bottom:0}
+.vt .tx b{font-weight:500;font-size:15px}
+.vt .tx span{font:13px var(--f-mono);color:var(--muted)}
+.vt .par{font:12px var(--f-sans);color:var(--blue)}
+.vt li.sum{background:var(--paper);border-top:1px solid var(--ink)}
+.vt li.sum .tx{border:0}
+.vt li.sum .tx b{font-weight:600}
+@media (max-width:859px){.tl{display:none}}
+@media (min-width:860px){.vt{display:none}}</style>
 </head>
 <body data-page="process">
 <main>
@@ -68,7 +86,8 @@
 <section class="section">
   <div class="wrap">
     <div class="section-head"><span class="label">График</span><h2>Сколько длится ремонт</h2><p>Пример для двухкомнатной квартиры 58 м². Некоторые работы идут одновременно, поэтому весь ремонт занимает около 3,5–4 месяцев.</p></div>
-    <div class="tl" id="tl"></div>  </div>
+    <div class="tl" id="tl"></div>
+    <ol class="vt" id="vt"></ol>  </div>
 </section>
 
 <section class="section white">
@@ -111,7 +130,12 @@ document.addEventListener('DOMContentLoaded', () => {
       return `<div class="tl-row"><div class="tl-name"><span>${n}</span><small>${len} дн.</small></div>
         <div class="tl-track"><span class="tl-bar" style="left:${pc(a)};width:${pc(len)};background:${bg};color:${fg}">${len >= 10 ? len + ' дн.' : ''}</span>${len < 10 ? `<span class="tl-out" style="left:calc(${pc(b)} + 6px)">${len} дн.</span>` : ''}</div></div>`; }).join('') +
     `<div class="tl-total"><span>Весь ремонт</span><b>около 110 дней</b></div>`;
+  // телефон: вертикальная лента
+  const overl = (a, b) => R.some(([, x, y]) => !(x === a && y === b) && x < b && y > a);
+  document.getElementById('vt').innerHTML = R.map(([n, a, b, g]) => `
+    <li><span class="d">${a + 1}–${b}<br>день</span><span class="ln"><i style="background:${G[g][1]}"></i></span>
+      <span class="tx"><b>${n}</b><span>${b - a} дн.</span>${overl(a, b) ? '<span class="par">часть работ идёт параллельно</span>' : ''}</span></li>`).join('') +
+    `<li class="sum"><span class="d"></span><span class="ln"></span><span class="tx"><b>Весь ремонт — около 110 дней</b><span>примерно 3,5–4 месяца</span></span></li>`;
 });
-</script>
-</body>
+</script></body>
 </html>

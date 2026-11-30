@@ -115,7 +115,17 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
 .step-row .tx{font-size:15px;font-weight:500}
 .step-row .tx small{display:block;font:13px var(--f-mono);color:var(--muted);font-weight:400}
 
-/* итог */
+.more-opts{background:var(--white);border:1px solid var(--line)}
+.more-opts > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:16px 18px;align-items:center}
+.more-opts > summary::-webkit-details-marker{display:none}
+.more-opts > summary .t{font-size:17px;font-weight:600}
+.more-opts > summary .d{grid-column:1;font-size:13px;color:var(--muted)}
+.more-opts > summary::after{content:"+";grid-column:2;grid-row:1 / 3;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);font:18px var(--f-mono);color:var(--blue)}
+.more-opts[open] > summary::after{content:"−"}
+.more-opts[open] > summary{border-bottom:1px solid var(--line)}
+.more-body{display:flex;flex-direction:column;gap:12px;padding:12px}
+.more-body .kb{border-color:var(--grid)}
+@media (min-width:640px){.more-opts > summary{padding:18px 24px}}/* итог */
 .res{background:var(--white);border:1px solid var(--ink)}
 @media (min-width:1080px){.res{position:sticky;top:calc(var(--header-h) + 16px);max-height:calc(100vh - var(--header-h) - 32px);display:flex;flex-direction:column}}
 .res .top{padding:20px 22px;background:var(--ink);color:#fff;display:flex;flex-direction:column;gap:6px}
@@ -161,7 +171,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
   <div class="wrap">
     <nav class="crumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span>/</span><a href="ceny.html">Цены</a><span>/</span><span>Калькулятор</span></nav>
     <h1 style="margin-top:16px">Калькулятор ремонта</h1>
-    <p class="hero-lead">Выберите уровень и отметьте, что нужно сделать. Посчитаем по тем же расценкам, что и после замера. Только работы, материалы отдельно.</p>
+    <p class="hero-lead">Выберите уровень ремонта и укажите площадь — этого достаточно. Считаем по тем же расценкам, что и после замера. Только работы, материалы отдельно.</p>
   </div>
 </section>
 
@@ -217,6 +227,9 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
           </div>
         </div>
 
+        <details class="more-opts" id="more">
+          <summary><span class="t">Уточнить детали</span><span class="d">стены, полы, потолки, санузел, электрика — уже заполнено по уровню, менять не обязательно</span></summary>
+          <div class="more-body">
         <div class="kb">
           <div class="kb-h"><span class="num">03</span><h2>Стены и перегородки</h2></div>
           <div class="kb-b">
@@ -291,6 +304,9 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
             </div>
           </div>
         </div>
+
+          </div>
+        </details>
 
       </form>
 

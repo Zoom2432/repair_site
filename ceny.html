@@ -13,43 +13,44 @@
 <script src="assets/pricing.js?v=202611302211" defer></script>
 <script src="assets/app.js?v=202611302211" defer></script>
 <style>
-/* карточки-ссылки */
+/* карточки-ссылки: содержимое по центру по вертикали, стрелка справа по центру — одинаково везде */
 .entry{display:grid;gap:10px}
-.entry a{position:relative;background:var(--white);border:1px solid var(--line);padding:18px 52px 18px 18px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px;transition:border-color .15s}
+.entry a{position:relative;background:var(--white);border:1px solid var(--line);padding:18px 64px 18px 18px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:104px;transition:border-color .15s}
 .entry a:hover{border-color:var(--blue)}
 .entry .k{font:500 12px var(--f-mono);color:var(--blue);text-transform:uppercase;letter-spacing:.06em}
 .entry p{color:var(--muted);font-size:14px}
-.entry .go{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);font:16px var(--f-mono);color:var(--blue)}
-@media (min-width:860px){
-  .entry{grid-template-columns:repeat(3,1fr);gap:16px}
-  .entry a{padding:24px 24px 64px}
-  .entry .go{top:auto;bottom:20px;right:20px;transform:none}
-}
-/* этапы: на всю ширину, с полосой доли */
+.entry .go{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);font:16px var(--f-mono);color:var(--blue)}
+@media (min-width:860px){.entry{grid-template-columns:repeat(3,1fr);gap:16px}.entry a{padding:24px 72px 24px 24px;min-height:128px}.entry .go{right:24px}}
+
+/* этапы */
 .stl{border:1px solid var(--line);background:var(--white)}
-.st{display:grid;grid-template-columns:28px 1fr auto;gap:6px 12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
-.st .n{font:13px var(--f-mono);color:var(--blue)}
-.st .nm{font-size:15px}
-.st .pr{font:500 15px var(--f-mono);white-space:nowrap;text-align:right}
-.st .br{grid-column:2/4;display:flex;align-items:center;gap:10px}
+.st{display:grid;grid-template-columns:26px minmax(0,1fr) auto;column-gap:10px;row-gap:8px;align-items:baseline;padding:14px 16px;border-bottom:1px solid var(--line)}
+.st .n{grid-column:1;grid-row:1;font:13px var(--f-mono);color:var(--blue)}
+.st .nm{grid-column:2;grid-row:1;font-size:15px}
+.st .pr{grid-column:3;grid-row:1;font:500 15px var(--f-mono);white-space:nowrap;text-align:right}
+.st .br{grid-column:2 / 4;grid-row:2;display:flex;align-items:center;gap:10px}
 .st .tr{flex:1;height:6px;background:var(--grid);position:relative}
 .st .tr i{position:absolute;inset:0 auto 0 0;background:var(--blue)}
-.st .pc{font:12px var(--f-mono);color:var(--muted);min-width:44px;text-align:right}
+.st .pc{font:12px var(--f-mono);color:var(--muted);min-width:46px;text-align:right}
 .st.total{background:var(--paper);border-top:1px solid var(--ink);border-bottom:0}
 .st.total .nm,.st.total .pr{font-weight:600}
+.st.total .br{display:none}
 @media (min-width:860px){
-  .st{grid-template-columns:36px minmax(220px,1fr) minmax(0,1.6fr) 150px;gap:16px;padding:12px 20px}
+  .st{grid-template-columns:36px minmax(200px,1fr) minmax(0,1.6fr) 150px;column-gap:16px;padding:12px 20px;align-items:center}
   .st .br{grid-column:3;grid-row:1}
   .st .pr{grid-column:4}
+  .st.total .br{display:flex;visibility:hidden}
 }
-/* типовые квартиры: карточки */
+
+/* типовые квартиры */
 .types{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ty{background:var(--white);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:4px}
 .ty .a{font:12px var(--f-mono);color:var(--muted)}
 .ty h3{font-size:16px}
-.ty .w{font:500 20px var(--f-mono);margin-top:8px;letter-spacing:-.01em}
+.ty .w{font:500 19px var(--f-mono);margin-top:8px;letter-spacing:-.01em;white-space:nowrap}
 .ty .d{font-size:13px;color:var(--muted)}
 @media (min-width:860px){.types{grid-template-columns:repeat(4,1fr);gap:16px}.ty{padding:22px}.ty .w{font-size:24px}}
+
 /* прайс по группам */
 .pl{border-top:1px solid var(--ink)}
 .pg{border-bottom:1px solid var(--line)}
@@ -58,20 +59,25 @@
 .pg summary small{font:13px var(--f-mono);color:var(--muted);font-weight:400;margin-left:8px}
 .pg summary::after{content:"+";font:22px var(--f-mono);color:var(--blue)}
 .pg[open] summary::after{content:"−"}
-.pi{display:grid;grid-template-columns:1fr;gap:4px;padding:12px 0;border-top:1px dashed var(--line);font-size:15px}
-.pi .u{font:12px var(--f-mono);color:var(--muted)}
-.pi .ps{display:flex;gap:16px;flex-wrap:wrap;font:14px var(--f-mono)}
-.pi .ps span small{font:12px var(--f-sans);color:var(--muted);margin-right:6px}
+.pg-body{padding-bottom:16px;display:flex;flex-direction:column;gap:8px}
+/* телефон: каждая работа — карточка, две цены рядом с подписями */
+.pi{background:var(--white);border:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.pi .nm{font-size:15px;line-height:1.35}
+.pi .ps{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.pi .ps span{background:var(--paper);padding:6px 10px;display:flex;flex-direction:column;font:500 15px var(--f-mono)}
+.pi .ps small{font:12px var(--f-sans);color:var(--muted);font-weight:400}
+.pi .u{display:none}
 .pi.h{display:none}
 @media (min-width:760px){
-  .pi{grid-template-columns:1fr 110px 140px 170px;align-items:baseline;gap:16px;padding:10px 0}
+  .pg-body{gap:0}
+  .pi{display:grid;grid-template-columns:1fr 100px 150px 170px;align-items:baseline;gap:16px;padding:10px 0;background:none;border:0;border-top:1px dashed var(--line)}
+  .pi .u{display:block;font:12px var(--f-mono);color:var(--muted)}
   .pi .ps{display:contents}
-  .pi .ps span{text-align:right}
-  .pi .ps span small{display:none}
+  .pi .ps span{display:block;background:none;padding:0;text-align:right;font:14px var(--f-mono)}
+  .pi .ps small{display:none}
   .pi.h{display:grid;font:12px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-top:0;padding-top:0}
   .pi.h span:nth-child(n+3){text-align:right}
 }
-.pg-body{padding-bottom:12px}
 </style>
 </head>
 <body data-page="ceny">
@@ -190,8 +196,8 @@ document.addEventListener('DOMContentLoaded', () => {
     <details class="pg"${gi === 0 ? ' open' : ''}><summary><span>${g}<small>${ks.length}</small></span></summary>
       <div class="pg-body">
         <div class="pi h"><span>Работа</span><span>Ед.</span><span>Базовый</span><span>Комфорт и дизайн</span></div>
-        ${ks.map(k => `<div class="pi"><span>${O.R[k].name}</span><span class="u">за ${O.R[k].unit}</span>
-          <span class="ps"><span><small>Базовый</small>${fmt(O.rate(k, 'base'))} ₽</span><span><small>Комфорт</small>${fmt(O.rate(k, 'comfort'))} ₽</span></span></div>`).join('')}
+        ${ks.map(k => `<div class="pi"><span class="nm">${O.R[k].name}</span><span class="u">за ${O.R[k].unit}</span>
+          <span class="ps"><span><small>Базовый, за ${O.R[k].unit}</small>${fmt(O.rate(k, 'base'))} ₽</span><span><small>Комфорт и дизайн</small>${fmt(O.rate(k, 'comfort'))} ₽</span></span></div>`).join('')}
       </div></details>`).join('');
 });
 </script>

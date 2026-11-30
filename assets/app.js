@@ -91,12 +91,16 @@ function objCard(o) {
   const facts = [
     ['Площадь', o.area ? `${o.area} м²` : ''], ['Комнат', o.rooms || ''], ['Срок', OBJ.months(o)], ['Отделка', o.level || ''],
   ].filter(([, v]) => v);
-  return `<a class="obj" href="obekt.html?o=${o.slug}" data-tags="${o.kind === 'Дом' ? 'house' : 'flat'} ${o.done ? 'done' : 'process'} ${o.state === 'Вторичка' ? 'old' : 'new'}">
+  return `<a class="obj" href="obekt.html?o=${o.slug}">
     <div class="img"><img src="${c.sm}" srcset="${c.sm} 720w, ${c.md} 1200w" sizes="(min-width:1100px) 380px, (min-width:640px) 46vw, 88vw" alt="${o.title}: ${c.caption}" loading="lazy" width="720" height="540">
       <span class="tag">${o.done ? OBJ.from(o) : 'этапы работ'}</span><span class="count">${o.photos.length} фото</span></div>
-    <h3>${o.title}</h3>
-    <dl class="ofacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-    <p>${o.summary}</p><span class="yr">${o.place} · ${o.year}</span></a>`;
+    <div class="ob">
+      <span class="yr">${o.place} · ${o.year}</span>
+      <h3>${o.title}</h3>
+      <dl class="ofacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <p>${o.summary}</p>
+      <span class="more">Смотреть объект <span aria-hidden="true">→</span></span>
+    </div></a>`;
 }
 
 /* ---------- галерея-слайдер ---------- */
@@ -124,7 +128,52 @@ function initGallery(root, photos) {
     list = b.dataset.f === 'all' ? photos : photos.filter(p => p.stage === b.dataset.f);
     render();
   }));
+  // нажатие на фото — просмотр на весь экран
+  slides.addEventListener('click', e => { if (e.target.tagName === 'IMG') openViewer(list, cur()); });
   render();
+}
+
+/* ---------- просмотр фото на весь экран с увеличением ---------- */
+function openViewer(list, start) {
+  const v = document.createElement('div');
+  v.className = 'viewer'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Просмотр фото');
+  v.innerHTML = `<div class="v-top"><span class="v-pos"></span><span class="v-hint">двойное нажатие — увеличить</span><button class="v-close" aria-label="Закрыть">${I.close}</button></div>
+    <div class="v-strip">${list.map(p => `<figure class="v-slide"><div class="v-zoom"><img src="${p.md}" data-full="${p.src}" alt="${p.caption}"></div><figcaption>${p.caption}</figcaption></figure>`).join('')}</div>
+    <button class="v-nav v-prev" aria-label="Предыдущее фото">${I.prev}</button><button class="v-nav v-next" aria-label="Следующее фото">${I.next}</button>`;
+  document.body.appendChild(v); document.documentElement.classList.add('no-scroll');
+  const strip = v.querySelector('.v-strip'), pos = v.querySelector('.v-pos');
+  const cur = () => Math.round(strip.scrollLeft / strip.clientWidth);
+  const full = i => { const img = strip.children[i]?.querySelector('img'); if (img && img.dataset.full) { img.src = img.dataset.full; delete img.dataset.full; } };
+  const upd = () => { const i = cur(); pos.textContent = `${i + 1} / ${list.length}`; full(i); };
+  const unzoom = () => strip.querySelectorAll('.v-zoom.z').forEach(z => { z.classList.remove('z'); z.scrollTo(0, 0); });
+  const go = i => { unzoom(); strip.scrollTo({ left: Math.max(0, Math.min(list.length - 1, i)) * strip.clientWidth, behavior: 'smooth' }); };
+  const close = () => { v.remove(); document.documentElement.classList.remove('no-scroll'); document.removeEventListener('keydown', key); window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); };
+  const key = e => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(cur() + 1); if (e.key === 'ArrowLeft') go(cur() - 1); };
+  // двойное нажатие / клик — увеличение в точке нажатия; увеличенное фото двигается пальцем или мышью
+  const mouse = matchMedia('(hover:hover)').matches;
+  v.querySelector('.v-hint').textContent = mouse ? 'клик — увеличить · Esc — закрыть' : 'двойное нажатие — увеличить';
+  let last = 0, dragged = false;
+  strip.addEventListener('click', e => {
+    if (dragged) { dragged = false; return; }
+    const z = e.target.closest('.v-zoom'); if (!z) return;
+    const now = Date.now(); const dbl = now - last < 320 || e.detail === 2; last = now;
+    if (!dbl && !matchMedia('(hover:hover)').matches) return;
+    const img = z.querySelector('img'), r = img.getBoundingClientRect();
+    const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    if (z.classList.toggle('z')) requestAnimationFrame(() => { z.scrollLeft = fx * z.scrollWidth - z.clientWidth / 2; z.scrollTop = fy * z.scrollHeight - z.clientHeight / 2; });
+  });
+  let drag = null;
+  strip.addEventListener('mousedown', e => { const z = e.target.closest('.v-zoom.z'); if (z) { drag = { z, x: e.clientX, y: e.clientY, l: z.scrollLeft, t: z.scrollTop, moved: false }; e.preventDefault(); } });
+  const mm = e => { if (!drag) return; if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4) drag.moved = true; drag.z.scrollLeft = drag.l - (e.clientX - drag.x); drag.z.scrollTop = drag.t - (e.clientY - drag.y); };
+  const mu = () => { if (drag?.moved) dragged = true; drag = null; };
+  window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu);
+  strip.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });
+  v.querySelector('.v-close').addEventListener('click', close);
+  v.querySelector('.v-prev').addEventListener('click', () => go(cur() - 1));
+  v.querySelector('.v-next').addEventListener('click', () => go(cur() + 1));
+  document.addEventListener('keydown', key);
+  strip.scrollLeft = start * strip.clientWidth; upd(); full(start + 1);
+  v.querySelector('.v-close').focus();
 }
 
 /* ---------- блоки цен из модели расценок (pricing.js) ---------- */
