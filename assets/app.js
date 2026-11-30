@@ -92,7 +92,7 @@ function objCard(o) {
     ['Площадь', o.area ? `${o.area} м²` : ''], ['Комнат', o.rooms || ''], ['Срок', OBJ.months(o)], ['Отделка', o.level || ''],
   ].filter(([, v]) => v);
   return `<a class="obj" href="obekt.html?o=${o.slug}" data-tags="${o.kind === 'Дом' ? 'house' : 'flat'} ${o.done ? 'done' : 'process'} ${o.state === 'Вторичка' ? 'old' : 'new'}">
-    <div class="img"><img src="${c.sm}" alt="${o.title}: ${c.caption}" loading="lazy" width="640" height="480">
+    <div class="img"><img src="${c.sm}" srcset="${c.sm} 720w, ${c.md} 1200w" sizes="(min-width:1100px) 380px, (min-width:640px) 46vw, 88vw" alt="${o.title}: ${c.caption}" loading="lazy" width="720" height="540">
       <span class="tag">${o.done ? OBJ.from(o) : 'этапы работ'}</span><span class="count">${o.photos.length} фото</span></div>
     <h3>${o.title}</h3>
     <dl class="ofacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -104,7 +104,7 @@ function initGallery(root, photos) {
   const slides = root.querySelector('.slides'), thumbs = root.querySelector('.thumbs'), pos = root.querySelector('.pos');
   let list = photos;
   const render = () => {
-    slides.innerHTML = list.map((p, i) => `<figure class="slide"><img src="${p.src}" srcset="${p.sm} 640w, ${p.src} 1600w" sizes="(min-width:1200px) 1168px, 100vw" alt="${p.caption}" ${i > 1 ? 'loading="lazy"' : ''}><figcaption><span>${p.caption}</span><span class="st">${p.stage === 'p' ? 'этап работ' : 'готово'}</span></figcaption></figure>`).join('');
+    slides.innerHTML = list.map((p, i) => `<figure class="slide"><img src="${p.md}" srcset="${p.sm} 720w, ${p.md} 1200w, ${p.src} 2000w" sizes="(min-width:1200px) 1168px, 100vw" alt="${p.caption}" ${i > 1 ? 'loading="lazy"' : ''}><figcaption><span>${p.caption}</span><span class="st">${p.stage === 'p' ? 'этап работ' : 'готово'}</span></figcaption></figure>`).join('');
     thumbs.innerHTML = list.map((p, i) => `<button type="button" data-i="${i}" aria-label="Фото ${i + 1}"><img src="${p.sm}" alt="" loading="lazy"></button>`).join('');
     slides.scrollLeft = 0; update();
   };
