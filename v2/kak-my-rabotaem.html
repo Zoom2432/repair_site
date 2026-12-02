@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Как мы работаем — этапы ремонта и сроки | Статов. Ремонт</title>
+<meta name="description" content="Шесть шагов от первого звонка до ключей, график ремонта двухкомнатной квартиры и правила на объекте.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/v2.css?v=202612022000">
+<script src="assets/v2.js?v=202612022000" defer></script>
+<style>
+/* график работ на компьютере — полосы по неделям, как диаграмма на чертеже */
+.tl{border:2px solid var(--ink);background:var(--white);padding:24px;box-shadow:8px 8px 0 var(--blue-soft)}
+.tl-legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-bottom:20px;font-size:16px;color:var(--ink-2)}
+.tl-legend span{display:inline-flex;align-items:center;gap:8px}
+.tl-legend i{width:18px;height:18px;display:inline-block;border:1.5px solid var(--ink)}
+.tl-row,.tl-head{display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:center}
+.tl-row{padding:8px 0;border-top:1px solid var(--line)}
+.tl-name{font-size:17px}
+.tl-track{position:relative;height:40px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),var(--line) calc(25% - 1px),var(--line) 25%),
+  repeating-linear-gradient(90deg,transparent 0,transparent calc(6.25% - 1px),var(--grid) calc(6.25% - 1px),var(--grid) 6.25%),var(--paper)}
+.tl-bar{position:absolute;top:5px;bottom:5px;display:flex;align-items:center;padding:0 10px;font:500 15px var(--f-mono);white-space:nowrap;overflow:hidden}
+.tl-out{position:absolute;top:50%;transform:translateY(-50%);font:500 15px var(--f-mono);color:var(--ink-2);white-space:nowrap}
+.tl-head{margin-bottom:6px}
+.tl-months{display:grid;grid-template-columns:repeat(4,1fr);font:500 15px var(--f-mono);color:var(--muted)}
+.tl-months span{padding-left:8px;border-left:2px solid var(--ink)}
+.tl-total{border-top:2px solid var(--ink);margin-top:6px;padding-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:18px;font-weight:600}
+.tl-total b{font:500 22px var(--f-mono)}
+/* телефон: вертикальная лента вместо полос */
+.vt{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink);background:var(--white);border-inline:1px solid var(--line)}
+.vt li{display:grid;grid-template-columns:72px 22px 1fr;gap:0 12px;padding:0 16px 0 12px}
+.vt .d{font:500 15px var(--f-mono);color:var(--muted);padding-top:18px;text-align:right;line-height:1.3}
+.vt .ln{position:relative}
+.vt .ln::before{content:"";position:absolute;left:10px;top:0;bottom:0;border-left:2px dashed var(--blue)}
+.vt li:first-child .ln::before{top:24px}
+.vt li:last-child .ln::before{bottom:calc(100% - 24px)}
+.vt .ln i{position:absolute;left:2px;top:18px;width:18px;height:18px;border:2px solid var(--ink)}
+.vt .tx{padding:16px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.vt li:last-child .tx{border-bottom:0}
+.vt .tx b{font-weight:600;font-size:18px}
+.vt .tx span{font:500 16px var(--f-mono);color:var(--ink-2)}
+.vt .par{display:inline-flex;align-items:center;gap:6px;font:15px var(--f-sans)!important;color:var(--blue)!important}
+.vt .par .i{width:18px;height:18px}
+.vt li.sum{background:var(--ink);color:#fff}
+.vt li.sum .d{color:var(--on-dark)}
+.vt li.sum .tx{border:0}
+.vt li.sum .tx span{color:var(--on-dark)}
+@media (max-width:859px){.tl{display:none}}
+@media (min-width:860px){.vt{display:none}}
+</style>
+</head>
+<body data-page="process">
+<main>
+
+<section class="page-hero grid-paper">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span class="sep">/</span><span>Как мы работаем</span></nav>
+    <h1>Как мы работаем</h1>
+    <p class="lead">Ремонт идёт по плану, который вы видите заранее: этапы, даты, деньги, документы.</p>
+    <div class="btns" style="margin-top:28px" data-hide-bar>
+      <a class="btn primary" href="kontakty.html"><svg class="i"><use href="#i-ruler"/></svg>Записаться на замер</a>
+      <a class="btn line" href="#grafik"><svg class="i"><use href="#i-calendar"/></svg>График ремонта</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec white flush">
+  <div class="wrap">
+    <div class="head"><span class="label"><b>01</b> Шаги</span><h2>От первого звонка до ключей</h2><p>После каждого шага у вас на руках документ.</p></div>
+    <ol class="steps">
+      <li><span class="ic"><svg class="i"><use href="#i-chat"/></svg></span><h3>Разговор</h3><p>Обсуждаем квартиру и задачу, договариваемся о замере.</p><span class="out"><svg class="i"><use href="#i-check"/></svg>дата замера</span></li>
+      <li><span class="ic"><svg class="i"><use href="#i-ruler"/></svg></span><h3>Выезд и замер</h3><p>Пётр Статов смотрит ровность стен и пола, электрику и трубы. Бесплатно.</p><span class="out"><svg class="i"><use href="#i-check"/></svg>план с размерами</span></li>
+      <li><span class="ic"><svg class="i"><use href="#i-doc"/></svg></span><h3>Смета по этапам</h3><p>За 3 рабочих дня. Каждая позиция — с объёмом и ценой.</p><span class="out"><svg class="i"><use href="#i-check"/></svg>смета и график</span></li>
+      <li><span class="ic"><svg class="i"><use href="#i-pen"/></svg></span><h3>Договор</h3><p>Цена работ, срок, гарантия, порядок оплаты и приёмки.</p><span class="out"><svg class="i"><use href="#i-check"/></svg>договор</span></li>
+      <li><span class="ic"><svg class="i"><use href="#i-roller"/></svg></span><h3>Работы</h3><p>Фото два раза в неделю, видео после этапа. Приёмка и оплата — по этапам.</p><span class="out"><svg class="i"><use href="#i-check"/></svg>акты и чеки</span></li>
+      <li><span class="ic"><svg class="i"><use href="#i-key"/></svg></span><h3>Сдача</h3><p>Приёмка по чек-листу, схемы электрики и сантехники, уборка.</p><span class="out"><svg class="i"><use href="#i-check"/></svg>гарантийный талон</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="grafik">
+  <div class="wrap">
+    <div class="head"><span class="label"><b>02</b> График</span><h2>Сколько длится ремонт</h2><p>Пример для двухкомнатной 58 м². Часть работ идёт одновременно, поэтому весь ремонт — около 3,5–4 месяцев.</p></div>
+    <div class="tl" id="tl"></div>
+    <ol class="vt" id="vt"></ol>
+  </div>
+</section>
+
+<section class="sec grid-dark">
+  <div class="wrap">
+    <div class="head"><span class="label"><b>03</b> Порядок</span><h2>Правила на объекте</h2></div>
+    <div class="tiles">
+      <div><span class="ic"><svg class="i"><use href="#i-volume"/></svg></span><h3>Тишина по часам</h3><p>Шумные работы только в часы, разрешённые УК и законом.</p></div>
+      <div><span class="ic"><svg class="i"><use href="#i-broom"/></svg></span><h3>Чистые общие зоны</h3><p>Защищаем лифт и холл, убираем каждый день, мусор не копим.</p></div>
+      <div><span class="ic"><svg class="i"><use href="#i-camera"/></svg></span><h3>Скрытые работы на фото</h3><p>Перед тем как закрыть электрику и трубы, фотографируем и отправляем схему.</p></div>
+      <div><span class="ic"><svg class="i"><use href="#i-pen"/></svg></span><h3>Изменения — письменно</h3><p>Любое изменение объёма — через допсоглашение с ценой до начала работ.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta grid-dark" style="border-top:1px solid rgba(255,255,255,.14)">
+  <div class="wrap">
+    <h2>Обсудим ваш ремонт?</h2>
+    <p>Позвоните или напишите — договоримся о бесплатном замере.</p>
+    <div class="btns">
+      <a class="btn primary" href="tel:+79000000000"><svg class="i"><use href="#i-phone"/></svg>+7 (900) 000-00-00</a>
+      <a class="btn ghost" href="kontakty.html"><svg class="i"><use href="#i-chat"/></svg>Написать</a>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const G = { prep: ['Подготовка', '#C9D6F3', '#14213D'], eng: ['Электрика и сантехника', '#2B59C3', '#fff'], rough: ['Стены, полы, санузлы', '#6B86C9', '#fff'], fin: ['Отделка и сдача', '#14213D', '#fff'] };
+  const R = [
+    ['Подготовка и новые стены', 0, 10, 'prep'],
+    ['Электрика и сантехника', 10, 24, 'eng'],
+    ['Выравнивание стен', 24, 38, 'rough'],
+    ['Выравнивание пола и сушка', 38, 52, 'rough'],
+    ['Санузел: гидроизоляция и плитка', 44, 65, 'rough'],
+    ['Потолки', 62, 69, 'rough'],
+    ['Покраска или обои', 69, 90, 'fin'],
+    ['Пол и двери', 90, 101, 'fin'],
+    ['Розетки, сантехника, уборка', 101, 110, 'fin'],
+  ];
+  const MAX = 120, pc = d => (d / MAX * 100).toFixed(2) + '%';
+  document.getElementById('tl').innerHTML =
+    `<div class="tl-legend">${Object.values(G).map(([n, bg]) => `<span><i style="background:${bg}"></i>${n}</span>`).join('')}</div>
+     <div class="tl-head"><span></span><div class="tl-months"><span>1-й месяц</span><span>2-й</span><span>3-й</span><span>4-й</span></div></div>` +
+    R.map(([n, a, b, g]) => { const [, bg, fg] = G[g], len = b - a;
+      return `<div class="tl-row"><div class="tl-name">${n}</div>
+        <div class="tl-track"><span class="tl-bar" style="left:${pc(a)};width:${pc(len)};background:${bg};color:${fg}">${len >= 10 ? len + ' дн.' : ''}</span>${len < 10 ? `<span class="tl-out" style="left:calc(${pc(b)} + 8px)">${len} дн.</span>` : ''}</div></div>`; }).join('') +
+    `<div class="tl-total"><span>Весь ремонт</span><b>около 110 дней</b></div>`;
+  const overl = (a, b) => R.some(([, x, y]) => !(x === a && y === b) && x < b && y > a);
+  document.getElementById('vt').innerHTML = R.map(([n, a, b, g]) => `
+    <li><span class="d">${a + 1}–${b}<br>день</span><span class="ln"><i style="background:${G[g][1]}"></i></span>
+      <span class="tx"><b>${n}</b><span>${b - a} дн.</span>${overl(a, b) ? `<span class="par">${ico('layers')}идёт параллельно</span>` : ''}</span></li>`).join('') +
+    `<li class="sum"><span class="d"></span><span class="ln"></span><span class="tx"><b>Весь ремонт — около 110 дней</b><span>примерно 3,5–4 месяца</span></span></li>`;
+});
+</script>
+</body>
+</html>

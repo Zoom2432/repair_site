@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Калькулятор ремонта квартиры — смета по этапам онлайн | Статов. Ремонт</title>
+<meta name="description" content="Посчитайте ремонт квартиры по работам: стены, полы, потолки, санузлы, электрика. Смета по 12 этапам, материалы отдельно, срок и порядок оплаты.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/v2.css?v=202612022000">
+<script src="../assets/pricing.js?v=202612022000" defer></script>
+<script src="assets/v2.js?v=202612022000" defer></script>
+<style>
+/* ===== калькулятор: mobile first ===== */
+.k{display:grid;gap:24px;align-items:start}
+.k > *{min-width:0}
+@media (min-width:1080px){.k{grid-template-columns:minmax(0,1fr) 420px;gap:36px}}
+
+.kform{display:flex;flex-direction:column;gap:16px}
+.kb{background:var(--white);border:1.5px solid var(--line)}
+.kb-h{display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:2px solid var(--ink)}
+.kb-h .num{width:40px;height:40px;display:grid;place-items:center;background:var(--ink);color:#fff;font:500 16px var(--f-mono);flex:none;box-shadow:3px 3px 0 var(--blue)}
+.kb-h h2{font-size:21px;letter-spacing:0}
+.kb-h .val{margin-left:auto;font:500 16px var(--f-mono);color:var(--blue);text-align:right}
+.kb-b{padding:20px 18px;display:flex;flex-direction:column;gap:24px}
+@media (min-width:640px){.kb-h{padding:18px 24px}.kb-b{padding:24px}}
+.q{display:flex;flex-direction:column;gap:10px;min-width:0}
+.q > .ql{font-size:17px;font-weight:600;color:var(--ink);display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.q > .ql small{font:15px var(--f-mono);color:var(--muted);font-weight:400}
+.hint{display:flex;gap:10px;font-size:15px;color:var(--muted)}
+.hint .i{width:20px;height:20px;color:var(--blue);margin-top:2px}
+.cols{display:grid;gap:24px}
+@media (min-width:640px){.cols{grid-template-columns:1fr 1fr}}
+
+/* уровень */
+.levels{display:grid;grid-template-columns:1fr;gap:12px}
+.lv{position:relative;cursor:pointer}
+.lv input{position:absolute;opacity:0;width:1px;height:1px}
+.lv .box{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;padding:18px;border:1.5px solid var(--line);background:var(--paper);height:100%;transition:border-color .15s,background .15s,box-shadow .15s}
+.lv .ic{grid-row:span 3;width:48px;height:48px;box-shadow:4px 4px 0 var(--line)}
+.lv .ic .i{width:26px;height:26px}
+.lv .lh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.lv b{font-size:19px;font-weight:600;line-height:1.2}
+.lv .pr{font:500 17px var(--f-mono);color:var(--blue);white-space:nowrap}
+.lv .pr small{font:15px var(--f-sans);color:var(--muted);margin-left:4px}
+.lv .who{font-size:16px;font-weight:500;color:var(--ink-2)}
+.lv .ds{font-size:15px;color:var(--muted);line-height:1.45}
+.lv input:checked + .box{border:2px solid var(--ink);background:var(--white);box-shadow:inset 0 5px 0 var(--blue)}
+.lv input:checked + .box .ic{box-shadow:4px 4px 0 var(--blue);color:var(--blue)}
+.lv input:focus-visible + .box{outline:3px solid var(--blue);outline-offset:2px}
+@media (min-width:900px){.levels{grid-template-columns:repeat(3,1fr)}.lv .box{grid-template-columns:1fr}.lv .ic{grid-row:auto;margin-bottom:6px}.lv .lh{flex-direction:column;gap:4px}}
+
+/* площадь */
+.area{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.num-in{display:flex;align-items:center;border:2px solid var(--ink);background:var(--white);height:60px}
+.num-in input{width:84px;border:0;background:none;font:500 24px var(--f-mono);text-align:right;color:var(--ink);padding:0 6px 0 12px;height:100%;-moz-appearance:textfield}
+.num-in input::-webkit-outer-spin-button,.num-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.num-in input:focus{outline:none}
+.num-in span{font:500 17px var(--f-mono);color:var(--muted);padding-right:14px}
+.num-in:focus-within{box-shadow:4px 4px 0 var(--blue)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--fill,30%) 100% no-repeat,var(--line)}
+input[type=range]::-moz-range-track{height:6px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;background:var(--white);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--blue)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;background:var(--white);border:3px solid var(--ink);border-radius:0}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--blue)}
+.quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding-inline:18px}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;font:500 16px var(--f-mono);padding:0 14px;border:1.5px solid var(--line);background:var(--white);color:var(--ink-2);cursor:pointer;min-height:48px}
+.quick button:hover{border-color:var(--ink)}
+@media (min-width:640px){.quick{flex-wrap:wrap;margin-inline:0;padding-inline:0}}
+
+/* сегменты */
+.seg{display:flex;border:2px solid var(--ink);background:var(--white);min-height:56px}
+.seg label{flex:1 1 0;min-width:0;position:relative;display:grid;place-items:center;cursor:pointer;font:500 17px var(--f-sans);color:var(--ink);border-right:1.5px solid var(--line);padding:4px;text-align:center;line-height:1.15}
+.seg label:last-child{border-right:0}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label:has(input:checked){background:var(--ink);color:#fff}
+.seg label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:-3px}
+.seg.small label{font-size:16px}
+
+/* варианты с ценой */
+.opts{display:flex;flex-direction:column;gap:8px}
+.op{position:relative;display:grid;grid-template-columns:26px 1fr auto;gap:4px 14px;align-items:start;padding:14px 16px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:border-color .15s,background .15s}
+.op input{position:absolute;opacity:0;width:1px;height:1px}
+.op .dot{width:26px;height:26px;border:2px solid #9AA6BF;display:grid;place-items:center;background:var(--white)}
+.op .t{font-size:18px;font-weight:500;color:var(--ink);line-height:1.3}
+.op .p{font:500 15px var(--f-mono);color:var(--muted);white-space:nowrap;margin-top:3px}
+.op .d{grid-column:2/4;font-size:15px;color:var(--muted)}
+.op:has(input:checked){border:2px solid var(--ink);background:var(--white);padding:13.5px 15.5px}
+.op:has(input:checked) .dot{border-color:var(--blue);background:var(--blue)}
+.op:has(input:checked) .dot::after{content:"";width:12px;height:7px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.op:has(input:checked) .p{color:var(--blue)}
+.op:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+
+/* переключатели */
+.sw{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;position:relative;min-height:64px}
+.sw .tx{display:flex;flex-direction:column;gap:2px;font-size:18px;font-weight:500;color:var(--ink)}
+.sw .tx small{font-size:15px;font-weight:400;color:var(--muted)}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw .tr{width:56px;height:32px;border:2px solid var(--ink);background:var(--white);position:relative;flex:none;transition:background .15s}
+.sw .tr::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;background:var(--ink);transition:transform .15s,background .15s}
+.sw:has(input:checked) .tr{background:var(--blue);border-color:var(--blue)}
+.sw:has(input:checked) .tr::after{transform:translateX(24px);background:#fff}
+.sw:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+
+/* степпер */
+.step-in{display:flex;align-items:stretch;border:2px solid var(--ink);background:var(--white);height:56px;width:max-content}
+.step-in button{width:56px;border:0;background:none;font:500 24px var(--f-mono);cursor:pointer;color:var(--ink)}
+.step-in button:hover{background:var(--ink);color:#fff}
+.step-in input{width:72px;text-align:center;border:0;border-left:1.5px solid var(--line);border-right:1.5px solid var(--line);font:500 19px var(--f-mono);background:var(--white);color:var(--ink);-moz-appearance:textfield}
+.step-in input::-webkit-outer-spin-button,.step-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.step-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.step-row .tx{font-size:18px;font-weight:500}
+.step-row .tx small{display:block;font:15px var(--f-mono);color:var(--muted);font-weight:400}
+
+.more-opts{background:var(--white);border:2px solid var(--ink)}
+.more-opts > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;padding:18px;align-items:center}
+.more-opts > summary::-webkit-details-marker{display:none}
+.more-opts > summary .ic{grid-row:span 2}
+.more-opts > summary .t{font-size:20px;font-weight:600}
+.more-opts > summary .d{grid-column:2;font-size:15px;color:var(--muted)}
+.more-opts > summary > .i{grid-column:3;grid-row:1 / 3;width:40px;height:40px;padding:8px;border:1.5px solid var(--ink);transition:transform .2s,background .2s}
+.more-opts[open] > summary > .i{transform:rotate(180deg);background:var(--blue);border-color:var(--blue);color:#fff}
+.more-opts[open] > summary{border-bottom:2px solid var(--ink)}
+.more-body{display:flex;flex-direction:column;gap:16px;padding:14px;background:var(--paper)}
+@media (min-width:640px){.more-opts > summary{padding:20px 24px}}
+
+/* итог */
+.res{background:var(--white);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--blue-soft)}
+@media (min-width:1080px){.res{position:sticky;top:calc(var(--header-h) + 16px);max-height:calc(100vh - var(--header-h) - 32px);display:flex;flex-direction:column}}
+.res .top{padding:22px;display:flex;flex-direction:column;gap:8px}
+.res .top small{font:500 15px var(--f-mono);color:var(--blue-light);text-transform:uppercase;letter-spacing:.08em}
+.res .total{font:500 clamp(36px,10vw,46px)/1.05 var(--f-mono);letter-spacing:-.03em;color:#fff}
+.res .pm{font:16px var(--f-mono);color:var(--on-dark)}
+.res dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0;border-bottom:2px solid var(--ink)}
+.res dl div{padding:14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0}
+.res dl div:last-child{border-right:0}
+.res dt{display:flex;align-items:center;gap:6px;font:500 14px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.res dt .i{width:18px;height:18px;color:var(--blue)}
+.res dd{margin:0;font:500 16px var(--f-mono)}
+.res .list{overflow:auto;flex:1 1 auto;min-height:0}
+.rs{border-bottom:1px solid var(--line)}
+.rs summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:32px 1fr auto 20px;gap:10px;padding:14px 18px;font-size:17px;align-items:center;min-height:56px}
+.rs summary::-webkit-details-marker{display:none}
+.rs summary > .i{width:20px;height:20px;color:var(--blue);transition:transform .2s}
+.rs[open] summary > .i{transform:rotate(180deg)}
+.rs[open] summary{background:var(--paper)}
+.rs .n{font:500 15px var(--f-mono);color:var(--blue)}
+.rs .s{font:500 17px var(--f-mono);white-space:nowrap}
+.ri{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 18px 12px 60px;border-top:1px dashed var(--line);font-size:16px}
+.ri .qq{font:15px var(--f-mono);color:var(--muted)}
+.ri .ss{grid-row:1/3;grid-column:2;align-self:center;font:500 16px var(--f-mono);white-space:nowrap}
+.res .foot{padding:18px;display:flex;flex-direction:column;gap:14px;border-top:2px solid var(--ink)}
+.res .foot .btn{width:100%}
+.res .foot p{font-size:15px;color:var(--muted)}
+
+/* нижняя полоса с итогом на телефоне */
+.mt{display:none}
+@media (max-width:1079px){
+  .mt{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--ink);color:#fff;justify-content:space-between;align-items:center;gap:12px;
+    padding:10px var(--gr) calc(10px + env(safe-area-inset-bottom,0px)) var(--gl);text-decoration:none;border-top:3px solid var(--blue)}
+  .mt .l{display:flex;flex-direction:column;font:500 14px var(--f-mono);color:var(--on-dark);text-transform:uppercase;letter-spacing:.06em}
+  .mt .l b{font:500 24px var(--f-mono);color:#fff;letter-spacing:-.02em;text-transform:none}
+  .mt .go{display:flex;align-items:center;gap:8px;font:600 17px var(--f-sans);background:var(--blue);padding:0 18px;min-height:52px;color:#fff;white-space:nowrap}
+  .mt .go .i{width:20px;height:20px}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){.op,.lv .box,.sw .tr,.sw .tr::after{transition:none}}
+</style>
+</head>
+<body data-page="calc" class="no-bar">
+<main>
+
+<section class="page-hero grid-paper">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span class="sep">/</span><a href="ceny.html">Цены</a><span class="sep">/</span><span>Калькулятор</span></nav>
+    <h1>Калькулятор ремонта</h1>
+    <p class="lead">Выберите уровень и укажите площадь — этого достаточно. Считаем по тем же расценкам, что и после замера. Только работы, материалы отдельно.</p>
+  </div>
+</section>
+
+<section class="sec flush" style="padding-top:28px">
+  <div class="wrap">
+    <div class="k">
+
+      <form class="kform" id="kf" onsubmit="return false">
+
+        <div class="kb">
+          <div class="kb-h"><span class="num">01</span><h2>Уровень ремонта</h2></div>
+          <div class="kb-b">
+            <div class="levels" role="radiogroup" aria-label="Уровень ремонта">
+              <label class="lv"><input type="radio" name="level" value="base" id="lv1"><span class="box">
+                <span class="ic"><svg class="i"><use href="#i-home"/></svg></span>
+                <span class="lh"><b>Базовый</b><span class="pr" data-lvpm="base">—</span></span>
+                <span class="who">Под сдачу, продажу или когда важен бюджет</span>
+                <span class="ds">Обои, ламинат, натяжные потолки, обычная плитка в санузле.</span></span></label>
+              <label class="lv"><input type="radio" name="level" value="comfort" id="lv2" checked><span class="box">
+                <span class="ic"><svg class="i"><use href="#i-sofa"/></svg></span>
+                <span class="lh"><b>Комфорт</b><span class="pr" data-lvpm="comfort">—</span></span>
+                <span class="who">Для жизни в своей квартире</span>
+                <span class="ds">Покраска стен, инженерная доска, потолки из гипсокартона, крупная плитка, тёплый пол в санузле, скрытые двери.</span></span></label>
+              <label class="lv"><input type="radio" name="level" value="design" id="lv3"><span class="box">
+                <span class="ic"><svg class="i"><use href="#i-compass"/></svg></span>
+                <span class="lh"><b>Под дизайн-проект</b><span class="pr" data-lvpm="design">—</span></span>
+                <span class="who">Если у вас есть проект от дизайнера</span>
+                <span class="ds">Работа по чертежам: многоуровневые потолки с подсветкой, декоративные стены, крупноформатная плитка, теневой плинтус.</span></span></label>
+            </div>
+            <p class="hint"><svg class="i"><use href="#i-info"/></svg><span>Уровень сам заполнит пункты ниже — их можно поменять.</span></p>
+          </div>
+        </div>
+
+        <div class="kb">
+          <div class="kb-h"><span class="num">02</span><h2>Квартира</h2><span class="val" id="vFlat"></span></div>
+          <div class="kb-b">
+            <div class="q">
+              <label class="ql" for="areaNum">Площадь</label>
+              <div class="area">
+                <input type="range" id="area" min="20" max="160" value="58" aria-label="Площадь, ползунок">
+                <div class="num-in"><input id="areaNum" type="number" inputmode="numeric" min="15" max="300" value="58"><span>м²</span></div>
+              </div>
+              <div class="quick" aria-label="Типовые площади"><button type="button" data-a="28">студия 28</button><button type="button" data-a="38">1-к 38</button><button type="button" data-a="58">2-к 58</button><button type="button" data-a="80">3-к 80</button><button type="button" data-a="110">4-к 110</button></div>
+            </div>
+            <div class="cols">
+              <div class="q"><span class="ql">Комнат</span>
+                <div class="seg" role="radiogroup" aria-label="Комнат">
+                  <label><input type="radio" name="rooms" value="1" id="r1">1</label><label><input type="radio" name="rooms" value="2" id="r2" checked>2</label><label><input type="radio" name="rooms" value="3" id="r3">3</label><label><input type="radio" name="rooms" value="4" id="r4">4+</label>
+                </div></div>
+              <div class="q"><span class="ql">Санузлов</span>
+                <div class="seg" role="radiogroup" aria-label="Санузлов">
+                  <label><input type="radio" name="baths" value="1" id="b1" checked>1</label><label><input type="radio" name="baths" value="2" id="b2">2</label><label><input type="radio" name="baths" value="3" id="b3">3</label>
+                </div></div>
+            </div>
+            <div class="q"><span class="ql">Высота потолка</span>
+              <div class="seg small" role="radiogroup" aria-label="Высота потолка">
+                <label><input type="radio" name="height" value="2.6" id="h1">2,6</label><label><input type="radio" name="height" value="2.7" id="h2" checked>2,7</label><label><input type="radio" name="height" value="2.85" id="h3">2,85</label><label><input type="radio" name="height" value="3" id="h4">3</label><label><input type="radio" name="height" value="3.2" id="h5">3,2+</label>
+              </div></div>
+            <div class="q"><span class="ql">Что сейчас в квартире</span>
+              <div class="opts" role="radiogroup">
+                <label class="op"><input type="radio" name="state" value="concrete" id="st1" checked><span class="dot"></span><span class="t">Бетон, без отделки</span><span class="p"></span><span class="d">делаем всё с нуля</span></label>
+                <label class="op"><input type="radio" name="state" value="whitebox" id="st2"><span class="dot"></span><span class="t">White box (предчистовая)</span><span class="p"></span><span class="d">стены и пол уже выровнены — проверяем и обычно сохраняем</span></label>
+                <label class="op"><input type="radio" name="state" value="secondary" id="st3"><span class="dot"></span><span class="t">Вторичка, старая отделка</span><span class="p" data-rate="demolition" data-u="м²"></span><span class="d">добавится демонтаж</span></label>
+              </div></div>
+          </div>
+        </div>
+
+        <details class="more-opts" id="more">
+          <summary><span class="ic sm"><svg class="i"><use href="#i-layers"/></svg></span><span class="t">Уточнить детали</span><span class="d">Стены, полы, потолки, санузел, электрика — уже заполнено по уровню</span><svg class="i"><use href="#i-down"/></svg></summary>
+          <div class="more-body">
+        <div class="kb">
+          <div class="kb-h"><span class="num">03</span><h2>Стены и перегородки</h2></div>
+          <div class="kb-b">
+            <div class="q"><span class="ql">Финишная отделка стен</span>
+              <div class="opts" role="radiogroup">
+                <label class="op"><input type="radio" name="walls" value="wallpaper" id="w1"><span class="dot"></span><span class="t">Обои</span><span class="p" data-rate="puttyWall+wallpaper" data-u="м²"></span><span class="d">шпатлёвка под обои и поклейка</span></label>
+                <label class="op"><input type="radio" name="walls" value="paint" id="w2" checked><span class="dot"></span><span class="t">Покраска</span><span class="p" data-rate="puttyPaint+paint" data-u="м²"></span><span class="d">шпатлёвка в два слоя под покраску</span></label>
+                <label class="op"><input type="radio" name="walls" value="decor" id="w3"><span class="dot"></span><span class="t">Покраска и декоративная штукатурка</span><span class="p" data-rate="decor" data-u="м² декора"></span><span class="d">декор на части стен</span></label>
+              </div></div>
+            <div class="step-row"><span class="tx">Новые перегородки<small id="partHint">м², типовой объём для площади</small></span>
+              <div class="step-in"><button type="button" data-step="-2" data-for="partitions" aria-label="Меньше">−</button><input id="partitions" type="number" min="0" value="20" aria-label="Перегородки, м²"><button type="button" data-step="2" data-for="partitions" aria-label="Больше">+</button></div></div>
+          </div>
+        </div>
+
+        <div class="kb">
+          <div class="kb-h"><span class="num">04</span><h2>Полы и потолки</h2></div>
+          <div class="kb-b">
+            <div class="q"><span class="ql">Покрытие в комнатах</span>
+              <div class="opts" role="radiogroup">
+                <label class="op"><input type="radio" name="floor" value="lam" id="f1"><span class="dot"></span><span class="t">Ламинат или кварцвинил</span><span class="p" data-rate="floorLam" data-u="м²"></span></label>
+                <label class="op"><input type="radio" name="floor" value="wood" id="f2" checked><span class="dot"></span><span class="t">Инженерная доска</span><span class="p" data-rate="floorWood" data-u="м²"></span></label>
+                <label class="op"><input type="radio" name="floor" value="tile" id="f3"><span class="dot"></span><span class="t">Керамогранит</span><span class="p" data-rate="floorTile" data-u="м²"></span></label>
+              </div>
+              <p class="hint"><svg class="i"><use href="#i-info"/></svg><span>На кухне всегда керамогранит. Стяжка полусухая, по всей квартире кроме санузлов.</span></p></div>
+            <div class="q"><span class="ql">Тёплый пол <small data-rate="floorHeat" data-u="м²"></small></span>
+              <div class="seg small" role="radiogroup">
+                <label><input type="radio" name="heat" value="none" id="th1">Нет</label><label><input type="radio" name="heat" value="bath" id="th2" checked>Санузлы</label><label><input type="radio" name="heat" value="bathKitchen" id="th3">+ кухня</label>
+              </div></div>
+            <div class="q"><span class="ql">Потолки</span>
+              <div class="opts" role="radiogroup">
+                <label class="op"><input type="radio" name="ceiling" value="stretch" id="c1"><span class="dot"></span><span class="t">Натяжные</span><span class="p" data-rate="ceilStretch" data-u="м²"></span><span class="d">быстро и ровно</span></label>
+                <label class="op"><input type="radio" name="ceiling" value="gkl" id="c2" checked><span class="dot"></span><span class="t">Гипсокартон под покраску</span><span class="p" data-rate="ceilGkl" data-u="м²"></span><span class="d">скрытые карнизы, точечный свет</span></label>
+                <label class="op"><input type="radio" name="ceiling" value="complex" id="c3"><span class="dot"></span><span class="t">Многоуровневый гипсокартон</span><span class="p" data-rate="ceilComplex" data-u="м²"></span><span class="d">ступени, скрытая подсветка</span></label>
+              </div></div>
+          </div>
+        </div>
+
+        <div class="kb">
+          <div class="kb-h"><span class="num">05</span><h2>Санузлы и кухня</h2></div>
+          <div class="kb-b">
+            <div class="q"><span class="ql">Плитка в санузлах</span>
+              <div class="opts" role="radiogroup">
+                <label class="op"><input type="radio" name="tile" value="std" id="t1"><span class="dot"></span><span class="t">Стандартный формат</span><span class="p" data-rate="tileStd" data-u="м²"></span><span class="d">до 30×60</span></label>
+                <label class="op"><input type="radio" name="tile" value="large" id="t2" checked><span class="dot"></span><span class="t">Крупный формат 60×120</span><span class="p" data-rate="tileLarge" data-u="м²"></span><span class="d">меньше швов, ровная раскладка</span></label>
+                <label class="op"><input type="radio" name="tile" value="xl" id="t3"><span class="dot"></span><span class="t">Очень крупная, 120×60 и больше</span><span class="p" data-rate="tileXL" data-u="м²"></span><span class="d">аккуратные углы без торцов, ниши</span></label>
+              </div></div>
+            <div class="step-row"><span class="tx">Подвесной унитаз<small data-rate="installation" data-u="шт"></small></span>
+              <div class="step-in"><button type="button" data-step="-1" data-for="installations" aria-label="Меньше">−</button><input id="installations" type="number" min="0" max="6" value="1" aria-label="Инсталляции"><button type="button" data-step="1" data-for="installations" aria-label="Больше">+</button></div></div>
+            <label class="sw"><span class="tx">Душевой трап<small>душ без поддона</small></span><input type="checkbox" id="drain"><span class="tr"></span></label>
+            <label class="sw"><span class="tx">Кухонный фартук плиткой<small>около 3 м²</small></span><input type="checkbox" id="backsplash" checked><span class="tr"></span></label>
+            <label class="sw"><span class="tx">Вытяжка кухни в коробе<small>воздуховод до вентканала</small></span><input type="checkbox" id="vent" checked><span class="tr"></span></label>
+          </div>
+        </div>
+
+        <div class="kb">
+          <div class="kb-h"><span class="num">06</span><h2>Электрика, двери, плинтусы</h2></div>
+          <div class="kb-b">
+            <div class="q"><span class="ql">Сколько розеток и светильников</span>
+              <div class="opts" role="radiogroup">
+                <label class="op"><input type="radio" name="electric" value="std" id="e1"><span class="dot"></span><span class="t">Стандарт</span><span class="p">≈ 1,4 на м²</span><span class="d">розетки и свет по нормам</span></label>
+                <label class="op"><input type="radio" name="electric" value="ext" id="e2" checked><span class="dot"></span><span class="t">Расширенная</span><span class="p">≈ 1,7 на м²</span><span class="d">розетки у кровати, на кухне, под технику</span></label>
+                <label class="op"><input type="radio" name="electric" value="project" id="e3"><span class="dot"></span><span class="t">По электропроекту</span><span class="p">≈ 2,1 на м²</span><span class="d">сценарии света, умный дом</span></label>
+              </div>
+              <p class="hint"><svg class="i"><use href="#i-info"/></svg><span>Точка — это розетка, выключатель или светильник: <span data-rate="elPoint" data-u="шт"></span> с проводом.</span></p></div>
+            <div class="step-row"><span class="tx">Подсветка лентой<small data-rate="ledStrip" data-u="м"></small></span>
+              <div class="step-in"><button type="button" data-step="-2" data-for="led" aria-label="Меньше">−</button><input id="led" type="number" min="0" value="6" aria-label="Подсветка, м"><button type="button" data-step="2" data-for="led" aria-label="Больше">+</button></div></div>
+            <div class="cols">
+              <div class="q"><span class="ql">Двери</span>
+                <div class="seg small" role="radiogroup"><label><input type="radio" name="doors" value="std" id="d1">Обычные</label><label><input type="radio" name="doors" value="hidden" id="d2" checked>Скрытые</label></div></div>
+              <div class="q"><span class="ql">Плинтус</span>
+                <div class="seg small" role="radiogroup"><label><input type="radio" name="skirt" value="std" id="s1" checked>Обычный</label><label><input type="radio" name="skirt" value="shadow" id="s2">Теневой</label></div></div>
+            </div>
+          </div>
+        </div>
+
+          </div>
+        </details>
+
+      </form>
+
+      <aside class="res" id="result" aria-live="polite">
+        <div class="top grid-dark"><small>Работы, ориентир</small><span class="total" id="rTotal">—</span><span class="pm" id="rPer">—</span></div>
+        <dl>
+          <div><dt><svg class="i"><use href="#i-truck"/></svg>Материалы</dt><dd id="rMat">—</dd></div>
+          <div><dt><svg class="i"><use href="#i-calendar"/></svg>Срок</dt><dd id="rDays">—</dd></div>
+          <div><dt><svg class="i"><use href="#i-wallet"/></svg>Оплата</dt><dd id="rActs">—</dd></div>
+        </dl>
+        <div class="list" id="rStages"></div>
+        <div class="foot">
+          <a class="btn primary" href="kontakty.html#brief"><svg class="i"><use href="#i-send"/></svg>Отправить расчёт прорабу</a>
+          <p>Ориентир по нашим расценкам, только работы. Материалы — отдельно, по чекам. Точная смета — после замера, с реальными объёмами вашей квартиры.</p>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</section>
+
+<a class="mt" href="#result"><span class="l">Работы<b id="mTotal">—</b></span><span class="go">Смета<svg class="i"><use href="#i-down"/></svg></span></a>
+
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const O = window.OTVES, fmt = O.fmt;
+  const f = document.getElementById('kf'), $ = id => document.getElementById(id);
+  let partTouched = false;
+  const radio = n => f.querySelector(`input[name=${n}]:checked`)?.value;
+  const setRadio = (n, v) => { const el = f.querySelector(`input[name=${n}][value="${v}"]`); if (el) el.checked = true; };
+  const level = () => radio('level');
+  const pl = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+
+  function read() {
+    return {
+      level: level(), area: Math.max(15, +$('areaNum').value || 58), rooms: +radio('rooms'), baths: +radio('baths'), height: +radio('height'),
+      state: radio('state'), partitions: +$('partitions').value, electric: radio('electric'), led: +$('led').value,
+      tile: radio('tile'), installations: +$('installations').value, drain: $('drain').checked, vent: $('vent').checked,
+      walls: radio('walls'), backsplash: $('backsplash').checked, floor: radio('floor'), heat: radio('heat'),
+      ceiling: radio('ceiling'), doors: radio('doors'), skirt: radio('skirt'),
+      decorShare: O.PRESETS[level()].decorShare,
+    };
+  }
+  function rateLabels() {
+    const lv = level();
+    document.querySelectorAll('[data-rate]').forEach(el => {
+      const sum = el.dataset.rate.split('+').reduce((a, k) => a + O.rate(k, lv), 0);
+      el.textContent = `${fmt(sum)} ₽/${el.dataset.u}`;
+    });
+    ['base', 'comfort', 'design'].forEach(k => {
+      const r = O.compute({ area: 58, rooms: 2, baths: 1, height: 2.7, state: 'concrete', ...O.PRESETS[k], level: k });
+      document.querySelector(`[data-lvpm="${k}"]`).innerHTML = `${fmt(Math.round(r.perM2 / 1000) * 1000)} ₽<small>за м²</small>`;
+    });
+  }
+  function render() {
+    const r = O.compute(read());
+    $('rTotal').textContent = fmt(r.work) + ' ₽';
+    $('mTotal').textContent = fmt(r.work) + ' ₽';
+    $('rPer').textContent = `≈ ${fmt(r.perM2)} ₽ за м² · ${r.input.area} м²`;
+    $('rMat').textContent = 'отдельно';
+    $('rDays').textContent = `${r.days}–${r.days + 15} дн.`;
+    $('rActs').textContent = `${r.acts} ${pl(r.acts, 'платёж', 'платежа', 'платежей')}`;
+    $('vFlat').textContent = `${r.input.area} м² · ${radio('rooms') === '4' ? '4+' : radio('rooms')}-к`;
+    const open = [...document.querySelectorAll('.rs[open]')].map(d => d.dataset.n);
+    $('rStages').innerHTML = r.stages.map(s => `
+      <details class="rs" data-n="${s.n}"${open.includes(String(s.n)) ? ' open' : ''}>
+        <summary><span class="n">${String(s.n).padStart(2, '0')}</span><span>${s.name}</span><span class="s">${fmt(s.sum)} ₽</span>${ico('down')}</summary>
+        ${s.items.map(it => `<div class="ri"><span>${it.name}</span><span class="qq">${String(it.qty).replace('.', ',')} ${it.unit} × ${fmt(it.price)} ₽</span><span class="ss">${fmt(it.sum)}</span></div>`).join('')}
+      </details>`).join('');
+    const a = $('area'); a.style.setProperty('--fill', ((a.value - a.min) / (a.max - a.min) * 100) + '%');
+  }
+  function applyLevel(k) {
+    const p = O.PRESETS[k]; setRadio('level', k);
+    ['walls', 'floor', 'ceiling', 'tile', 'electric', 'heat', 'doors', 'skirt'].forEach(n => setRadio(n, p[n]));
+    $('installations').value = p.installations; $('led').value = p.led;
+    $('drain').checked = p.drain; $('backsplash').checked = p.backsplash; $('vent').checked = p.vent;
+    rateLabels(); render();
+  }
+  function autoPart() {
+    if (partTouched) return;
+    $('partitions').value = radio('state') === 'whitebox' ? 0 : Math.round((+$('areaNum').value || 58) * 0.35);
+  }
+  const setArea = v => { $('areaNum').value = v; $('area').value = Math.min(160, Math.max(20, v)); autoPart(); render(); };
+
+  $('area').addEventListener('input', e => setArea(+e.target.value));
+  $('areaNum').addEventListener('input', e => { $('area').value = Math.min(160, Math.max(20, +e.target.value || 20)); autoPart(); render(); });
+  document.querySelectorAll('.quick button').forEach(b => b.addEventListener('click', () => {
+    setArea(+b.dataset.a);
+    const a = +b.dataset.a; setRadio('rooms', a < 45 ? 1 : a < 70 ? 2 : a < 100 ? 3 : 4); setRadio('baths', a >= 80 ? 2 : 1); render();
+  }));
+  $('partitions').addEventListener('input', () => { partTouched = true; render(); });
+  ['installations', 'led'].forEach(id => $(id).addEventListener('input', render));
+  f.addEventListener('change', e => {
+    if (e.target.name === 'level') { applyLevel(e.target.value); history.replaceState(null, '', '#' + e.target.value); return; }
+    if (e.target.name === 'state') autoPart();
+    render();
+  });
+  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+    const inp = $(b.dataset.for);
+    inp.value = Math.max(+inp.min || 0, Math.min(+inp.max || 999, (+inp.value || 0) + +b.dataset.step));
+    if (b.dataset.for === 'partitions') partTouched = true;
+    render();
+  }));
+
+  const start = ['base', 'comfort', 'design'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'comfort';
+  autoPart(); applyLevel(start);
+  document.querySelector('.rs')?.setAttribute('open', '');
+});
+</script>
+</body>
+</html>
