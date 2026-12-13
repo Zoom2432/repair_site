@@ -89,23 +89,36 @@
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  const all = window.OBJECTS;
+  const all = window.OBJECTS || [];
   const slug = new URLSearchParams(location.search).get('o');
-  const o = all.find(x => x.slug === slug) || all[0];
-  document.title = `${o.title} — ремонт под ключ | Статов. Ремонт`;
+  const o = all.find(x => x.slug === slug);
+  if (!o) {
+    // неизвестный адрес: не подменяем другим объектом, а честно говорим, что такого нет
+    document.title = 'Объект не найден | Статов. Ремонт';
+    document.getElementById('crumb').textContent = 'Не найден';
+    document.getElementById('title').textContent = 'Объект не найден';
+    document.getElementById('summary').innerHTML = 'Возможно, ссылка устарела. Посмотрите <a href="obekty.html">все объекты</a>.';
+    document.querySelectorAll('main > section:not(.page-hero)').forEach(s => s.hidden = true);
+    return;
+  }
+  const finished = o.done > 0;
+  document.title = `${o.title} — ${finished ? 'ремонт под ключ' : 'фото этапов работ'} | Статов. Ремонт`;
+  const md = document.createElement('meta'); md.name = 'description';
+  md.content = [o.title, o.place, o.year, o.summary].filter(Boolean).join('. ').slice(0, 300); document.head.append(md);
   document.getElementById('crumb').textContent = o.title;
-  document.getElementById('kicker').innerHTML =
-    `<span>${ico(o.kind === 'Дом' ? 'home' : 'door')}${o.kind}</span><span>${ico('pin')}${o.place}</span><span>${ico('calendar')}${o.year}</span>`;
+  document.getElementById('kicker').innerHTML = [
+    o.kind && `<span>${ico(o.kind === 'Дом' ? 'home' : 'door')}${esc(o.kind)}</span>`, o.place && `<span>${ico('pin')}${esc(o.place)}</span>`, o.year && `<span>${ico('calendar')}${esc(o.year)}</span>`,
+  ].filter(Boolean).join('');
   document.getElementById('title').textContent = o.title;
-  document.getElementById('summary').textContent = o.summary;
+  document.getElementById('summary').textContent = o.summary || '';
+  const dd = (v, cls) => v ? `<dd${cls ? ` class="${cls}"` : ''}>${esc(v)}</dd>` : '';
   document.getElementById('passport').innerHTML = [
-    ['Что', 'home', `<dd>${o.kind}</dd>`], ['Где', 'pin', `<dd>${o.place}</dd>`], ['Было', 'layers', `<dd>${OBJ.from(o)}</dd>`], ['Отделка', 'roller', o.level && `<dd>${o.level}</dd>`],
-    ['Площадь', 'area', o.area && `<dd class="mono">${o.area} м²</dd>`], ['Комнат', 'door', o.rooms && `<dd class="mono">${o.rooms}</dd>`],
-    ['Срок', 'clock', o.months && `<dd class="mono">${OBJ.months(o)}</dd>`], ['Когда', 'calendar', `<dd>${o.period}</dd>`],
+    ['Что', 'home', dd(o.kind)], ['Где', 'pin', dd(o.place)], ['Было', 'layers', dd(OBJ.from(o))], ['Отделка', 'roller', finished && dd(o.levelTitle)],
+    ['Площадь', 'area', o.area && dd(`${num(o.area)} м²`, 'mono')], ['Комнат', 'door', dd(o.rooms, 'mono')],
+    ['Срок', 'clock', dd(OBJ.months(o), 'mono')], ['Когда', 'calendar', dd(o.period)],
   ].filter(([, , v]) => v).map(([k, i, v]) => `<div><dt>${ico(i)}${k}</dt>${v}</div>`).join('');
-  if (!o.done) document.querySelector('.tabs [data-f="d"]').remove();
-  if (!o.process) document.querySelector('.tabs [data-f="p"]').remove();
-  initGallery(document.getElementById('gallery'), o.photos);
+  // фильтр «Все / Готово / Этапы» нужен, только если есть оба вида фото
+  if (!o.done || !o.process) document.querySelector('#gallery .tabs').remove();  initGallery(document.getElementById('gallery'), o.photos);
   // отзыв по этому объекту, если есть
   const rv = (window.REVIEWS || []).filter(r => r.obj === o.slug);
   if (rv.length) {

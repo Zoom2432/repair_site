@@ -138,9 +138,19 @@ document.addEventListener('DOMContentLoaded', () => {
       return `<div class="tl-row"><div class="tl-name">${n}</div>
         <div class="tl-track"><span class="tl-bar" style="left:${pc(a)};width:${pc(len)};background:${bg};color:${fg}">${len >= 10 ? len + ' дн.' : ''}</span>${len < 10 ? `<span class="tl-out" style="left:calc(${pc(b)} + 8px)">${len} дн.</span>` : ''}</div></div>`; }).join('') +
     `<div class="tl-total"><span>Весь ремонт</span><b>около 110 дней</b></div>`;
+  // подпись не помещается в полосу (узкий экран) — выносим её справа от полосы
+  const fitLabels = () => document.querySelectorAll('#tl .tl-bar').forEach(bar => {
+    const tr = bar.parentElement, out = tr.querySelector('.tl-out.moved');
+    if (out) { bar.textContent = out.textContent; out.remove(); }
+    if (bar.textContent && bar.scrollWidth > bar.clientWidth) {
+      const s = document.createElement('span'); s.className = 'tl-out moved'; s.textContent = bar.textContent;
+      s.style.left = `calc(${bar.style.left} + ${bar.style.width} + 8px)`; bar.textContent = ''; tr.append(s);
+    }
+  });
+  fitLabels(); addEventListener('resize', fitLabels);
   const overl = (a, b) => R.some(([, x, y]) => !(x === a && y === b) && x < b && y > a);
   document.getElementById('vt').innerHTML = R.map(([n, a, b, g]) => `
-    <li><span class="d">${a + 1}–${b}<br>день</span><span class="ln"><i style="background:${G[g][1]}"></i></span>
+    <li><span class="d">дни<br>${a + 1}–${b}</span><span class="ln"><i style="background:${G[g][1]}"></i></span>
       <span class="tx"><b>${n}</b><span>${b - a} дн.</span>${overl(a, b) ? `<span class="par">${ico('layers')}идёт параллельно</span>` : ''}</span></li>`).join('') +
     `<li class="sum"><span class="d"></span><span class="ln"></span><span class="tx"><b>Весь ремонт — около 110 дней</b><span>примерно 3,5–4 месяца</span></span></li>`;
 });

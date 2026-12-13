@@ -6,19 +6,23 @@
 const ROOT = '../'; // где лежат общие фото относительно страниц v2
 const CT = (window.CONTENT && window.CONTENT.contacts) || {};
 const PHONE = CT.phone || '+7 (915) 082-82-21';
-const PHONE_HREF = 'tel:+' + PHONE.replace(/\D/g, '');
+const PHONE_HREF = 'tel:+' + PHONE.replace(/\D/g, '').replace(/^8(?=\d{10}$)/, '7').replace(/^(?=\d{10}$)/, '7');
 const TG = CT.tg || '';
 const WA = CT.wa || '';
 const MAXM = CT.max || '';
 const EMAIL = CT.email || 'pstatov@yandex.ru';
 const EXT = ' target="_blank" rel="noopener"';
 const HOURS = CT.hours || '';
+const MESS = [[TG, 'send', 'Telegram'], [WA, 'chat', 'WhatsApp'], [MAXM, 'max', 'MAX']].filter(m => /^https?:\/\//.test(m[0]));
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // короткая разметка в текстах из админки: [текст](ссылка), {base}/{comfort}/{design} — цена за м² уровня
 function rich(s) {
   const lv = {}; ((window.CONTENT && window.CONTENT.levels) || []).forEach(l => lv[l.key] = l.pm2);
-  return esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => `<a href="${u}">${t}</a>`)
-    .replace(/\{(base|comfort|design)\}/g, (m, k) => lv[k] ? Math.round(lv[k]).toLocaleString('ru-RU') : m);
+  return esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => /^(https?:|tel:|mailto:|#|[\w\-]+\.html)/i.test(u) ? `<a href="${u}">${t}</a>` : t)
+    .replace(/\{(base|comfort|design)\}/g, (m, k) => { let v = +lv[k];
+      // цена не задана в админке — берём расчёт калькулятора для двухкомнатной 58 м²
+      if (!v && window.OTVES && window.OTVES.PRESETS[k]) v = Math.round(window.OTVES.compute({ area: 58, rooms: 2, baths: 1, height: 2.7, state: 'concrete', ...window.OTVES.PRESETS[k], level: k }).perM2 / 1000) * 1000;
+      return v ? Math.round(v).toLocaleString('ru-RU') : ''; });
 }
 
 /* ---------- иконки: <svg class="i"><use href="#i-имя"/></svg> ---------- */
@@ -120,7 +124,7 @@ function header(active) {
       ${NAV.map(([k, h, t, i]) => `<a class="m" href="${h}"${cur(k)}><span class="ic">${ico(i)}</span>${t}${ico('arrow')}</a>`).join('')}
       <div class="mc">
         <a class="btn primary" href="${PHONE_HREF}">${ico('phone')}${PHONE}</a>
-        <a class="btn line" href="${TG}"${EXT}>${ico('send')}Telegram</a><a class="btn line" href="${WA}"${EXT}>${ico('chat')}WhatsApp</a><a class="btn line" href="${MAXM}"${EXT}>${ico('max')}MAX</a>
+        ${MESS.map(([u, i, t]) => `<a class="btn line" href="${u}"${EXT}>${ico(i)}${t}</a>`).join('')}
         <a class="btn line" style="grid-column:1/-1" href="mailto:${EMAIL}">${ico('doc')}${EMAIL}</a>
       </div>
       <p class="hours">${ico('clock')}${HOURS}</p>
@@ -136,11 +140,11 @@ function footer() {
         <a class="logo" href="index.html">${LOGO}</a>
         <p>Пётр Статов и бригада. Ремонт квартир и домов в Москве и Подмосковье.</p>
       </div>
-      <div><h4>Разделы</h4><ul>${NAV.slice(0, 4).map(([, h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}
+      <div><h4>Разделы</h4><ul>${NAV.map(([, h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}
         <li><a href="remont-kvartir-pod-klyuch.html">Ремонт под ключ</a></li></ul></div>
       <div><h4>Связь</h4><ul>
         <li><a class="ph" href="${PHONE_HREF}">${PHONE}</a></li>
-        <li><a href="${TG}"${EXT}>Telegram</a></li><li><a href="${WA}"${EXT}>WhatsApp</a></li><li><a href="${MAXM}"${EXT}>MAX</a></li>
+        ${MESS.map(([u, , t]) => `<li><a href="${u}"${EXT}>${t}</a></li>`).join('')}
         <li><a href="mailto:${EMAIL}">${EMAIL}</a></li>
         <li>${HOURS}</li>
       </ul></div>
@@ -167,9 +171,13 @@ if (window.OBJECTS) window.OBJECTS.forEach(o => o.photos.forEach(p => {
 
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
 const num = n => String(n).replace('.', ',');
+// единицы в расчётах: «50 точек», «за точку», «шт.»
+const UNITS = { 'точка': ['точка', 'точки', 'точек', 'точку'], 'санузел': ['санузел', 'санузла', 'санузлов', 'санузел'], 'шт': 'шт.', 'компл': 'компл.' };
+const unitQ = (q, u) => { const f = UNITS[u]; if (!f) return u; if (typeof f === 'string') return f; return Number.isInteger(+q) ? plural(+q, f[0], f[1], f[2]) : f[1]; };
+const unitFor = u => { const f = UNITS[u]; return !f ? u : typeof f === 'string' ? f : f[3]; };
 const OBJ = {
   months: o => o.months ? `${num(o.months)} мес.` : '',
-  from: o => o.kind === 'Дом' ? 'частный дом' : { 'Бетон': 'новостройка, бетон', 'Вторичка': 'вторичное жильё' }[o.state] || o.state,
+  from: o => o.kind === 'Дом' ? 'частный дом' : { 'Бетон': 'новостройка, бетон', 'Вторичка': 'вторичное жильё', 'White box': 'новостройка, white box', 'Отделка застройщика': 'новостройка, отделка застройщика' }[o.state] || o.state,
 };
 
 // карточка объекта: фото, ярлык, место, название, 2–4 цифры, ссылка
@@ -182,28 +190,28 @@ function reviewCard(r, opts = {}) {
   const when = o ? o.year : '';
   const facts = o ? [o.area && `${o.area} м²`, o.rooms && `${o.rooms}-комн.`, o.months && OBJ.months(o)].filter(Boolean).join(' · ') : '';
   const body = `
-    <blockquote>${r.text}</blockquote>
-    <p class="rv-who"><b>${r.name}</b>${when ? `<small>ремонт в ${when}</small>` : ''}</p>
-    ${o && opts.link ? `<span class="rv-obj"><span><b>${o.title}</b>${facts ? `<small>${facts}</small>` : ''}</span><span class="go">Смотреть объект${ico('arrow')}</span></span>` : ''}`;
+    <blockquote class="pl-text">${esc(r.text)}</blockquote>
+    <p class="rv-who"><b>${esc(r.name)}</b>${when ? `<small>ремонт в ${when}</small>` : ''}</p>
+    ${o && opts.link ? `<span class="rv-obj"><span><b>${esc(o.title)}</b>${facts ? `<small>${facts}</small>` : ''}</span><span class="go">Смотреть объект${ico('arrow')}</span></span>` : ''}`;
   return o && opts.link
     ? `<a class="rv" href="obekt.html?o=${o.slug}#otzyv">${body}</a>`
-    : `<article class="rv wide">${body}</article>`;
+    : `<article class="rv${opts.link ? '' : ' wide'}">${body}</article>`;
 }
 
 function objCard(o, opts = {}) {
   const c = o.coverPhoto;
   const specs = [
-    o.area && `<li>${ico('area')}${o.area} м²</li>`,
+    o.area && `<li>${ico('area')}${num(o.area)} м²</li>`,
     o.months && `<li>${ico('clock')}${OBJ.months(o)}</li>`,
     o.rooms && opts.full && `<li>${ico('door')}${o.rooms} ${plural(o.rooms, 'комната', 'комнаты', 'комнат')}</li>`,
-    o.level && opts.full && `<li>${ico('layers')}${o.level === 'Под дизайн-проект' ? 'Дизайн' : o.level}</li>`,
+    o.levelTitle && opts.full && `<li class="lv">${ico('layers')}${esc(o.levelTitle)}</li>`,
   ].filter(Boolean).join('');
   return `<a class="obj" href="obekt.html?o=${o.slug}">
-    <div class="ph"><img src="${c.sm}" srcset="${c.sm} 720w, ${c.md} 1200w" sizes="(min-width:1100px) 380px, (min-width:640px) 46vw, 88vw" alt="${o.title}: ${c.caption}" loading="lazy" width="720" height="540">
+    <div class="ph"><img src="${c.sm}" srcset="${c.sm} ${c.ws[0]}w, ${c.md} ${c.ws[1]}w" sizes="(min-width:1100px) 380px, (min-width:640px) 46vw, 88vw" alt="${esc(o.title)}: ${esc(c.caption)}" loading="lazy" width="720" height="540">
       <span class="tag">${o.done ? OBJ.from(o) : 'этапы работ'}</span><span class="cnt">${ico('camera')}${o.photos.length}</span></div>
-    <div class="ob"><span class="pl">${o.place} · ${o.year}</span><h3>${o.title}</h3>
+    <div class="ob"><span class="pl">${esc([o.place, o.year].filter(Boolean).join(' · '))}</span><h3>${esc(o.title)}</h3>
       ${specs ? `<ul class="specs">${specs}</ul>` : ''}
-      ${opts.full ? `<p>${o.summary}</p>` : ''}
+      ${opts.full && o.summary ? `<p class="pl-text">${esc(o.summary)}</p>` : ''}
       <span class="link">Смотреть фото${ico('arrow')}</span></div></a>`;
 }
 
@@ -213,20 +221,21 @@ function renderPricing() {
   const O = window.OTVES; if (!O) return;
   const fmt = O.fmt, keys = ['base', 'comfort', 'design'];
   const res = Object.fromEntries(keys.map(k => [k, O.compute({ ...REF, ...O.PRESETS[k], level: k })]));
-  const mln = n => (n / 1e6).toFixed(1).replace('.', ',') + ' млн ₽';
-  const mon = d => num(Math.round(d / 15) / 2) + ' мес.';
+  const mln = n => num(Math.round(n / 1e5) / 10) + ' млн ₽';
+  const half = d => num(Math.round(d / 15) / 2);
+  const mon = d => { const a = half(d), b = half(d + 15); return (a === b ? a : a + '–' + b) + ' мес.'; };
   // цена за м² — та, что указана в админке (блок «Сколько стоит ремонт»)
   const pm2 = k => { const l = (O.LEVELS || []).find(x => x.key === k); return l && +l.pm2 ? +l.pm2 : Math.round(res[k].perM2 / 1000) * 1000; };
   document.querySelectorAll('[data-pm2]').forEach(el => el.textContent = fmt(pm2(el.dataset.pm2)));
   document.querySelectorAll('[data-ex]').forEach(el => {
     const k = el.dataset.ex;
-    el.innerHTML = `Двушка 58 м² — около <b>${mln(pm2(k) * REF.area)}</b> за работу, срок около ${mon(res[k].days)}`;
+    el.innerHTML = `Двухкомнатная 58 м² — около <b>${mln(pm2(k) * REF.area)}</b> за работу, срок около ${mon(res[k].days)}`;
   });
   // типовые квартиры строками
   document.querySelectorAll('[data-typical]').forEach(el => {
     const T = [['Студия', 28, 1, 1], ['Однокомнатная', 38, 1, 1], ['Двухкомнатная', 58, 2, 1], ['Трёхкомнатная', 80, 3, 2]];
     el.innerHTML = T.map(([n, a, rooms, baths]) => { const t = O.compute({ ...O.PRESETS.comfort, level: 'comfort', area: a, rooms, baths, state: 'concrete' });
-      return `<div class="row"><span class="n">${a} м²</span><span class="t">${n}</span><span class="v">${fmt(Math.round(t.work / 1000) * 1000)} ₽</span><span class="s">срок ${t.days}–${t.days + 15} дней</span></div>`; }).join('');
+      return `<div class="row"><span class="n">${a} м²</span><span class="t">${n}</span><span class="v">${fmt(Math.round(t.work / 1000) * 1000)} ₽</span><span class="s">срок ${t.days}–${t.days + 15} ${plural(t.days + 15, 'день', 'дня', 'дней')}</span></div>`; }).join('');
   });
 }
 
@@ -252,7 +261,18 @@ function renderContent() {
   fill('[data-steps]', () => C.steps.map(s => `<li><span class="ic">${ico(s.icon)}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join(''));
   fill('[data-guarantees]', () => C.guarantees.map(s => `<div><span class="ic">${ico(s.icon)}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`).join(''));
   fill('[data-facts]', () => C.facts.map(f => `<div>${ico(f.icon)}<b>${esc(f.big)}${f.unit ? `<small>${esc(f.unit)}</small>` : ''}</b><span>${esc(f.text)}</span></div>`).join(''));
-  fill('[data-faq]', el => (C.faq[el.dataset.faq] || []).map(f => `<details><summary>${esc(f.q)}${ico('down')}</summary><p>${rich(f.a)}</p></details>`).join(''));
+  fill('[data-faq]', el => (C.faq[el.dataset.faq] || []).map(f => `<details><summary>${esc(f.q)}${ico('down')}</summary><p class="pl-text">${rich(f.a)}</p></details>`).join(''));
+  // фото, вставленные прямо в разметку (шапки страниц): реальные ширины файлов для srcset
+  const PH = {}; (C.objects || []).forEach(o => (o.photos || []).forEach(p => PH[`${o.slug}/${p.n}`] = p));
+  document.querySelectorAll('img[srcset*="media/objects/"]').forEach(img => {
+    img.srcset = img.getAttribute('srcset').split(',').map(part => {
+      const [url] = part.trim().split(/\s+/), m = url.match(/media\/objects\/([^/]+)\/(\d+)(-md|-sm)?\.jpg/);
+      const p = m && PH[`${m[1]}/${m[2]}`]; if (!p || !p.w) return part.trim();
+      const L = m[3] === '-sm' ? 720 : m[3] === '-md' ? 1200 : 1e9, long = Math.max(p.w, p.h);
+      return `${url} ${Math.round(p.w * Math.min(1, L / long))}w`;
+    }).join(', ');
+  });
+  document.querySelectorAll('[data-hours]').forEach(el => el.textContent = HOURS);
   // контакты в разметке страниц — подставляем актуальные из данных
   document.querySelectorAll('a[href^="tel:"]').forEach(a => { a.href = PHONE_HREF; const t = a.lastChild; if (t && t.nodeType === 3 && /\d{3}.*\d{2}.*\d{2}/.test(t.textContent)) t.textContent = PHONE; });
   [['a[href*="telegram"], a[href*="t.me/"]', TG], ['a[href*="wa.me"]', WA], ['a[href*="max.ru"]', MAXM]].forEach(([s, u]) => u && document.querySelectorAll(s).forEach(a => a.href = u));
@@ -264,7 +284,7 @@ function initGallery(root, photos) {
   const slides = root.querySelector('.slides'), thumbs = root.querySelector('.thumbs'), pos = root.querySelector('.pos');
   let list = photos;
   const render = () => {
-    slides.innerHTML = list.map((p, i) => `<figure class="slide"><img src="${p.md}" srcset="${p.sm} 720w, ${p.md} 1200w, ${p.src} 2000w" sizes="(min-width:1240px) 1208px, 100vw" alt="${p.caption}" ${i > 1 ? 'loading="lazy"' : ''}><figcaption><span>${p.caption}</span><span class="st${p.stage === 'p' ? ' p' : ''}">${p.stage === 'p' ? 'этап работ' : 'готово'}</span></figcaption></figure>`).join('');
+    slides.innerHTML = list.map((p, i) => `<figure class="slide"><img src="${p.md}" srcset="${p.sm} ${p.ws[0]}w, ${p.md} ${p.ws[1]}w, ${p.src} ${p.ws[2]}w" sizes="(min-width:1240px) 1208px, 100vw" alt="${esc(p.caption)}" ${i > 1 ? 'loading="lazy"' : ''}><figcaption><span>${esc(p.caption)}</span><span class="st${p.stage === 'p' ? ' p' : ''}">${p.stage === 'p' ? 'этап работ' : 'готово'}</span></figcaption></figure>`).join('');
     thumbs.innerHTML = list.map((p, i) => `<button type="button" data-i="${i}" aria-label="Фото ${i + 1}"><img src="${p.sm}" alt="" loading="lazy"></button>`).join('');
     slides.scrollLeft = 0; update();
   };
@@ -293,7 +313,7 @@ function openViewer(list, start) {
   const v = document.createElement('div');
   v.className = 'viewer'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Просмотр фото');
   v.innerHTML = `<div class="v-top"><span class="v-pos"></span><span class="v-hint"></span><button class="v-close" aria-label="Закрыть">${ico('close')}</button></div>
-    <div class="v-strip">${list.map(p => `<figure class="v-slide"><div class="v-zoom"><img src="${p.md}" data-full="${p.src}" alt="${p.caption}"></div><figcaption>${p.caption}</figcaption></figure>`).join('')}</div>
+    <div class="v-strip">${list.map(p => `<figure class="v-slide"><div class="v-zoom"><img src="${p.md}" data-full="${p.src}" alt="${esc(p.caption)}"></div><figcaption>${esc(p.caption)}</figcaption></figure>`).join('')}</div>
     <button class="v-nav v-prev" aria-label="Предыдущее фото">${ico('prev')}</button><button class="v-nav v-next" aria-label="Следующее фото">${ico('next')}</button>`;
   document.body.appendChild(v); document.documentElement.classList.add('no-scroll');
   const strip = v.querySelector('.v-strip'), pos = v.querySelector('.v-pos');
@@ -416,7 +436,25 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.querySelectorAll('form[data-send]').forEach(initLeadForm);
+  typo(document.body);
 });
+
+/* ---------- типографика: короткие предлоги и союзы не висят в конце строки,
+   число не отрывается от единицы (₽, м², мес.), тире — от предыдущего слова ---------- */
+const NB = ' ';
+const RE_PREP = /(^|[\s(«"—])(в|во|и|с|со|к|ко|на|по|за|от|до|из|у|о|об|а|но|не|ни|без|под|над|для|при|про|как|что) (?=\S)/gi;
+const RE_UNIT = /(\d) (₽|м²|м|мес\.|мес|дн\.|дней|дня|день|лет|года|год|шт\.|шт|%|тыс\.|млн)(?=[\s.,;:)»]|$)/g;
+function typo(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+    n.parentElement.closest('script,style,textarea,input,select,option,code,pre,svg') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const list = []; while (w.nextNode()) list.push(w.currentNode);
+  list.forEach(n => {
+    const t = n.nodeValue; if (t.trim().length < 3) return;
+    const v = t.replace(RE_PREP, (m, a, b) => a + b + NB).replace(RE_PREP, (m, a, b) => a + b + NB)
+      .replace(RE_UNIT, `$1${NB}$2`).replace(/ (—|–) /g, `${NB}$1 `);
+    if (v !== t) n.nodeValue = v;
+  });
+}
 
 /* ---------- заявки на почту (FormSubmit.co) ----------
    <form data-send="Тема письма" [data-extra="имяФункции"]>
@@ -437,17 +475,30 @@ async function sendLead(subject, fields, file) {
 }
 function initLeadForm(f) {
   const btn = f.querySelector('button[type=submit]'), ok = f.querySelector('.form-ok');
+  const label = btn.innerHTML;
   let err = f.querySelector('.form-err');
   if (!err) { err = document.createElement('p'); err.className = 'form-err'; err.setAttribute('role', 'alert'); btn.after(err); }
   const fail = (msg, el) => { err.innerHTML = msg; err.style.display = 'block'; if (el) el.focus(); };
+  // поля, нужные только при определённом выборе: <div data-when="На почту"> показывается, когда в «Куда ответить» выбрано «На почту»
+  const reply = f.querySelector('select[data-f="Куда ответить"]');
+  const sync = () => f.querySelectorAll('[data-when]').forEach(el => { el.hidden = !reply || reply.value !== el.dataset.when; });
+  reply?.addEventListener('change', sync); sync();
+  // после отправки форму можно отправить ещё раз (например, когда расчёт поменялся)
+  f.resetSent = () => { f.classList.remove('sent'); ok.style.display = 'none'; btn.style.display = ''; btn.disabled = false; btn.innerHTML = label; };
   f.addEventListener('submit', async e => {
     e.preventDefault(); err.style.display = 'none';
     const tel = f.querySelector('input[type=tel]'), agree = f.querySelector('.consent input');
-    if (tel && tel.value.replace(/\D/g, '').length < 10) return fail('Укажите телефон — по нему Пётр с вами свяжется.', tel);
+    if (tel) {
+      const d = tel.value.replace(/\D/g, '').replace(/^8(?=\d{10}$)/, '7').replace(/^(?=\d{10}$)/, '7');
+      if (!/^7\d{10}$/.test(d) || /^7(\d)\1{9}$/.test(d)) return fail('Укажите телефон полностью, например +7 915 123-45-67 — по нему Пётр с вами свяжется.', tel);
+    }
+    const mail = [...f.querySelectorAll('input[type=email]')].find(el => !el.closest('[hidden]'));
+    if (mail && !/^\S+@\S+\.\S+$/.test(mail.value.trim())) return fail('Укажите почту, на которую прислать ответ.', mail);
     if (agree && !agree.checked) return fail('Нужно согласие на обработку данных.', agree);
     const hp = f.querySelector('.hp');
     const fields = {};
     f.querySelectorAll('[data-f]').forEach(el => {
+      if (el.closest('[hidden]')) return;
       let v;
       if (el.tagName === 'FIELDSET') { const c = el.querySelector('input:checked'); v = c ? c.closest('label').textContent.trim() : ''; }
       else if (el.type === 'file') return;
@@ -458,8 +509,8 @@ function initLeadForm(f) {
     if (f.dataset.extra && window[f.dataset.extra]) Object.assign(fields, window[f.dataset.extra]());
     fields['Страница'] = location.href.split('#')[0];
     const fileIn = f.querySelector('input[type=file]'), file = fileIn && fileIn.files[0];
-    if (file && file.size > 9.5e6) return fail('Файл больше 10 МБ — пришлите его в мессенджер после звонка.', fileIn);
-    const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Отправляем…';
+    if (file && file.size > 10 * 1024 * 1024) return fail('Файл больше 10 МБ — пришлите его в мессенджер после звонка.', fileIn);
+    btn.disabled = true; btn.textContent = 'Отправляем…';
     try {
       if (!(hp && hp.value)) await sendLead(f.dataset.send, fields, file);
       f.classList.add('sent');

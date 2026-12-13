@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Цены на ремонт квартиры под ключ в Москве за м² | Статов. Ремонт</title>
-<meta name="description" content="Расценки на работы, стоимость каждого этапа и цены для типовых квартир. Калькулятор по работам, материалы отдельно, оплата по этапам.">
+<meta name="description" content="Цены за м² по трём уровням отделки и прайс на отдельные работы. Калькулятор по работам, материалы отдельно, оплата по этапам.">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,7 +63,8 @@
 .pi .nm{font-size:17px;line-height:1.35}
 .pi .nm small{display:block;font:15px var(--f-mono);color:var(--muted);margin-top:2px}
 .pi .ps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
-.pi .ps span{background:var(--paper);padding:8px 10px;display:flex;flex-direction:column;gap:2px;font:500 16px var(--f-mono);white-space:nowrap}
+.pi .ps span{background:var(--paper);padding:8px 10px;display:flex;flex-direction:column;gap:2px;font:500 16px var(--f-mono);min-width:0;overflow-wrap:anywhere}
+.pi .ps small{line-height:1.2}
 .pi .ps small{font:14px var(--f-sans);color:var(--muted);font-weight:400}
 .pi .ps span:nth-child(2){background:var(--blue-soft)}
 .pi.h{display:none}
@@ -148,15 +149,16 @@
 document.addEventListener('DOMContentLoaded', () => {
   const O = window.OTVES, fmt = O.fmt;
   const GROUPS = window.CONTENT.groups.map(g => [g.title, g.icon, g.keys.filter(k => O.R[k])]).filter(g => g[2].length);
+  const LK = O.LEVELS.map(l => l.key), LT = O.LEVELS.map(l => l.title);
   const L = O.LEVELS.map(l => +l.pm2).filter(Boolean);
   if (L.length) document.getElementById('pm2s').textContent = L.map(v => Math.round(v / 1000)).join(' / ') + ' тыс. ₽';
   const w = n => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? 'работа' : m >= 2 && m <= 4 && (h < 12 || h > 14) ? 'работы' : 'работ'; };
   document.getElementById('rt').innerHTML = GROUPS.map(([g, i, ks], gi) => `
     <details class="pg"${gi === 0 ? ' open' : ''}><summary><span class="ic">${ico(i)}</span><span class="tt">${esc(g)}<small>${ks.length} ${w(ks.length)}</small></span>${ico('down')}</summary>
       <div class="pg-body">
-        <div class="pi h"><span>Работа</span><span>Базовый</span><span>Комфорт</span><span>Дизайн-проект</span></div>
-        ${ks.map(k => `<div class="pi"><span class="nm">${esc(O.R[k].name)}<small>за ${esc(O.R[k].unit)}</small></span>
-          <span class="ps"><span><small>Базовый</small>${fmt(O.rate(k, 'base'))} ₽</span><span><small>Комфорт</small>${fmt(O.rate(k, 'comfort'))} ₽</span><span><small>Дизайн</small>${fmt(O.rate(k, 'design'))} ₽</span></span></div>`).join('')}
+        <div class="pi h"><span>Работа</span>${LT.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+        ${ks.map(k => `<div class="pi"><span class="nm">${esc(O.R[k].name)}<small>за ${esc(unitFor(O.R[k].unit))}</small></span>
+          <span class="ps">${LK.map((lk, i) => `<span><small>${esc(LT[i])}</small>${fmt(O.rate(k, lk))} ₽</span>`).join('')}</span></div>`).join('')}
       </div></details>`).join('');
 });
 </script>

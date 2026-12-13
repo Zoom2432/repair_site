@@ -89,13 +89,15 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
 .opts{display:flex;flex-direction:column;gap:8px}
 .op{position:relative;display:grid;grid-template-columns:26px 1fr auto;gap:4px 14px;align-items:start;padding:14px 16px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:border-color .15s,background .15s}
 .op input{position:absolute;opacity:0;width:1px;height:1px}
-.op .dot{width:26px;height:26px;border:2px solid #9AA6BF;display:grid;place-items:center;background:var(--white)}
+.op .dot{width:26px;height:26px;border:2px solid #9AA6BF;border-radius:50%;display:grid;place-items:center;background:var(--white)}
 .op .t{font-size:18px;font-weight:500;color:var(--ink);line-height:1.3}
-.op .p{font:500 15px var(--f-mono);color:var(--muted);white-space:nowrap;margin-top:3px}
+.op .p{font:500 15px var(--f-mono);color:var(--muted);white-space:nowrap;margin-top:3px;text-align:right}
+@media (max-width:479px){.op{grid-template-columns:26px minmax(0,1fr)}.op .p{grid-column:2;margin-top:0;text-align:left}}
 .op .d{grid-column:2/4;font-size:15px;color:var(--muted)}
+@media (max-width:479px){.op .d{grid-column:2}}
 .op:has(input:checked){border:2px solid var(--ink);background:var(--white);padding:13.5px 15.5px}
 .op:has(input:checked) .dot{border-color:var(--blue);background:var(--blue)}
-.op:has(input:checked) .dot::after{content:"";width:12px;height:7px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.op:has(input:checked) .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
 .op:has(input:checked) .p{color:var(--blue)}
 .op:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 
@@ -167,7 +169,6 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
 .ksend .kh h3{font-size:22px}
 .ksend .kh p{margin-top:6px}
 .ksend .form-ok{margin:0}
-.ksend.sent #sendClose{display:none}
 .ksend.sent .field,.ksend.sent .consent{opacity:.55;pointer-events:none}
 @media (min-width:1080px){.res.sending{position:static;max-height:none}}
 
@@ -180,7 +181,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
   .mt .l b{font:500 24px var(--f-mono);color:#fff;letter-spacing:-.02em;text-transform:none}
   .mt .go{display:flex;align-items:center;gap:8px;font:600 17px var(--f-sans);background:var(--blue);padding:0 18px;min-height:52px;color:#fff;white-space:nowrap}
   .mt .go .i{width:20px;height:20px}
-  body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  body.no-bar{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion:reduce){.op,.lv .box,.sw .tr,.sw .tr::after{transition:none}}
 </style>
@@ -247,7 +248,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
                   <label><input type="radio" name="baths" value="1" id="b1" checked>1</label><label><input type="radio" name="baths" value="2" id="b2">2</label><label><input type="radio" name="baths" value="3" id="b3">3</label>
                 </div></div>
             </div>
-            <div class="q"><span class="ql">Высота потолка</span>
+            <div class="q"><span class="ql">Высота потолка, м</span>
               <div class="seg small" role="radiogroup" aria-label="Высота потолка">
                 <label><input type="radio" name="height" value="2.6" id="h1">2,6</label><label><input type="radio" name="height" value="2.7" id="h2" checked>2,7</label><label><input type="radio" name="height" value="2.85" id="h3">2,85</label><label><input type="radio" name="height" value="3" id="h4">3</label><label><input type="radio" name="height" value="3.2" id="h5">3,2+</label>
               </div></div>
@@ -322,9 +323,9 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
           <div class="kb-b">
             <div class="q"><span class="ql">Сколько розеток и светильников</span>
               <div class="opts" role="radiogroup">
-                <label class="op"><input type="radio" name="electric" value="std" id="e1"><span class="dot"></span><span class="t">Стандарт</span><span class="p">≈ 1,4 на м²</span><span class="d">розетки и свет по нормам</span></label>
-                <label class="op"><input type="radio" name="electric" value="ext" id="e2" checked><span class="dot"></span><span class="t">Расширенная</span><span class="p">≈ 1,7 на м²</span><span class="d">розетки у кровати, на кухне, под технику</span></label>
-                <label class="op"><input type="radio" name="electric" value="project" id="e3"><span class="dot"></span><span class="t">По электропроекту</span><span class="p">≈ 2,1 на м²</span><span class="d">сценарии света, умный дом</span></label>
+                <label class="op"><input type="radio" name="electric" value="std" id="e1"><span class="dot"></span><span class="t">Стандарт</span><span class="p">≈ 1,4 точки на м²</span><span class="d">розетки и свет по нормам</span></label>
+                <label class="op"><input type="radio" name="electric" value="ext" id="e2" checked><span class="dot"></span><span class="t">Расширенная</span><span class="p">≈ 1,7 точки на м²</span><span class="d">розетки у кровати, на кухне, под технику</span></label>
+                <label class="op"><input type="radio" name="electric" value="project" id="e3"><span class="dot"></span><span class="t">По электропроекту</span><span class="p">≈ 2,1 точки на м²</span><span class="d">сценарии света, умный дом</span></label>
               </div>
               <p class="hint"><svg class="i"><use href="#i-info"/></svg><span>Точка — это розетка, выключатель или светильник: <span data-rate="elPoint" data-u="шт"></span> с проводом.</span></p></div>
             <div class="step-row"><span class="tx">Подсветка лентой<small data-rate="ledStrip" data-u="м"></small></span>
@@ -359,9 +360,10 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
             <div class="field"><label for="k-phone">Телефон</label><input id="k-phone" data-f="Телефон" type="tel" placeholder="+7" autocomplete="tel" inputmode="tel"></div>
             <div class="field"><label for="k-msg">Куда ответить</label>
               <select id="k-msg" data-f="Куда ответить"><option>Позвонить</option><option>WhatsApp</option><option>Telegram</option><option>MAX</option><option>На почту</option></select></div>
+            <div class="field" data-when="На почту" hidden><label for="k-mail">Почта для ответа</label><input id="k-mail" data-f="Почта для ответа" type="email" autocomplete="email" placeholder="name@mail.ru"></div>
             <div class="field"><label for="k-note">Комментарий</label><textarea id="k-note" data-f="Комментарий" rows="3" placeholder="Адрес, сроки, вопросы — по желанию"></textarea></div>
             <input class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" name="website">
-            <label class="consent"><input type="checkbox" id="k-ok"><span>Согласен на обработку персональных данных по <a href="#">политике</a></span></label>
+            <label class="consent"><input type="checkbox" id="k-ok"><span>Даю согласие на обработку персональных данных по <a href="#">политике</a></span></label>
             <button class="btn primary" type="submit"><svg class="i"><use href="#i-send"/></svg>Отправить Петру</button>
             <button class="btn line" type="button" id="sendClose">Назад к расчёту</button>
             <div class="form-ok" role="status"><svg class="i"><use href="#i-check"/></svg><span>Расчёт отправлен. Пётр свяжется с вами удобным способом.</span></div>
@@ -383,19 +385,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const O = window.OTVES, fmt = O.fmt;
   const f = document.getElementById('kf'), $ = id => document.getElementById(id);
   let partTouched = false;
+  const ks = $('ksend');
   const radio = n => f.querySelector(`input[name=${n}]:checked`)?.value;
   const setRadio = (n, v) => { const el = f.querySelector(`input[name=${n}][value="${v}"]`); if (el) el.checked = true; };
   const level = () => radio('level');
   const pl = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
 
+  // площадь: 15–300 м², пустое или неверное значение — 58 (типовая двухкомнатная)
+  const areaVal = () => { const v = parseFloat(String($('areaNum').value).replace(',', '.')); return isFinite(v) && v > 0 ? Math.min(300, Math.max(15, Math.round(v * 10) / 10)) : 58; };
+  // целые числа в пределах min/max поля
+  const intIn = id => { const el = $(id); let v = Math.round(parseFloat(el.value)); if (!isFinite(v)) v = 0; return Math.max(+el.min || 0, Math.min(el.max === '' ? 9999 : +el.max, v)); };
+  // доля декора одна для всех уровней (из настроек уровня, где она задана)
+  const DECOR = Object.values(O.PRESETS).map(p => +p.decorShare).find(x => x > 0) || 0.25;
   function read() {
     return {
-      level: level(), area: Math.max(15, +$('areaNum').value || 58), rooms: +radio('rooms'), baths: +radio('baths'), height: +radio('height'),
-      state: radio('state'), partitions: +$('partitions').value, electric: radio('electric'), led: +$('led').value,
-      tile: radio('tile'), installations: +$('installations').value, drain: $('drain').checked, vent: $('vent').checked,
+      level: level(), area: areaVal(), rooms: +radio('rooms'), baths: +radio('baths'), height: +radio('height'),
+      state: radio('state'), partitions: intIn('partitions'), electric: radio('electric'), led: intIn('led'),
+      tile: radio('tile'), installations: intIn('installations'), drain: $('drain').checked, vent: $('vent').checked,
       walls: radio('walls'), backsplash: $('backsplash').checked, floor: radio('floor'), heat: radio('heat'),
       ceiling: radio('ceiling'), doors: radio('doors'), skirt: radio('skirt'),
-      decorShare: O.PRESETS[level()].decorShare,
+      decorShare: DECOR,
     };
   }
   function rateLabels() {
@@ -414,17 +423,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const r = O.compute(read());
     $('rTotal').textContent = fmt(r.work) + ' ₽';
     $('mTotal').textContent = fmt(r.work) + ' ₽';
-    $('rPer').textContent = `≈ ${fmt(r.perM2)} ₽ за м² · ${r.input.area} м²`;
+    $('rPer').textContent = `≈ ${fmt(r.perM2)} ₽ за м² · ${num(r.input.area)} м²`;
     $('rMat').textContent = 'отдельно';
     $('rDays').textContent = `${r.days}–${r.days + 15} дн.`;
     $('rActs').textContent = `${r.acts} ${pl(r.acts, 'платёж', 'платежа', 'платежей')}`;
-    $('vFlat').textContent = `${r.input.area} м² · ${radio('rooms') === '4' ? '4+' : radio('rooms')}-к`;
+    $('vFlat').textContent = `${num(r.input.area)} м² · ${radio('rooms') === '4' ? '4+' : radio('rooms')}-к`;
     const open = [...document.querySelectorAll('.rs[open]')].map(d => d.dataset.n);
     $('rStages').innerHTML = r.stages.map(s => `
       <details class="rs" data-n="${s.n}"${open.includes(String(s.n)) ? ' open' : ''}>
         <summary><span class="n">${String(s.n).padStart(2, '0')}</span><span>${s.name}</span><span class="s">${fmt(s.sum)} ₽</span>${ico('down')}</summary>
-        ${s.items.map(it => `<div class="ri"><span>${it.name}</span><span class="qq">${String(it.qty).replace('.', ',')} ${it.unit} × ${fmt(it.price)} ₽</span><span class="ss">${fmt(it.sum)}</span></div>`).join('')}
+        ${s.items.map(it => `<div class="ri"><span>${it.name}</span><span class="qq">${num(it.qty)} ${unitQ(it.qty, it.unit)} × ${fmt(it.price)} ₽</span><span class="ss">${fmt(it.sum)}</span></div>`).join('')}
       </details>`).join('');
+    if (ks.classList.contains('sent') && ks.resetSent) ks.resetSent();
     const a = $('area'); a.style.setProperty('--fill', ((a.value - a.min) / (a.max - a.min) * 100) + '%');
   }
   function applyLevel(k) {
@@ -436,12 +446,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function autoPart() {
     if (partTouched) return;
-    $('partitions').value = radio('state') === 'whitebox' ? 0 : Math.round((+$('areaNum').value || 58) * 0.35);
+    $('partitions').value = radio('state') === 'whitebox' ? 0 : Math.round(areaVal() * 0.35);
   }
   const setArea = v => { $('areaNum').value = v; $('area').value = Math.min(160, Math.max(20, v)); autoPart(); render(); };
 
   $('area').addEventListener('input', e => setArea(+e.target.value));
-  $('areaNum').addEventListener('input', e => { $('area').value = Math.min(160, Math.max(20, +e.target.value || 20)); autoPart(); render(); });
+  $('areaNum').addEventListener('input', () => { $('area').value = Math.min(160, Math.max(20, areaVal())); autoPart(); render(); });
+  // после ввода показываем то значение, по которому реально считаем
+  $('areaNum').addEventListener('change', () => { $('areaNum').value = areaVal(); });
+  ['partitions', 'installations', 'led'].forEach(id => $(id).addEventListener('change', () => { $(id).value = intIn(id); render(); }));
   document.querySelectorAll('.quick button').forEach(b => b.addEventListener('click', () => {
     setArea(+b.dataset.a);
     const a = +b.dataset.a; setRadio('rooms', a < 45 ? 1 : a < 70 ? 2 : a < 100 ? 3 : 4); setRadio('baths', a >= 80 ? 2 : 1); render();
@@ -483,20 +496,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const r = O.compute(read());
     return {
       'Уровень': O.PRESETS[r.input.level]?.title || r.input.level,
-      'Квартира': `${r.input.area} м², комнат: ${txt('rooms')}, санузлов: ${txt('baths')}, потолок ${txt('height')} м`,
+      'Квартира': `${num(r.input.area)} м², комнат: ${txt('rooms')}, санузлов: ${txt('baths')}, потолок ${txt('height')} м`,
       'Что сейчас в квартире': txt('state'),
-      'Стены': `${txt('walls')}; новые перегородки ${$('partitions').value} м²`,
+      'Стены': `${txt('walls')}; новые перегородки ${intIn('partitions')} м²`,
       'Полы': `${txt('floor')}; тёплый пол: ${txt('heat')}`,
       'Потолки': txt('ceiling'),
-      'Санузлы и кухня': `плитка: ${txt('tile')}; подвесных унитазов: ${$('installations').value}; трап: ${yes('drain')}; фартук: ${yes('backsplash')}; вытяжка в коробе: ${yes('vent')}`,
-      'Электрика': `${txt('electric')}; подсветка лентой ${$('led').value} м`,
+      'Санузлы и кухня': `плитка: ${txt('tile')}; подвесных унитазов: ${intIn('installations')}; трап: ${yes('drain')}; фартук: ${yes('backsplash')}; вытяжка в коробе: ${yes('vent')}`,
+      'Электрика': `${txt('electric')}; подсветка лентой ${intIn('led')} м`,
       'Двери и плинтус': `${txt('doors')}; плинтус ${txt('skirt').toLowerCase()}`,
       'Итого за работы': `${fmt(r.work)} ₽ (≈ ${fmt(r.perM2)} ₽/м²)`,
-      'Срок': `${r.days}–${r.days + 15} дней`,
+      'Срок': `${r.days}–${r.days + 15} ${pl(r.days + 15, 'день', 'дня', 'дней')}`,
       'По этапам': r.stages.map(s => `${s.n}. ${s.name} — ${fmt(s.sum)} ₽`).join('\n'),
     };
   };
-  const ks = $('ksend'), open = $('sendOpen'), res = $('result');
+  const open = $('sendOpen'), res = $('result');
   const toggleSend = on => {
     ks.hidden = !on; open.hidden = on; res.classList.toggle('sending', on);
     open.setAttribute('aria-expanded', String(on));
@@ -506,6 +519,10 @@ document.addEventListener('DOMContentLoaded', () => {
   open.addEventListener('click', () => toggleSend(true));
   $('sendClose').addEventListener('click', () => { toggleSend(false); res.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); });
 
+  // ссылки вида kalkulyator.html#design выбирают уровень, в том числе без перезагрузки страницы
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (O.PRESETS[h] && h !== level()) applyLevel(h); });
+  // нижняя полоса «Смета» прокручивает к итогу, не меняя адрес (иначе теряется выбранный уровень)
+  document.querySelector('.mt')?.addEventListener('click', e => { e.preventDefault(); res.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); });
   const start = ['base', 'comfort', 'design'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'comfort';
   autoPart(); applyLevel(start);
   document.querySelector('.rs')?.setAttribute('open', '');

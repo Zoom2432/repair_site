@@ -274,6 +274,8 @@ p{margin:0}
 .obj .link{margin-top:auto}
 .specs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line)}
 .specs li{display:flex;align-items:center;gap:8px;padding:10px 12px;font:500 17px var(--f-mono);background:var(--paper);min-width:0;white-space:nowrap}
+.specs li:last-child:nth-child(odd), .specs li.lv{white-space:normal;line-height:1.25}
+@media (max-width:399px){.specs li{font-size:15px;padding:10px 8px}}
 .specs li:nth-child(even){border-left:1px solid var(--line)}
 .specs li:nth-child(n+3){border-top:1px solid var(--line)}
 .specs li:last-child:nth-child(odd){grid-column:1/-1}
@@ -469,7 +471,7 @@ html.no-scroll{overflow:hidden}
 
 /* ---------- подвал ---------- */
 .ft{font-size:17px;color:#C9D1E3;border-top:1px solid rgba(255,255,255,.14)}
-.ft > .wrap{padding-block:48px 32px;display:grid;gap:32px;grid-template-columns:1fr 1fr}
+.ft > .wrap{padding-block:48px 32px;display:grid;gap:32px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .ft .about{grid-column:1/-1;display:flex;flex-direction:column;gap:14px}
 .ft .about p{max-width:36ch}
 .ft .logo{--logo-box:#fff;--logo-mono:#14213D;--logo-acc:#2B59C3;--logo-sub:#9FB7EE;color:#fff}
@@ -504,3 +506,20 @@ body :is(.faq details,.pg,.more-opts).closing > summary > .i{background:transpar
 .form-err{display:none;margin:0;padding:14px 16px;background:#FDECEC;border:1.5px solid #C0392B;color:var(--ink);font-size:16px}
 .form-err a{color:var(--ink);font-weight:600}
 .form.sent .field,.form.sent .row2,.form.sent .consent{opacity:.55;pointer-events:none}
+
+/* ---------- исправления по проверке 13.12 ---------- */
+/* тексты из админки: новая строка — новый абзац */
+.pl-text{white-space:pre-line}
+/* подвал на узких экранах: одна колонка, ссылки удобнее нажимать */
+@media (max-width:399px){.ft > .wrap{grid-template-columns:minmax(0,1fr)}}
+.ft ul a{display:inline-block;padding:6px 0}
+.ft ul{gap:4px}
+.ft .legal a{display:inline-block;padding:6px 0}
+/* хлебные крошки — крупнее зона нажатия */
+.crumbs a{padding:8px 0}
+/* меню: кнопки мессенджеров не помещались на 320 */
+@media (max-width:359px){.mnav .mc{grid-template-columns:minmax(0,1fr)}}
+/* фильтр фото на странице объекта переносится, а не обрезается */
+.tabs{flex-wrap:wrap}
+@media (max-width:420px){.tabs button{padding:0 12px;font-size:16px;min-height:48px}}
+[hidden]{display:none!important}

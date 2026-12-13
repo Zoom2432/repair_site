@@ -59,20 +59,20 @@
         </div>
         <ul class="info">
           <li><span class="ic"><svg class="i"><use href="#i-send"/></svg></span><span><small>Почта</small><b><a href="mailto:pstatov@yandex.ru" style="color:inherit">pstatov@yandex.ru</a></b></span></li>
-          <li><span class="ic"><svg class="i"><use href="#i-clock"/></svg></span><span><small>Часы</small><b>9:00–21:00, ежедневно</b></span></li>
+          <li><span class="ic"><svg class="i"><use href="#i-clock"/></svg></span><span><small>Часы</small><b data-hours>Ежедневно 9:00–21:00</b></span></li>
           <li><span class="ic"><svg class="i"><use href="#i-pin"/></svg></span><span><small>Где работаем</small><b>Москва и Московская область</b></span></li>
-          <li><span class="ic"><svg class="i"><use href="#i-ruler"/></svg></span><span><small>Замер</small><b>Бесплатно, смета за 3 дня</b></span></li>
+          <li><span class="ic"><svg class="i"><use href="#i-ruler"/></svg></span><span><small>Замер</small><b>Бесплатно, смета за 3 рабочих дня</b></span></li>
         </ul>
       </div>
 
       <form class="form" id="brief" novalidate data-send="Заявка с сайта: контакты">
         <div><h2>Написать о квартире</h2><p class="sub">Если удобнее письменно. Достаточно телефона, остальное — по желанию.</p></div>
         <div class="row2">
-          <div class="field"><label for="f-area">Площадь, м²</label><input id="f-area" data-f="Площадь, м²" inputmode="numeric" placeholder="58"></div>
+          <div class="field"><label for="f-area">Площадь, м²</label><input id="f-area" data-f="Площадь, м²" type="number" min="1" max="2000" step="any" inputmode="decimal" placeholder="58"></div>
           <div class="field"><label for="f-rooms">Комнат</label>
             <select id="f-rooms" data-f="Комнат"><option>Студия</option><option>1</option><option selected>2</option><option>3</option><option>4+</option></select></div>
         </div>
-        <fieldset class="field" data-f="Что сейчас в квартире"><legend>Что сейчас в квартире</legend>
+        <fieldset class="field" data-f="Что сейчас на объекте"><legend>Что сейчас на объекте</legend>
           <div class="chips">
             <label><input type="radio" name="state" id="s1" checked><span>Бетон</span></label>
             <label><input type="radio" name="state" id="s2"><span>White box</span></label>
@@ -94,9 +94,10 @@
           <div class="field"><label for="f-msg">Куда ответить</label>
             <select id="f-msg" data-f="Куда ответить"><option>Telegram</option><option>WhatsApp</option><option>MAX</option><option>Позвонить</option><option>На почту</option></select></div>
         </div>
+        <div class="field" data-when="На почту" hidden><label for="f-mail">Почта для ответа</label><input id="f-mail" data-f="Почта для ответа" type="email" autocomplete="email" placeholder="name@mail.ru"></div>
         <div class="field"><label for="f-note">Комментарий</label><textarea id="f-note" data-f="Комментарий" rows="3" placeholder="По желанию"></textarea></div>
         <input class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" name="website">
-        <label class="consent"><input type="checkbox" id="f-ok"><span>Согласен на обработку персональных данных по <a href="#">политике</a></span></label>
+        <label class="consent"><input type="checkbox" id="f-ok"><span>Даю согласие на обработку персональных данных по <a href="#">политике</a></span></label>
         <button class="btn primary" type="submit"><svg class="i"><use href="#i-send"/></svg>Отправить</button>
         <div class="form-ok" role="status"><svg class="i"><use href="#i-check"/></svg><span>Сообщение отправлено. Пётр свяжется с вами удобным способом.</span></div>
       </form>

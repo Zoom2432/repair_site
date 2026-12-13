@@ -15,11 +15,13 @@
 <script src="assets/engine.js?v=202612131547"></script>
 <script src="assets/v2.js?v=202612131547" defer></script>
 <style>
-.ostats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:28px;border-top:2px solid var(--ink);border-left:1px solid var(--line);background:var(--white);max-width:640px}
+.ostats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:28px;border-top:2px solid var(--ink);border-left:1px solid var(--line);background:var(--white);max-width:640px}
 .ostats > div{padding:14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
-.ostats b{font:500 30px/1 var(--f-mono);letter-spacing:-.03em}
+.ostats b{font:500 clamp(22px,7vw,30px)/1 var(--f-mono);letter-spacing:-.03em;white-space:nowrap}
+.ostats > div{min-width:0}
+@media (max-width:359px){.ostats > div{padding:12px 10px}}
 .ostats span{font-size:15px;color:var(--muted);line-height:1.3}
-@media (min-width:960px){</style>
+</style>
 </head>
 <body data-page="obekty">
 <main>
@@ -57,9 +59,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const list = document.getElementById('list');
   list.innerHTML = all.map(o => objCard(o, { full: true })).join('');
   // цифры в шапке
-  const photos = all.reduce((a, o) => a + o.photos.length, 0), years = all.map(o => o.year);
+  const photos = all.reduce((a, o) => a + o.photos.length, 0), years = all.map(o => +o.year).filter(Boolean);
+  const y1 = years.length ? Math.min(...years) : '', y2 = years.length ? Math.max(...years) : '';
   document.getElementById('ostats').innerHTML =
-    `<div><b>${all.length}</b><span>объектов на сайте</span></div><div><b>${photos}</b><span>фото с площадок</span></div><div><b>с ${Math.min(...years)}</b><span>архив фото</span></div>`;
+    `<div><b>${all.length}</b><span>${plural(all.length, 'объект', 'объекта', 'объектов')} на сайте</span></div><div><b>${photos}</b><span>фото с площадок</span></div>` +
+    (y1 ? `<div><b>${y1 === y2 ? y1 : `${y1}–${String(y2).slice(-2)}`}</b><span>годы ремонтов</span></div>` : '');
 });
 </script>
 </body>
