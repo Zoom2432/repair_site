@@ -7,6 +7,7 @@ window.CONTENT = {
   "wa": "https://wa.me/79150828221",
   "max": "https://web.max.ru/166056003",
   "email": "pstatov@yandex.ru",
+  "leadEmail": "VSG2432@yandex.ru",
   "hours": "Ежедневно 9:00–21:00"
  },
  "facts": [

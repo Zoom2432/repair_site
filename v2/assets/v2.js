@@ -422,7 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
    <form data-send="Тема письма" [data-extra="имяФункции"]>
    поля с data-f="Подпись в письме"; телефон — data-f + type=tel (обязателен), согласие — .consent input.
    data-extra — функция в window, которая возвращает доп. строки письма (например, расчёт калькулятора). */
-const LEAD_URL = 'https://formsubmit.co/ajax/' + EMAIL;
+const LEAD_URL = 'https://formsubmit.co/ajax/' + (CT.leadEmail || EMAIL);
 async function sendLead(subject, fields, file) {
   const fd = new FormData();
   fd.append('_subject', subject);
