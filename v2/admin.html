@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#F7F8FA;--white:#fff;--ink:#14213D;--muted:#56627A;--line:#D9E0EC;--blue:#2B59C3;--blue-dark:#1F4499;--blue-soft:#E7EDF9;--ok:#2E7D4F;--ok-soft:#E3F2E9;--bad:#B3261E;--bad-soft:#FBE9E7;
+:root{--paper:#F7F8FA;--white:#fff;--ink:#14213D;--muted:#56627A;--line:#D9E0EC;--blue:#2B59C3;--blue-dark:#1F4499;--blue-soft:#E7EDF9;--ok:#2E7D4F;--ok-soft:#E3F2E9;--bad:#B3261E;--bad-soft:#FBE9E7;--warn:#8A5A00;--warn-soft:#FFF6E0;--toph:118px;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -26,89 +26,136 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* шапка */
 .top{position:sticky;top:0;z-index:20;background:var(--white);border-bottom:1px solid var(--line)}
 .top-in{max-width:1200px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.brand{font-weight:600;font-size:17px;margin-right:auto}
+.brand{font-weight:600;font-size:17px;margin-right:auto;order:0}
 .brand span{color:var(--blue)}
-.top a.site{font-size:14px}
+.top a.site{font-size:14px;order:1}
+.acts{order:2;display:flex;align-items:center;gap:8px}
+#pass{order:3}#logout{order:4}
 #dirty{font-size:13px;color:var(--muted)}
-@media(max-width:639px){
-  .top-in{padding:8px 12px;gap:4px 10px}.brand{font-size:15px}
-  #save{order:1;min-height:38px;padding:6px 12px;font-size:14px}
-  #dirty{order:2;margin-right:auto}.top a.site{order:3;font-size:13px}
-  #logout{order:4;min-height:28px;padding:2px 8px;font-size:13px}
-}
 #dirty.on{color:var(--bad)}
-.tabs{max-width:1200px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
+@media(max-width:639px){
+  .top-in{padding:8px 12px;gap:6px 10px}.brand{font-size:15px;flex:1}
+  .top a.site{font-size:13px}
+  #pass,#logout{min-height:32px;padding:2px 8px;font-size:13px}
+  .acts{flex-basis:100%;flex-wrap:wrap;gap:6px}
+  .acts .btn{flex:1 1 0;min-height:42px;padding:6px 8px;font-size:14px;line-height:1.15}
+  #dirty{order:3;flex-basis:100%;font-size:12px;line-height:1.2;margin-top:-2px}
+}
+.tabs{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:0 4px;padding:0 12px}
 .tabs button{flex:none;border:0;background:none;padding:10px 10px 12px;font-size:15px;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--blue);font-weight:600}
+.tabsel{display:none}
+@media(max-width:699px){
+  .tabs{display:block;padding:2px 12px 8px}
+  .tabs button{display:none}
+  .tabsel{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+  .tabsel select{flex:1;font-weight:600;color:var(--ink);min-height:40px;padding-top:6px;padding-bottom:6px}
+}
 
 main{max-width:1200px;margin:0 auto;padding:18px 16px 80px}
 .banner{background:var(--blue-soft);border:1px solid #c9d6f3;padding:10px 14px;margin-bottom:16px;font-size:14px}
 
 /* кнопки */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border:1.5px solid var(--ink);background:var(--white);cursor:pointer;font-weight:500;font-size:15px;text-decoration:none;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border:1.5px solid var(--ink);background:var(--white);cursor:pointer;font-weight:500;font-size:15px;text-decoration:none;color:var(--ink);text-align:center}
 .btn:hover{background:var(--blue-soft)}
 .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn.primary:hover{background:var(--blue-dark)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.danger:hover{background:#8f1e18}
+.btn.redline{border-color:var(--bad);color:var(--bad)}
+.btn.redline:hover{background:var(--bad-soft)}
 .btn:disabled{opacity:.45;cursor:default;background:var(--white);color:var(--ink);border-color:var(--ink)}
 .btn.primary:disabled{background:var(--blue);color:#fff;border-color:var(--blue)}
 .btn.sm{min-height:34px;padding:4px 10px;font-size:14px}
 .btn.add{border-style:dashed;width:100%;margin-top:10px}
-.ib{width:34px;height:34px;min-height:34px;padding:0;border:1px solid var(--line);background:var(--white);cursor:pointer;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.ib{width:34px;height:34px;min-height:34px;padding:0;border:1px solid var(--line);background:var(--white);cursor:pointer;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .ib:hover:not(:disabled){border-color:var(--ink)}
 .ib:disabled{opacity:.3;cursor:default}
 .ib.del:hover:not(:disabled){border-color:var(--bad);color:var(--bad)}
 .tools{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+@media(pointer:coarse){.ib{width:44px;height:44px;min-height:44px}.btn.sm{min-height:44px}}
 
 /* карточки и поля */
 .card{background:var(--white);border:1px solid var(--line);padding:14px;margin-bottom:12px}
 .card-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .card-h .n{font-family:var(--mono);color:var(--muted);font-size:14px}
-.card-h .grow{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-h{flex-wrap:wrap}
+.card-h .grow{flex:1 1 150px;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .sec{margin:26px 0 10px}
 .sec:first-child{margin-top:0}
 .sec p{margin-top:4px}
 .grid{display:grid;gap:10px}
-label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);min-width:0}
-label.f>span{font-weight:500}
-input[type=text],input[type=number],input[type=password],input[type=url],input[type=email],select,textarea{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);background:var(--white);border-radius:0;min-height:40px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);min-width:0}
+.f>span:first-child{font-weight:500}
+.fh{font-size:12.5px;color:var(--muted);font-weight:400}
+.fmsg{font-size:13px;font-weight:500}
+.fmsg.err{color:var(--bad)}.fmsg.warn{color:var(--warn)}
+input[type=text],input[type=number],input[type=password],input[type=url],input[type=email],input[type=tel],select,textarea{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);background:var(--white);border-radius:0;min-height:40px}
 select{-webkit-appearance:none;appearance:none;cursor:pointer;padding-right:36px;text-overflow:ellipsis;
   background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231F4FD1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;transition:border-color .15s,background-color .15s}
-select:hover{border-color:var(--ink-2,#3a4150);background-color:var(--paper)}
+select:hover{border-color:#3a4150;background-color:var(--paper)}
 select:disabled{cursor:default;opacity:.6}
-select option{color:var(--ink,#111);background:var(--white)}
+select option{color:var(--ink);background:var(--white)}
 .ph select{padding-right:28px;background-position:right 8px center;background-size:12px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 input:read-only{background:var(--paper);color:var(--muted)}
 textarea{resize:vertical;min-height:72px}
-input.bad,textarea.bad{border-color:var(--bad);background:var(--bad-soft)}
+textarea.line{min-height:40px;resize:none;overflow:hidden;field-sizing:content;line-height:1.3}
+input.bad,textarea.bad,select.bad{border-color:var(--bad);background:var(--bad-soft)}
+input.warn{border-color:#D9A400;background:#FFFBEB}
 label.ck{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;min-height:40px}
 label.ck input{width:20px;height:20px;margin:0}
 .row{display:flex;gap:8px;align-items:flex-start}
 .row>.grow{flex:1;min-width:0}
 .hint{font-size:13px;color:var(--muted);background:var(--paper);border-left:3px solid var(--line);padding:6px 10px;margin:6px 0 10px}
+.lead{font-size:15px;background:var(--blue-soft);border-left:3px solid var(--blue);padding:8px 12px;margin:0 0 14px}
 @media(min-width:640px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}}
+.pw{display:flex}
+.pw input{flex:1;min-width:0}
+.pw .eye{flex:none;border:1px solid var(--line);border-left:0;background:var(--paper);padding:0 12px;cursor:pointer;font-size:14px;color:var(--ink);min-width:84px}
+
+/* иконки */
+.icf{position:relative}
+.icbtn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:1px solid var(--line);background:var(--white);cursor:pointer;color:var(--ink);width:max-content}
+.icbtn:hover{border-color:var(--ink)}
+.icbtn svg,.icopt svg{width:24px;height:24px;display:block}
+.icbtn .caret{color:var(--blue);font-size:12px}
+.icpop{position:absolute;z-index:30;top:100%;left:0;margin-top:4px;background:var(--white);border:1.5px solid var(--ink);padding:8px;display:grid;grid-template-columns:repeat(auto-fill,44px);gap:4px;width:min(340px,calc(100vw - 48px));box-shadow:0 8px 24px rgba(20,33,61,.18)}
+.icopt{width:44px;height:44px;border:1px solid transparent;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink);padding:0}
+.icopt:hover{border-color:var(--line);background:var(--blue-soft)}
+.icopt.on{border-color:var(--blue);background:var(--blue-soft)}
 
 /* объекты */
 .objs{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .objs>*,.grid>*{min-width:0}
-@media(min-width:960px){.objs{grid-template-columns:330px 1fr;align-items:start}.olist{position:sticky;top:118px;max-height:calc(100vh - 130px);overflow:auto}}
-.oi{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);background:var(--white);margin-bottom:6px;cursor:pointer}
+@media(min-width:960px){.objs{grid-template-columns:330px 1fr;align-items:start}.olist{position:sticky;top:calc(var(--toph) + 12px);max-height:calc(100vh - var(--toph) - 24px);overflow:auto}}
+#oedit{scroll-margin-top:calc(var(--toph) + 8px)}
+.oi{display:flex;align-items:center;gap:6px;padding:4px;border:1px solid var(--line);background:var(--white);margin-bottom:6px;scroll-margin-top:calc(var(--toph) + 8px)}
 .oi.on{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.oi-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:4px;text-align:left;cursor:pointer;color:var(--ink)}
 .oi img{width:56px;height:42px;object-fit:cover;background:var(--paper);flex:none}
 .oi .t{flex:1;min-width:0;font-size:14px;line-height:1.3}
-.oi .t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.oi .t small{color:var(--muted)}
-.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.oi .t b{display:block;font-weight:500;overflow-wrap:anywhere}
+.oi .t small{display:block;color:var(--muted)}
+.oi .tools{flex-wrap:nowrap}
+.only-narrow{display:none}
+@media(max-width:959px){.only-narrow{display:inline-flex}}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
 .ph{border:1px solid var(--line);background:var(--white);display:flex;flex-direction:column}
+.ph.cover{border:2px solid var(--blue)}
+.ph.over{outline:3px dashed var(--blue);outline-offset:2px}
 .ph .img{position:relative;aspect-ratio:4/3;background:var(--paper)}
+.ph .img[draggable=true]{cursor:grab}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph .tag{position:absolute;left:0;top:0;background:var(--blue);color:#fff;font-size:12px;padding:2px 6px}
-.ph .tag.new{left:auto;right:0;background:var(--ok)}
+.ph .tag{position:absolute;left:0;top:0;background:var(--blue);color:#fff;font-size:13px;font-weight:600;padding:3px 8px}
+.ph .tag.new{left:auto;right:0;background:var(--ok);font-weight:500}
+.ph .tag.small{top:auto;bottom:0;background:var(--warn);font-weight:500;font-size:12px}
 .ph .b{padding:6px;display:grid;gap:6px}
-.ph input,.ph select{min-height:34px;padding:5px 7px;font-size:14px}
-.ph .tools{justify-content:space-between;flex-wrap:nowrap;gap:2px}
-.ph .ib{width:30px;height:30px;min-height:30px;font-size:14px}
+.ph input,.ph select{min-height:38px;padding:5px 7px;font-size:14px}
+.ph .mv{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ph .mv .btn{padding:4px 2px;font-size:13px;width:100%;white-space:nowrap}
+.ph .pdel{width:100%;margin-top:4px}
 @media(max-width:639px){.photos{grid-template-columns:1fr 1fr;gap:8px}.card{padding:12px}}
 .drop{display:block;border:1.5px dashed var(--ink);padding:16px;text-align:center;cursor:pointer;margin-top:10px;background:var(--white)}
 .drop:hover{background:var(--blue-soft)}
@@ -117,29 +164,37 @@ label.ck input{width:20px;height:20px;margin:0}
 /* уровни */
 .price-now{font-size:14px;padding:8px 10px;background:var(--paper);border:1px solid var(--line)}
 .price-now b{font-family:var(--mono)}
-.price-now.off{background:#FFF6E0;border-color:#F0D58C}
+.price-now.off{background:var(--warn-soft);border-color:#F0D58C}
+details>summary{cursor:pointer;font-weight:500;min-height:40px;display:flex;align-items:center}
 
 /* прайс работ */
 .wrow{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
 .wrow:first-of-type{border-top:0}
-.wrow .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.wrow .nums{align-items:end}
+.wrow .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:end}
 .wrow .nums label{font-size:12px}
-.wrow .nums label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lock{font-size:12px;color:var(--muted);white-space:nowrap}
+.lock{font-size:12px;color:var(--muted);max-width:150px;line-height:1.25}
 @media(min-width:900px){
   .wrow{grid-template-columns:minmax(0,1fr) 80px 330px 170px auto;align-items:end}
   .wrow .nums{grid-template-columns:repeat(3,110px)}
 }
 
+/* вопросы */
+.ins{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--muted)}
+.ins>span{flex-basis:100%}
+@media(min-width:640px){.ins>span{flex-basis:auto;margin-right:2px}}
+.fprev{border:1px dashed var(--line);padding:8px 10px;white-space:pre-line;font-size:15px;background:var(--paper);margin-top:4px;color:var(--ink)}
+
 /* всплывашки */
-#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:min(560px,calc(100% - 24px));background:var(--ink);color:#fff;padding:12px 16px;font-size:15px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2)}
-#toast.ok{background:var(--ok)}#toast.err{background:var(--bad)}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 24px));background:var(--ink);color:#fff;padding:12px 16px;font-size:15px;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.2);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#toast.ok{background:var(--ok)}#toast.err{background:var(--bad)}#toast.warn{background:var(--warn)}
+#toast .tbtn{border:1.5px solid #fff;background:transparent;color:#fff;padding:6px 12px;cursor:pointer;font-weight:600;min-height:40px}
 .modal{position:fixed;inset:0;z-index:60;background:rgba(20,33,61,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal>div{background:var(--white);max-width:640px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px;border:1.5px solid var(--ink)}
+.modal h2{margin-bottom:10px}
 .modal ul{padding-left:20px;margin:10px 0}
 .modal li{margin:4px 0}
-.modal .tools{margin-top:14px;justify-content:flex-end}
+.modal .tools{margin-top:14px;justify-content:flex-end;gap:8px}
+.wbox{background:var(--warn-soft);border:1px solid #F0D58C;padding:8px 12px;margin-top:10px;font-size:14px}
 
 /* вход */
 .login{max-width:620px;margin:10px auto}
@@ -153,16 +208,19 @@ label.ck input{width:20px;height:20px;margin:0}
 <header class="top">
   <div class="top-in">
     <span class="brand">Статов. Ремонт · <span>админка</span></span>
-    <a class="site" href="https://zoom2432.github.io/repair_site/v2/index.html" target="_blank" rel="noopener">Открыть сайт ↗</a>
-    <span id="dirty"></span>
-    <button class="btn primary" id="save" hidden disabled>Сохранить на сайт</button>
-    <button class="btn sm" id="pass" hidden title="Задать или сменить пароль для входа">Пароль</button>
-    <button class="btn sm" id="logout" hidden>Выйти</button>
+    <a class="site" id="site" href="https://zoom2432.github.io/repair_site/v2/index.html" target="_blank" rel="noopener">Открыть сайт ↗</a>
+    <div class="acts" id="acts" hidden>
+      <span id="dirty" aria-live="polite"></span>
+      <button class="btn" id="reset" type="button" disabled>Отменить все изменения</button>
+      <button class="btn primary" id="save" type="button" disabled>Сохранить на сайт</button>
+    </div>
+    <button class="btn sm" id="pass" type="button" hidden title="Задать или сменить пароль для входа">Пароль</button>
+    <button class="btn sm" id="logout" type="button" hidden>Выйти</button>
   </div>
-  <nav class="tabs" id="tabs" hidden></nav>
+  <nav class="tabs" id="tabs" hidden aria-label="Разделы админки"></nav>
 </header>
 <main id="app"><p class="muted">Загрузка…</p></main>
-<div id="toast" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <script src="assets/engine.js?v=202612131547"></script>
 <script>
 'use strict';
@@ -174,8 +232,19 @@ label.ck input{width:20px;height:20px;margin:0}
    сохранения показывается список изменений.
    ====================================================================== */
 const REPO = 'Zoom2432/repair_site', BRANCH = 'main', CPATH = 'v2/data/content.js', MEDIA = 'media/objects/';
+const SITE_BASE = 'https://zoom2432.github.io/repair_site/v2/';
 const LOCAL = new URLSearchParams(location.search).has('local');
+const YEAR = new Date().getFullYear();
+/* запасной список иконок, если не удалось прочитать assets/v2.js */
 const ICONS = 'award home shield clock check sofa compass user team lock camera chat ruler doc pen roller key wallet calc phone area door pin hammer bolt drop wall floor ceiling bath broom truck layers ruble eye calendar photo info'.split(' ');
+/* служебные иконки сайта (стрелки, меню) — в выбор не попадают */
+const ICON_SKIP = new Set('x arrow down prev next menu close swipe upload'.split(' '));
+const ICON_RU = { pin: 'Метка на карте', doc: 'Документ', lock: 'Замок', wallet: 'Кошелёк', calc: 'Калькулятор', phone: 'Телефон', award: 'Медаль', home: 'Дом',
+  shield: 'Щит с галочкой', clock: 'Часы', check: 'Галочка', area: 'Площадь', door: 'Дверь', chat: 'Разговор', ruler: 'Линейка', pen: 'Карандаш', roller: 'Валик',
+  key: 'Ключ', camera: 'Фотоаппарат', user: 'Человек', team: 'Команда', quote: 'Кавычки', info: 'Информация', send: 'Отправить', sofa: 'Диван', compass: 'Циркуль',
+  grid: 'Сетка', list: 'Список', ruble: 'Рубль', layers: 'Слои', bolt: 'Молния (электрика)', drop: 'Капля (сантехника)', wall: 'Стена', floor: 'Пол', ceiling: 'Потолок',
+  bath: 'Ванна', broom: 'Метла (уборка)', truck: 'Грузовик', volume: 'Звук', eye: 'Глаз', calendar: 'Календарь', max: 'MAX', photo: 'Фото', hammer: 'Молоток' };
+let ICON_SVG = null;            // имя → svg-разметка из assets/v2.js
 /* Эти работы считает калькулятор (assets/engine.js) — удалять нельзя */
 const PROTECTED = new Set('protect demolition partitions panel elPoint lowVoltage ledStrip plumbBath plumbKitchen installation drain vent plaster screed floorHeat waterproof tileStd tileLarge tileXL backsplash ceilStretch ceilGkl ceilComplex puttyWall wallpaper puttyPaint paint decor slopes floorLam floorWood floorTile doorStd doorHidden skirtStd skirtShadow elFinish plumbFinish clean'.split(' '));
 const TABS = [
@@ -185,15 +254,25 @@ const TABS = [
 const SECT = { contacts: 'контакты', facts: 'цифры', levels: 'уровни и цены за м²', presets: 'наборы уровней', includes: 'что входит в цену',
   steps: 'как работаем', guarantees: 'гарантии', faq: 'вопросы', stages: 'этапы', works: 'прайс работ', groups: 'разделы прайса',
   calc: 'калькулятор', objects: 'объекты', reviews: 'отзывы' };
+/* то же — для человека, в окне «что изменится» */
+const SECT_H = { contacts: 'Контакты', facts: 'Цифры на главной', levels: 'Уровни ремонта и цены за м²', presets: 'Что калькулятор выбирает для уровней',
+  includes: 'Что входит в цену', steps: 'Как работаем', guarantees: 'Гарантии', faq: 'Частые вопросы', stages: 'Названия этапов ремонта',
+  works: 'Цены на работы', groups: 'Разделы прайса', calc: 'Подписи в калькуляторе', objects: 'Объекты', reviews: 'Отзывы' };
+const STATE_RU = { 'White box': 'Белая отделка (white box)' };
+const HEIC_MSG = 'Это фото в формате HEIC (iPhone). Откройте его в галерее и отправьте/сохраните как JPEG, или в настройках камеры iPhone выберите «Наиболее совместимый».';
+const NET_MSG = 'Нет связи с интернетом. Проверьте подключение и нажмите «Сохранить» ещё раз — правки не потеряны.';
 
 let D = null, ORIG = '', HEAD = '', BASE = null, FILE_SHA = null;
 let TAB = (location.hash.slice(1) in Object.fromEntries(TABS)) ? location.hash.slice(1) : 'objects';
 let CUR = 0;                    // выбранный объект
 let NEWOBJ = new WeakSet();     // объекты, ещё не сохранённые на сайт (у них можно менять адрес)
-const PEND = new Map();         // фото → { full, md, sm, url } — новые, ещё не загруженные
-const THUMB = new WeakMap();    // фото → objectURL (после сохранения, пока сайт не обновился)
+let SLUGMAN = new WeakSet();    // у нового объекта адрес исправлен вручную — больше не подставляем из названия
+const PEND = new Map();         // фото → { full, md, sm, url, w, h, small } — новые, ещё не загруженные
+const THUMB = new Map();        // 'slug/NN' → objectURL (после сохранения, пока сайт не обновился)
 const DEL = new Set();          // пути файлов к удалению
-let busy = false;
+let FIT_UNDO = {};              // ключ уровня → [[ключ работы, старая цена]] — для «Отменить подгонку»
+const OPEN = new Set();         // раскрытые блоки <details>
+let busy = false, PROCESSING = 0;
 
 /* ---------- мелочи ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -212,42 +291,93 @@ function h(tag, a, ...kids) {
 }
 const fmt = n => Math.round(n).toLocaleString('ru-RU');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const blank = s => !String(s ?? '').trim();
+const short = (s, n = 40) => { s = String(s ?? '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+const plural = (n, a, b, c) => { const m = n % 10, mm = n % 100; return m === 1 && mm !== 11 ? a : m >= 2 && m <= 4 && (mm < 12 || mm > 14) ? b : c; };
+const narrow = () => matchMedia('(max-width: 959px)').matches;
 const store = {
   get() { try { return localStorage.getItem('statov_admin_token') || ''; } catch (e) { return ''; } },
   set(v) { try { v ? localStorage.setItem('statov_admin_token', v) : localStorage.removeItem('statov_admin_token'); } catch (e) {} }
 };
 let TOKEN = store.get();
+/* имя в родительном падеже — для «Удалить отзыв Ольги?» (только для одного слова) */
+function genName(n) {
+  n = String(n || '').trim();
+  if (!n) return '';
+  if (/\s/.test(n) || !/^[А-ЯЁа-яё-]+$/.test(n)) return '«' + n + '»';
+  const l = n.slice(-1), p = n.slice(-2, -1);
+  if (l === 'а') return n.slice(0, -1) + (/[гкхжшчщ]/.test(p) ? 'и' : 'ы');
+  if (l === 'я') return n.slice(0, -1) + 'и';
+  if (l === 'й' || l === 'ь') return n.slice(0, -1) + 'я';
+  if (/[бвгджзклмнпрстфхцчшщ]/.test(l)) return n + 'а';
+  return '«' + n + '»';
+}
 
+/* ---------- всплывашки и окна ---------- */
 let toastT;
-function toast(msg, kind = '', ms = 4000) {
-  const t = $('#toast'); t.textContent = msg; t.className = kind; t.hidden = false;
+function toast(msg, kind = '', ms = 4000, act) {
+  const t = $('#toast');
+  t.replaceChildren(h('span', null, msg), act ? h('button', { class: 'tbtn', type: 'button', onclick: () => { t.hidden = true; act[1](); } }, act[0]) : '');
+  t.className = kind; t.hidden = false;
   clearTimeout(toastT); if (ms) toastT = setTimeout(() => t.hidden = true, ms);
 }
-function modal(title, body, buttons = [['Закрыть']]) {
-  const m = h('div', { class: 'modal', role: 'dialog' });
-  const close = () => m.remove();
-  m.append(h('div', null, h('h2', null, title), body,
-    h('div', { class: 'tools' }, buttons.map(([t, fn, cls]) => h('button', { class: 'btn ' + (cls || ''), onclick: () => { close(); fn && fn(); } }, t)))));
+const MODALS = [];
+/* buttons: [текст, fn, класс]; если fn вернёт false — окно остаётся открытым */
+function modal(title, body, buttons = [['Закрыть']], opt = {}) {
+  const prev = document.activeElement;
+  const m = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title });
+  const close = () => {
+    if (!m.isConnected) return;
+    m.remove(); MODALS.splice(MODALS.indexOf(m), 1);
+    if (!MODALS.length && prev && prev.isConnected && prev.focus) prev.focus({ preventScroll: true });
+  };
+  m._close = close;
+  const btns = buttons.map(([t, fn, cls]) => {
+    const b = h('button', { class: 'btn ' + (cls || ''), type: 'button' }, t);
+    b.onclick = async () => {
+      if (!fn) return close();
+      b.disabled = true; let r;
+      try { r = await fn(m); } finally { b.disabled = false; }
+      if (r !== false) close();
+    };
+    return b;
+  });
+  m.append(h('div', null, h('h2', null, title), body, h('div', { class: 'tools' }, btns)));
   m.addEventListener('click', e => { if (e.target === m) close(); });
-  document.body.append(m);
+  document.body.append(m); MODALS.push(m);
+  setTimeout(() => { const f = opt.focus || btns[0]; f && f.focus(); }, 30);
   return m;
 }
+const ask = (title, text, ok, fn, cls = 'primary') => modal(title, text ? h('p', null, text) : null, [[ok, fn, cls], ['Отмена']]);
+let POP = null;                 // открытый выбор иконки
+const closePop = (focusBtn) => { if (!POP) return; POP.pop.hidden = true; POP.btn.setAttribute('aria-expanded', 'false'); if (focusBtn) POP.btn.focus(); POP = null; };
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (MODALS.length) { e.preventDefault(); MODALS[MODALS.length - 1]._close(); }
+  else if (POP) { e.preventDefault(); closePop(true); }
+});
+document.addEventListener('click', e => { if (POP && !e.target.closest('.icf')) closePop(); });
 
 /* ---------- состояние «есть несохранённое» ---------- */
 const isDirty = () => !!D && (JSON.stringify(D) !== ORIG || PEND.size > 0 || DEL.size > 0);
 function changed() {
   const d = isDirty();
-  $('#save').disabled = !d || busy;
-  $('#dirty').textContent = busy ? '' : d ? '● есть несохранённые изменения' : 'всё сохранено';
-  $('#dirty').className = d ? 'on' : '';
+  $('#save').disabled = !d || busy || PROCESSING > 0;
+  $('#reset').disabled = !d || busy || PROCESSING > 0;
+  $('#dirty').textContent = busy ? $('#dirty').textContent : PROCESSING ? 'обрабатываю фото…' : d ? '● есть несохранённые изменения' : 'всё сохранено';
+  $('#dirty').className = d && !busy && !PROCESSING ? 'on' : '';
 }
 addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+/* высота шапки — чтобы выбранный объект не прятался под ней */
+new ResizeObserver(() => document.documentElement.style.setProperty('--toph', $('.top').offsetHeight + 'px')).observe($('.top'));
 
 /* ---------- GitHub ---------- */
 async function gh(path, opt = {}) {
   const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', Authorization: 'Bearer ' + TOKEN };
   if (opt.body) headers['Content-Type'] = 'application/json';
-  const r = await fetch('https://api.github.com' + path, { method: opt.method || 'GET', headers, body: opt.body && JSON.stringify(opt.body), cache: 'no-store' });
+  let r;
+  try { r = await fetch('https://api.github.com' + path, { method: opt.method || 'GET', headers, body: opt.body && JSON.stringify(opt.body), cache: 'no-store' }); }
+  catch (e) { const err = new Error('нет связи с интернетом'); err.network = true; throw err; }
   if (!r.ok) {
     let m = ''; try { m = (await r.json()).message; } catch (e) {}
     const err = new Error(m || r.statusText); err.status = r.status; throw err;
@@ -256,6 +386,7 @@ async function gh(path, opt = {}) {
 }
 const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
 const blobB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); });
+const errText = e => e.network ? 'нет связи с интернетом. Проверьте подключение и попробуйте ещё раз' : e.message;
 
 function parseContent(txt) {
   const i = txt.indexOf('window.CONTENT');
@@ -265,12 +396,36 @@ function parseContent(txt) {
   return JSON.parse(txt.slice(a, b + 1));
 }
 const serialize = () => HEAD + 'window.CONTENT = ' + JSON.stringify(D, null, 1) + ';\n';
+/* приводим старые данные к текущему формату */
+function normalize(X) {
+  const byTitle = Object.fromEntries((X.levels || []).map(l => [String(l.title).trim().toLowerCase(), l.key]));
+  (X.objects || []).forEach(o => {
+    if (o.level && !X.levels.some(l => l.key === o.level)) { const k = byTitle[String(o.level).trim().toLowerCase()]; if (k) o.level = k; }
+    if (!Array.isArray(o.photos)) o.photos = [];
+  });
+  if (X.contacts && X.contacts.leadEmail == null) X.contacts.leadEmail = '';
+}
+
+/* иконки сайта: берём прямо из assets/v2.js (const ICONS = { name: '<svg…>', … }) */
+async function loadIcons() {
+  try {
+    const t = await (await fetch('assets/v2.js?t=' + Date.now(), { cache: 'no-store' })).text();
+    const a = t.indexOf('const ICONS'); if (a < 0) return;
+    const b = t.indexOf('\n};', a);
+    const block = t.slice(a, b < 0 ? undefined : b);
+    const re = /^\s+([A-Za-z_$][\w$]*)\s*:\s*'([^'\n]*)'\s*,?\s*$/gm;
+    const out = {}; let m;
+    while ((m = re.exec(block))) if (!ICON_SKIP.has(m[1])) out[m[1]] = m[2];
+    if (Object.keys(out).length) ICON_SVG = out;
+  } catch (e) {}
+}
 
 async function load() {
-  $('#app').replaceChildren(h('p', { class: 'muted' }, 'Загружаю данные сайта…'));
   let txt;
+  const icons = ICON_SVG ? null : loadIcons();
   if (LOCAL) {
-    txt = await (await fetch('data/content.js?t=' + Date.now(), { cache: 'no-store' })).text();
+    try { txt = await (await fetch('data/content.js?t=' + Date.now(), { cache: 'no-store' })).text(); }
+    catch (e) { const err = new Error('нет связи'); err.network = true; throw err; }
   } else {
     const ref = await gh(`/repos/${REPO}/git/ref/heads/${BRANCH}`);
     BASE = ref.object.sha;
@@ -278,13 +433,17 @@ async function load() {
     FILE_SHA = f.sha;
     txt = b64dec(f.content);
   }
-  D = parseContent(txt);
+  const X = parseContent(txt);
+  normalize(X);
+  await icons;
+  D = X;
   ORIG = JSON.stringify(D);
-  PEND.forEach(p => URL.revokeObjectURL(p.url)); PEND.clear(); DEL.clear(); NEWOBJ = new WeakSet();
-  CUR = D.objects.length ? 0 : -1;
-  $('#tabs').hidden = false; $('#save').hidden = false; $('#logout').hidden = LOCAL; $('#pass').hidden = LOCAL;
+  PEND.forEach(p => URL.revokeObjectURL(p.url)); PEND.clear(); DEL.clear(); NEWOBJ = new WeakSet(); SLUGMAN = new WeakSet(); FIT_UNDO = {};
+  CUR = D.objects.length ? Math.min(Math.max(CUR, 0), D.objects.length - 1) : -1;
+  $('#tabs').hidden = false; $('#acts').hidden = false; $('#logout').hidden = LOCAL; $('#pass').hidden = LOCAL;
   render();
 }
+if (LOCAL) $('#site').href = 'index.html';
 
 /* ---------- вход по паролю ----------
    Временное решение, пока сайт на GitHub Pages (без своего сервера).
@@ -321,28 +480,49 @@ async function saveKeyFile(pass) {
   const content = btoa(unescape(encodeURIComponent(JSON.stringify(k, null, 1) + '\n')));
   await gh(`/repos/${REPO}/contents/${KEY_PATH}`, { method: 'PUT', body: { message: 'Админка: пароль для входа', content, branch: BRANCH, ...(sha ? { sha } : {}) } });
 }
-function passFields() {
+/* поле пароля с кнопкой «показать» */
+function secret(inp) {
+  const b = h('button', { type: 'button', class: 'eye', 'aria-pressed': 'false', 'aria-label': 'Показать введённое' }, 'показать');
+  b.onclick = () => { const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.textContent = show ? 'скрыть' : 'показать'; b.setAttribute('aria-pressed', String(show)); };
+  return h('div', { class: 'pw' }, inp, b);
+}
+const onEnter = (els, fn) => els.forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fn(); } }));
+function passFields(submit) {
   const p1 = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'не короче 10 символов' });
   const p2 = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'ещё раз' });
-  const check = () => !p1.value ? '' : p1.value.length < 10 ? 'Пароль должен быть не короче 10 символов.' : p1.value !== p2.value ? 'Пароли не совпадают.' : null;
-  return { p1, p2, check, els: [h('label', { class: 'f' }, h('span', null, 'Пароль для входа'), p1), h('label', { class: 'f' }, h('span', null, 'Повторите пароль'), p2)] };
+  if (submit) onEnter([p1, p2], submit);
+  // '' — оба поля пустые (пароль не задаётся), null — всё верно, иначе текст ошибки
+  const check = () => {
+    const a = p1.value, b = p2.value;
+    if (!a && !b) return '';
+    if (!a) return 'Заполнено только поле «Повторите пароль». Введите пароль в оба поля или очистите второе.';
+    if (a.length < 10) return 'Пароль должен быть не короче 10 символов.';
+    if (!b) return 'Повторите пароль во втором поле.';
+    return a !== b ? 'Пароли не совпадают.' : null;
+  };
+  return { p1, p2, check, els: [h('label', { class: 'f' }, h('span', null, 'Пароль для входа'), secret(p1)), h('label', { class: 'f' }, h('span', null, 'Повторите пароль'), secret(p2))] };
 }
 function passwordModal() {
-  const pf = passFields();
-  const m = modal('Пароль для входа', h('div', null,
-    h('p', { style: 'margin-bottom:10px' }, 'После этого в админку можно входить по паролю с любого устройства. Старый пароль перестанет работать.'), pf.els),
-    [['Отмена'], ['Сохранить пароль', async () => {
-      const bad = pf.check(); if (bad !== null) { toast(bad || 'Введите пароль.', 'err'); return passwordModal(); }
+  const err = h('p', { class: 'err-t', hidden: true });
+  let m;
+  const pf = passFields(() => m && m.querySelector('.btn.primary').click());
+  const fail = t => { err.textContent = t; err.hidden = false; return false; };
+  m = modal('Пароль для входа', h('div', null,
+    h('p', { style: 'margin-bottom:10px' }, 'После этого в админку можно входить по паролю с любого устройства. Старый пароль перестанет работать.'), pf.els, err),
+    [['Сохранить пароль', async () => {
+      const bad = pf.check(); if (bad !== null) return fail(bad || 'Введите пароль.');
+      err.hidden = true;
       try { await saveKeyFile(pf.p1.value); toast('Пароль сохранён. Начнёт работать на сайте через 1–3 минуты.', 'ok', 7000); }
-      catch (e) { toast('Не получилось сохранить пароль: ' + e.message, 'err', 8000); }
-    }, 'primary']]);
-  setTimeout(() => pf.p1.focus(), 50);
+      catch (e) { return fail('Не получилось сохранить пароль: ' + errText(e) + '.'); }
+    }, 'primary'], ['Отмена']], { focus: pf.p1 });
   return m;
 }
+const loadErr = e => e.network ? 'Нет связи с интернетом. Проверьте подключение и попробуйте ещё раз.' : 'Не получилось загрузить данные: ' + e.message;
 
 /* ---------- вход ---------- */
+function hideWork() { $('#tabs').hidden = true; $('#acts').hidden = true; $('#logout').hidden = true; $('#pass').hidden = true; }
 async function loginView(err, mode) {
-  $('#tabs').hidden = true; $('#save').hidden = true; $('#logout').hidden = true; $('#pass').hidden = true; $('#dirty').textContent = '';
+  hideWork();
   if (mode !== 'token') {
     const k = await fetchKeyFile();
     if (k) return passLoginView(k, err);
@@ -350,52 +530,66 @@ async function loginView(err, mode) {
   tokenLoginView(err);
 }
 function passLoginView(k, err) {
-  const inp = h('input', { type: 'password', autocomplete: 'current-password' });
+  hideWork();
+  const inp = h('input', { type: 'password', autocomplete: 'current-password', id: 'lpass' });
   const rem = h('input', { type: 'checkbox', checked: true });
-  const btn = h('button', { class: 'btn primary', style: 'width:100%;margin-top:6px' }, 'Войти');
+  const btn = h('button', { class: 'btn primary', type: 'button', style: 'width:100%;margin-top:6px' }, 'Войти');
+  const errEl = h('p', { class: 'err-t', role: 'alert' }, err || ''); errEl.hidden = !err;
+  const showErr = m => { errEl.textContent = m; errEl.hidden = false; };
+  const idle = () => { btn.disabled = false; btn.textContent = 'Войти'; };
   const go = async () => {
-    if (!inp.value) return inp.focus();
-    btn.disabled = true; btn.textContent = 'Проверяю…';
+    if (btn.disabled) return;
+    if (!inp.value) { showErr('Введите пароль.'); return inp.focus(); }
+    errEl.hidden = true; btn.disabled = true; btn.textContent = 'Проверяю…';
     let t;
     try { t = await openToken(k, inp.value); }
-    catch (e) { btn.disabled = false; btn.textContent = 'Войти'; return passLoginView(k, 'Неверный пароль.'); }
+    catch (e) { idle(); showErr('Неверный пароль. Проверьте раскладку клавиатуры (русская/английская) и Caps Lock.'); inp.focus(); inp.select(); return; }
     TOKEN = t; if (rem.checked) store.set(t);
     try { await load(); }
-    catch (e) { TOKEN = ''; store.set(''); tokenLoginView(e.status === 401 ? 'Пароль верный, но ключ GitHub больше не действует (истёк срок или его удалили). Создайте новый ключ и задайте пароль заново.' : 'Не получилось загрузить данные: ' + e.message); }
+    catch (e) {
+      TOKEN = ''; store.set(''); idle();
+      if (e.status === 401) return tokenLoginView('Пароль верный, но ключ GitHub больше не действует (истёк срок или его удалили). Создайте новый ключ и задайте пароль заново.');
+      showErr(loadErr(e));
+    }
   };
   btn.onclick = go;
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  onEnter([inp], go);
   $('#app').replaceChildren(h('section', { class: 'login' },
     h('h2', null, 'Вход в админку'),
     h('div', { class: 'card', style: 'margin-top:14px' },
-      h('label', { class: 'f' }, h('span', null, 'Пароль'), inp),
+      h('label', { class: 'f' }, h('span', null, 'Пароль'), secret(inp)),
       h('label', { class: 'ck' }, rem, 'Запомнить на этом устройстве'),
-      btn,
-      err && h('p', { class: 'err-t' }, err),
+      btn, errEl,
       h('p', { class: 'muted', style: 'margin-top:12px' }, 'Забыли пароль? ', h('a', { href: '#', onclick: e => { e.preventDefault(); tokenLoginView(); } }, 'Войдите по ключу GitHub'), ' и задайте новый.'))));
   setTimeout(() => inp.focus(), 50);
 }
 function tokenLoginView(err) {
-  $('#tabs').hidden = true; $('#save').hidden = true; $('#logout').hidden = true; $('#pass').hidden = true; $('#dirty').textContent = '';
-  const inp = h('input', { type: 'password', placeholder: 'github_pat_…', autocomplete: 'off', spellcheck: 'false' });
-  const errEl = h('p', { class: 'err-t' }, err || ''); errEl.hidden = !err;
-  const tokenErr = m => { errEl.textContent = m; errEl.hidden = false; };
+  hideWork();
+  const inp = h('input', { type: 'password', placeholder: 'github_pat_…', autocomplete: 'off', spellcheck: 'false', id: 'ltoken' });
+  const errEl = h('p', { class: 'err-t', role: 'alert' }, err || ''); errEl.hidden = !err;
+  const showErr = m => { errEl.textContent = m; errEl.hidden = false; };
   const rem = h('input', { type: 'checkbox', checked: true });
-  const pf = passFields();
+  const btn = h('button', { class: 'btn primary', type: 'button', style: 'width:100%;margin-top:6px' }, 'Войти');
+  const idle = () => { btn.disabled = false; btn.textContent = 'Войти'; };
   const go = async () => {
-    const v = inp.value.trim(); if (!v) return inp.focus();
-    const bad = pf.check(); if (bad) return tokenErr(bad);
+    if (btn.disabled) return;
+    const v = inp.value.trim(); if (!v) { showErr('Вставьте ключ доступа.'); return inp.focus(); }
+    const bad = pf.check(); if (bad) return showErr(bad);
+    errEl.hidden = true; btn.disabled = true; btn.textContent = 'Проверяю…';
     TOKEN = v; if (rem.checked) store.set(v);
-    try {
-      await load();
-      if (pf.p1.value) {
-        try { await saveKeyFile(pf.p1.value); toast('Пароль сохранён. Входить по нему можно будет через 1–3 минуты.', 'ok', 8000); }
-        catch (e) { toast('Вход выполнен, но пароль сохранить не удалось: ' + e.message, 'err', 9000); }
-      }
+    try { await load(); }
+    catch (e) {
+      TOKEN = ''; store.set(''); idle();
+      return showErr(e.status === 401 ? 'Ключ не подошёл: проверьте, что скопировали его целиком и срок не истёк.' : e.status === 404 || e.status === 403 ? 'У этого ключа нет доступа к репозиторию ' + REPO + '. Проверьте шаги 4–5.' : loadErr(e));
     }
-    catch (e) { TOKEN = ''; store.set(''); tokenLoginView(e.status === 401 ? 'Ключ не подошёл: проверьте, что скопировали его целиком и срок не истёк.' : e.status === 404 || e.status === 403 ? 'У этого ключа нет доступа к репозиторию ' + REPO + '. Проверьте шаги 4–5.' : 'Не получилось загрузить данные: ' + e.message); }
+    if (pf.p1.value) {
+      try { await saveKeyFile(pf.p1.value); toast('Пароль сохранён. Входить по нему можно будет через 1–3 минуты.', 'ok', 8000); }
+      catch (e) { toast('Вход выполнен, но пароль сохранить не удалось: ' + errText(e), 'err', 9000); }
+    }
   };
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  const pf = passFields(go);
+  btn.onclick = go;
+  onEnter([inp], go);
   $('#app').replaceChildren(h('section', { class: 'login' },
     h('h2', null, 'Вход в админку'),
     h('p', { style: 'margin:8px 0 14px' }, 'Админка сохраняет изменения прямо в файлы сайта на GitHub. Для входа нужен ключ доступа — его создают один раз.'),
@@ -407,101 +601,203 @@ function tokenLoginView(err) {
         h('li', null, 'Repository access → ', h('b', null, 'Only select repositories'), ' → выберите ', h('b', null, 'repair_site'), '.'),
         h('li', null, 'Permissions → Repository permissions → ', h('b', null, 'Contents: Read and write'), '. Остальное не трогайте.'),
         h('li', null, 'Нажмите Generate token, скопируйте ключ (начинается с github_pat_) и вставьте ниже.')),
-      h('label', { class: 'f', style: 'margin-top:12px' }, h('span', null, 'Ключ доступа'), inp),
+      h('label', { class: 'f', style: 'margin-top:12px' }, h('span', null, 'Ключ доступа'), secret(inp)),
       h('div', { style: 'margin:16px 0 4px;padding-top:14px;border-top:1px dashed var(--line)' },
         h('b', null, 'Чтобы дальше входить по паролю'),
         h('p', { class: 'muted', style: 'margin:4px 0 10px' }, 'Придумайте пароль — ключ сохранится на сайте в зашифрованном виде, и с любого устройства будет достаточно пароля. Можно пропустить.')),
-      pf.els,
+      h('div', { class: 'grid' }, pf.els),
       h('label', { class: 'ck' }, rem, 'Запомнить на этом устройстве'),
-      h('button', { class: 'btn primary', style: 'width:100%;margin-top:6px', onclick: go }, 'Войти'),
-      errEl,
+      btn, errEl,
       h('p', { class: 'muted', style: 'margin-top:10px' }, 'Ключ хранится только в этом браузере и никуда, кроме GitHub, не отправляется. Не пересылайте его другим людям. На чужом компьютере снимите галочку «Запомнить».'))));
   setTimeout(() => inp.focus(), 50);
 }
 $('#pass').onclick = () => passwordModal();
 $('#logout').onclick = () => {
-  if (isDirty() && !confirm('Есть несохранённые изменения. Выйти без сохранения?')) return;
-  TOKEN = ''; store.set(''); D = null; ORIG = ''; PEND.clear(); DEL.clear(); loginView();
+  const out = () => { TOKEN = ''; store.set(''); D = null; ORIG = ''; PEND.clear(); DEL.clear(); loginView(); };
+  if (isDirty()) ask('Выйти без сохранения?', 'Есть несохранённые изменения — они пропадут.', 'Выйти', out, 'danger'); else out();
 };
 
-/* ---------- поля ---------- */
+/* ---------- проверки полей ---------- */
 function num(v) { return v === '' || v == null ? null : +v; }
-/* поле, привязанное к obj[key] */
+/* r: { req, pos, min, max, int } → текст ошибки или null */
+function numErr(v, r = {}) {
+  if (v == null || v === '') return r.req ? 'заполните' : null;
+  if (!Number.isFinite(+v)) return 'нужно число';
+  if (r.pos && +v <= 0) return 'должно быть больше нуля';
+  if (r.min != null && +v < r.min) return 'не меньше ' + r.min;
+  if (r.max != null && +v > r.max) return 'не больше ' + r.max;
+  if (r.int && !Number.isInteger(+v)) return 'нужно целое число';
+  return null;
+}
+const cap = s => s && s[0].toUpperCase() + s.slice(1);
+const nchk = r => v => { const m = numErr(v, r); return m && ['err', cap(m)]; };
+const req = v => blank(v) ? ['err', 'Заполните'] : null;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailChk = must => v => blank(v) ? (must ? ['err', 'Заполните почту'] : null) : EMAIL.test(String(v).trim()) ? null : ['err', 'Проверьте адрес почты: нужно вида name@yandex.ru'];
+const linkChk = v => blank(v) ? ['warn', 'Пусто — кнопка не будет показана на сайте'] : /^https:\/\/\S+$/.test(String(v).trim()) ? null : ['err', 'Ссылка должна начинаться с https://'];
+/* телефон → «+7 (915) 082-82-21» или null, если это не российский номер */
+function normPhone(s) {
+  let d = String(s || '').replace(/\D/g, '');
+  if (d.length === 10) d = '7' + d;
+  else if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+  if (!/^7\d{10}$/.test(d)) return null;
+  return `+7 (${d.slice(1, 4)}) ${d.slice(4, 7)}-${d.slice(7, 9)}-${d.slice(9, 11)}`;
+}
+const phoneChk = v => normPhone(v) ? null : ['err', 'Нужен российский номер: +7 и 10 цифр, например +7 (915) 082-82-21'];
+
+/* ---------- поля ---------- */
+let UID = 0;
+/* поле, привязанное к obj[key]
+   o: ph, rows, step, min, int, opts, cast, ro, clean, on(v), check(v)→[вид, текст], blur(el), hint (строка или узел), aria, cls, mode (inputmode) */
 function fld(obj, key, label, type = 'text', o = {}) {
+  if (type === 'icon') return iconField(obj, key, label);
+  if (type === 'check') return h('label', { class: 'ck' }, h('input', { type: 'checkbox', checked: !!obj[key], onchange: e => { obj[key] = e.target.checked; o.on && o.on(e.target.checked); changed(); } }), label);
   let el;
-  const upd = v => { obj[key] = v; changed(); o.on && o.on(v); };
-  if (type === 'area') el = h('textarea', { rows: o.rows || 3, value: obj[key] ?? '', placeholder: o.ph, oninput: e => upd(e.target.value) });
-  else if (type === 'num') el = h('input', { type: 'number', inputmode: 'decimal', step: o.step || 'any', min: o.min, value: obj[key] ?? '', placeholder: o.ph, oninput: e => upd(num(e.target.value)) });
+  const msg = h('small', { class: 'fmsg', hidden: true });
+  const show = (v, force) => {
+    if (!o.check) return;
+    const r = o.check(v);
+    const vis = r && (force || !blank(v) || r[0] === 'warn');
+    msg.hidden = !vis;
+    el.classList.toggle('bad', !!vis && r[0] === 'err'); el.classList.toggle('warn', !!vis && r[0] === 'warn');
+    if (vis) { msg.textContent = r[1]; msg.className = 'fmsg ' + r[0]; }
+  };
+  const upd = v => { obj[key] = v; o.on && o.on(v); changed(); show(v, true); };
+  const aria = label == null ? (o.aria || o.ph) : null;
+  if (type === 'area') el = h('textarea', { rows: o.rows || 3, value: obj[key] ?? '', placeholder: o.ph, 'aria-label': aria, oninput: e => upd(e.target.value) });
+  else if (type === 'line') {
+    el = h('textarea', { class: 'line', rows: 1, value: obj[key] ?? '', placeholder: o.ph, 'aria-label': aria, oninput: e => { e.target.value = e.target.value.replace(/\n/g, ' '); autoH(e.target); upd(e.target.value); } });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+  }
+  else if (type === 'num') el = h('input', { type: 'number', inputmode: o.int ? 'numeric' : 'decimal', step: o.step || 'any', min: o.min, max: o.max, value: obj[key] ?? '', placeholder: o.ph, 'aria-label': aria, oninput: e => upd(num(e.target.value)) });
   else if (type === 'select') {
-    el = h('select', { onchange: e => upd(o.cast ? o.cast(e.target.value) : e.target.value) },
+    el = h('select', { 'aria-label': aria, onchange: e => upd(o.cast ? o.cast(e.target.value) : e.target.value) },
       o.opts.map(([v, t]) => h('option', { value: v, selected: String(obj[key] ?? '') === String(v) }, t)));
   }
-  else if (type === 'icon') return fld(obj, key, label, 'select', { ...o, opts: (!obj[key] || ICONS.includes(obj[key]) ? ICONS : [obj[key], ...ICONS]).map(i => [i, i]) });
-  else if (type === 'check') return h('label', { class: 'ck' }, h('input', { type: 'checkbox', checked: !!obj[key], onchange: e => upd(e.target.checked) }), label);
-  else el = h('input', { type: 'text', value: obj[key] ?? '', placeholder: o.ph, list: o.list, readOnly: o.ro, oninput: e => upd(o.clean ? (e.target.value = o.clean(e.target.value)) : e.target.value) });
-  return label == null ? el : h('label', { class: 'f' + (o.cls ? ' ' + o.cls : '') }, h('span', null, label), el);
+  else el = h('input', { type: 'text', inputmode: o.mode, value: obj[key] ?? '', placeholder: o.ph, readOnly: o.ro, 'aria-label': aria, autocomplete: 'off',
+    oninput: e => upd(o.clean ? (e.target.value = o.clean(e.target.value)) : e.target.value) });
+  if (o.blur) el.addEventListener('blur', () => { o.blur(el); show(obj[key], true); });
+  show(obj[key]);
+  if (label == null) return o.check ? h('div', { class: 'f' }, el, msg) : el;
+  return h('label', { class: 'f' + (o.cls ? ' ' + o.cls : '') }, h('span', null, label), el, o.hint ? (o.hint.nodeType ? o.hint : h('small', { class: 'fh' }, o.hint)) : null, msg);
+}
+function autoH(t) { if (!t.isConnected) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
+const iconSvg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_SVG[n] || ''}</svg>`;
+/* выбор иконки: кнопка с текущей иконкой + сетка всех иконок сайта */
+function iconField(obj, key, label) {
+  if (!ICON_SVG) return fld(obj, key, label, 'select', { opts: (!obj[key] || ICONS.includes(obj[key]) ? ICONS : [obj[key], ...ICONS]).map(i => [i, ICON_RU[i] || i]) });
+  const id = 'ic' + (++UID);
+  const btn = h('button', { type: 'button', class: 'icbtn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-labelledby': id + ' ' + id + 'v' });
+  const paint = () => {
+    const v = obj[key], ru = ICON_RU[v] || v || 'не выбрана';
+    btn.innerHTML = (ICON_SVG[v] ? iconSvg(v) : '<span>?</span>') + `<span class="caret">▾</span><span id="${id}v" hidden>${esc(ru)}</span>`;
+    btn.title = ru;
+  };
+  paint();
+  const pop = h('div', { class: 'icpop', hidden: true, role: 'group', 'aria-label': 'Выберите иконку' },
+    Object.keys(ICON_SVG).map(n => h('button', { type: 'button', class: 'icopt' + (n === obj[key] ? ' on' : ''), title: ICON_RU[n] || n, 'aria-label': ICON_RU[n] || n, 'aria-pressed': String(n === obj[key]), html: iconSvg(n),
+      onclick: e => { obj[key] = n; changed(); paint(); pop.querySelectorAll('.icopt').forEach(b => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); closePop(true); } })));
+  btn.onclick = () => {
+    if (POP && POP.pop === pop) return closePop();
+    closePop(); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); POP = { pop, btn };
+    (pop.querySelector('.icopt.on') || pop.querySelector('.icopt')).focus();
+  };
+  return h('div', { class: 'f icf' }, h('span', { id }, label), btn, pop);
 }
 function moveIn(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; changed(); render(); }
+function moveTo(arr, i, j) { if (i === j || j < 0 || j >= arr.length) return; arr.splice(j, 0, ...arr.splice(i, 1)); changed(); render(); }
+/* удаление пункта списка: сразу, со всплывашкой «Вернуть» (или с вопросом, если opt.confirm) */
+function delItem(arr, i, what) {
+  const [x] = arr.splice(i, 1); changed(); render();
+  toast(what ? `Удалено: «${short(what)}»` : 'Строчка удалена', '', 8000, ['Вернуть', () => { arr.splice(Math.min(i, arr.length), 0, x); changed(); render(); }]);
+}
 function itemTools(arr, i, opt = {}) {
   return h('div', { class: 'tools' },
-    h('button', { class: 'ib', title: 'Выше', disabled: i === 0, onclick: () => moveIn(arr, i, -1) }, '↑'),
-    h('button', { class: 'ib', title: 'Ниже', disabled: i === arr.length - 1, onclick: () => moveIn(arr, i, 1) }, '↓'),
-    opt.noDel ? null : h('button', { class: 'ib del', title: 'Удалить', onclick: () => { if (opt.confirm && !confirm(opt.confirm)) return; arr.splice(i, 1); changed(); render(); } }, '✕'));
+    h('button', { class: 'ib', type: 'button', title: 'Выше', 'aria-label': 'Выше', disabled: i === 0, onclick: () => moveIn(arr, i, -1) }, '↑'),
+    h('button', { class: 'ib', type: 'button', title: 'Ниже', 'aria-label': 'Ниже', disabled: i === arr.length - 1, onclick: () => moveIn(arr, i, 1) }, '↓'),
+    opt.noDel ? null : h('button', { class: 'ib del', type: 'button', title: 'Удалить', 'aria-label': 'Удалить', onclick: () => {
+      if (opt.confirm) ask(opt.confirm, null, 'Удалить', () => delItem(arr, i, opt.what), 'danger'); else delItem(arr, i, opt.what);
+    } }, '✕'));
 }
 /* список объектов {…} с полями */
 function objList(arr, fields, make, o = {}) {
   return h('div', null,
     arr.map((it, i) => h('div', { class: 'card' },
-      h('div', { class: 'card-h' }, h('span', { class: 'n' }, String(i + 1).padStart(2, '0')), h('span', { class: 'grow' }, o.title ? o.title(it) : ''), itemTools(arr, i, { confirm: 'Удалить этот пункт?' })),
-      h('div', { class: 'grid ' + (o.grid || '') }, fields.map(([k, l, t, opt]) => fld(it, k, l, t, opt))))),
-    h('button', { class: 'btn add', onclick: () => { arr.push(make()); changed(); render(); } }, '+ ' + (o.add || 'Добавить')));
+      h('div', { class: 'card-h' }, h('span', { class: 'n' }, String(i + 1).padStart(2, '0')), h('span', { class: 'grow' }, o.title ? o.title(it) : ''),
+        itemTools(arr, i, { confirm: o.confirm && o.confirm(it), what: o.title && o.title(it) })),
+      h('div', { class: 'grid ' + (o.grid || '') }, fields.map(([k, l, t, opt]) => fld(it, k, l, t, opt))),
+      o.extra ? o.extra(it) : null)),
+    h('button', { class: 'btn add', type: 'button', onclick: () => { arr.push(make()); changed(); render(); } }, '+ ' + (o.add || 'Добавить')));
 }
 /* список строк */
 function strList(arr, o = {}) {
   return h('div', null,
     arr.map((s, i) => h('div', { class: 'row', style: 'margin-bottom:6px' },
-      h('div', { class: 'grow' }, h('input', { type: 'text', value: s, placeholder: o.ph, oninput: e => { arr[i] = e.target.value; changed(); } })),
-      itemTools(arr, i))),
-    h('button', { class: 'btn add sm', onclick: () => { arr.push(''); changed(); render(); } }, '+ ' + (o.add || 'Добавить строку')));
+      h('div', { class: 'grow' }, h('input', { type: 'text', value: s, placeholder: o.ph, 'aria-label': (o.label || 'Строчка') + ' ' + (i + 1), oninput: e => { arr[i] = e.target.value; changed(); } })),
+      itemTools(arr, i, { what: s }))),
+    h('button', { class: 'btn add sm', type: 'button', onclick: () => { arr.push(''); changed(); render(); setTimeout(() => { const l = [...document.querySelectorAll(`input[aria-label="${(o.label || 'Строчка') + ' ' + arr.length}"]`)].pop(); l && l.focus(); }, 0); } }, '+ ' + (o.add || 'Добавить строку')));
 }
 const sec = (title, sub) => h('div', { class: 'sec' }, h('h2', null, title), sub && h('p', { class: 'muted' }, sub));
+const NL = 'Новая строка — новый абзац.';
 
 /* ---------- отрисовка ---------- */
 function render() {
+  closePop();
+  const go = k => { TAB = k; history.replaceState(null, '', '#' + k); render(); scrollTo(0, 0); };
   const nav = $('#tabs');
-  nav.replaceChildren(...TABS.map(([k, t]) => h('button', { 'aria-selected': String(k === TAB), onclick: () => { TAB = k; history.replaceState(null, '', '#' + k + ''); render(); scrollTo(0, 0); } }, t)));
+  nav.replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', 'aria-selected': String(k === TAB), 'aria-current': k === TAB ? 'page' : null, onclick: () => go(k) }, t)),
+    h('label', { class: 'tabsel' }, 'Раздел:', h('select', { onchange: e => go(e.target.value) }, TABS.map(([k, t]) => h('option', { value: k, selected: k === TAB }, t)))));
   const v = VIEWS[TAB]();
   $('#app').replaceChildren(LOCAL ? h('div', { class: 'banner' }, 'Локальный режим проверки: данные взяты с этого компьютера, кнопка «Сохранить» ничего не отправляет, а только показывает список изменений.') : '', v);
+  document.querySelectorAll('textarea.line').forEach(autoH);
   changed();
 }
 
-const thumb = (o, p) => (PEND.get(p) || {}).url || THUMB.get(p) || `../${MEDIA}${o.slug}/${p.n}-sm.jpg`;
+const thumb = (o, p) => (PEND.get(p) || {}).url || THUMB.get(o.slug + '/' + p.n) || `../${MEDIA}${o.slug}/${p.n}-sm.jpg${p.v ? '?v=' + p.v : ''}`;
 const origObj = slug => JSON.parse(ORIG).objects.find(x => x.slug === slug);
-const levelOpts = () => D.levels.map(l => l.title);
+const levelTitle = k => (D.levels.find(l => l.key === k) || {}).title || k;
+/* превью ответа так, как его покажет сайт */
+const rich = s => esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`)
+  .replace(/\{(base|comfort|design)\}/g, (m, k) => { const L = D.levels.find(l => l.key === k); return L && L.pm2 ? fmt(L.pm2) : m; });
+
+function selectObj(i) {
+  CUR = i; render();
+  if (narrow()) { const e = $('#oedit'); if (e) { e.scrollIntoView({ behavior: 'smooth', block: 'start' }); e.focus({ preventScroll: true }); } }
+  else { const b = $('.oi.on .oi-main'); b && b.focus({ preventScroll: true }); }
+}
+function moveObj(i, d) {
+  const j = i + d; if (j < 0 || j >= D.objects.length) return;
+  if (CUR === i) CUR = j; else if (CUR === j) CUR = i;
+  moveIn(D.objects, i, d);
+}
 
 const VIEWS = {
   /* ===== Объекты ===== */
   objects() {
     const list = h('div', { class: 'olist' },
       h('p', { class: 'muted', style: 'margin-bottom:8px' }, 'Порядок здесь = порядок на странице «Объекты». Первое фото объекта — обложка.'),
-      D.objects.map((o, i) => h('div', { class: 'oi' + (i === CUR ? ' on' : ''), onclick: e => { if (e.target.closest('button')) return; CUR = i; render(); if (innerWidth < 960) $('#oedit') && $('#oedit').scrollIntoView({ behavior: 'smooth' }); } },
-        o.photos[0] ? h('img', { src: thumb(o, o.photos[0]), alt: '', loading: 'lazy' }) : h('img', { alt: '' }),
-        h('div', { class: 't' }, h('b', null, o.title || 'Без названия'), h('small', null, `${o.photos.length} фото${o.home ? ' · на главной' : ''}${NEWOBJ.has(o) ? ' · новый' : ''}`)),
+      D.objects.map((o, i) => h('div', { class: 'oi' + (i === CUR ? ' on' : '') },
+        h('button', { type: 'button', class: 'oi-main', 'aria-current': i === CUR ? 'true' : null, onclick: () => selectObj(i) },
+          o.photos[0] ? h('img', { src: thumb(o, o.photos[0]), alt: '', loading: 'lazy' }) : h('img', { alt: '' }),
+          h('span', { class: 't' }, h('b', null, o.title || 'Без названия'),
+            h('small', null, [o.place, o.year].filter(Boolean).join(' · ')),
+            h('small', null, `${o.photos.length} фото${o.home ? ' · на главной' : ''}${NEWOBJ.has(o) ? ' · новый' : ''}`))),
         h('div', { class: 'tools' },
-          h('button', { class: 'ib', title: 'Выше', disabled: i === 0, onclick: () => { moveIn(D.objects, i, -1); if (CUR === i) CUR--; else if (CUR === i - 1) CUR++; render(); } }, '↑'),
-          h('button', { class: 'ib', title: 'Ниже', disabled: i === D.objects.length - 1, onclick: () => { moveIn(D.objects, i, 1); if (CUR === i) CUR++; else if (CUR === i + 1) CUR--; render(); } }, '↓')))),
-      h('button', { class: 'btn add', onclick: addObject }, '+ Добавить объект'));
+          h('button', { class: 'ib', type: 'button', title: 'Выше', 'aria-label': 'Поднять объект выше', disabled: i === 0, onclick: () => moveObj(i, -1) }, '↑'),
+          h('button', { class: 'ib', type: 'button', title: 'Ниже', 'aria-label': 'Опустить объект ниже', disabled: i === D.objects.length - 1, onclick: () => moveObj(i, 1) }, '↓')))),
+      h('button', { class: 'btn add', type: 'button', onclick: addObject }, '+ Добавить объект'));
     const o = D.objects[CUR];
-    return h('div', null, sec('Объекты', 'Квартиры и дома в портфолио. Отметка «На главной» выводит объект на главную страницу.'),
-      h('div', { class: 'objs' }, list, o ? objEditor(o) : h('div', { class: 'card muted' }, 'Выберите объект слева или добавьте новый.')));
+    return h('div', null, sec('Объекты', 'Квартиры и дома на странице «Объекты». Отметка «Показывать на главной» выводит объект ещё и на главную.'),
+      h('div', { class: 'objs' }, list, o ? objEditor(o) : h('div', { class: 'card muted' }, 'Выберите объект в списке или добавьте новый.')));
   },
 
   /* ===== Отзывы ===== */
   reviews() {
-    const opts = [['', '— выберите объект —'], ...D.objects.map(o => [o.slug, o.title || o.slug])];
-    return h('div', null, sec('Отзывы', 'Каждый отзыв привязан к объекту: на карточке видно, о какой квартире речь, а по клику открывается страница объекта.'),
-      objList(D.reviews, [['obj', 'Объект', 'select', { opts }], ['name', 'Имя заказчика', 'text', { ph: 'Ольга' }], ['text', 'Текст отзыва', 'area', { rows: 5 }]],
-        () => ({ obj: '', name: '', text: '' }), { title: r => r.name || 'Новый отзыв', add: 'Добавить отзыв' }));
+    const opts = [['', '— выберите объект —'], ...D.objects.map(o => [o.slug, o.title || o.slug || 'Новый объект'])];
+    return h('div', null, sec('Отзывы', 'Показываются на главной и на странице объекта. Каждый отзыв привязан к объекту: по клику открывается его страница.'),
+      objList(D.reviews, [['obj', 'Объект', 'select', { opts, check: v => blank(v) ? ['err', 'Выберите объект'] : null }], ['name', 'Имя заказчика', 'text', { ph: 'Ольга', check: req }],
+        ['text', 'Текст отзыва', 'area', { rows: 5, hint: NL, check: req }]],
+        () => ({ obj: '', name: '', text: '' }), { title: r => r.name || 'Новый отзыв', add: 'Добавить отзыв', confirm: r => r.name ? `Удалить отзыв ${genName(r.name)}?` : 'Удалить этот отзыв?' }));
   },
 
   /* ===== Уровни ===== */
@@ -516,40 +812,52 @@ const VIEWS = {
       ['doors', 'Двери', [['std', 'обычные'], ['hidden', 'скрытые']]],
       ['skirt', 'Плинтус', [['std', 'обычный'], ['shadow', 'теневой']]]
     ];
-    return h('div', null, sec('Сколько стоит ремонт', 'Три уровня отделки. Цена «от … ₽ за м²» показывается на главной, на странице цен и в вопросах. Калькулятор считает по расценкам из вкладки «Цены на работы».'),
+    return h('div', null, sec('Сколько стоит ремонт', 'Три уровня отделки: карточки на главной и на странице цен, цена «от … ₽ за м²» — там же и в ответах на вопросы.'),
+      h('p', { class: 'lead' }, 'Цена за м² — то, что посетители видят на сайте. Калькулятор считает по прайсу работ: если его итог отличается больше чем на 5 %, нажмите «Пересчитать цены работ…».'),
       D.levels.map(L => {
         const pr = D.presets[L.key] || (D.presets[L.key] = {});
         const now = h('div', { class: 'price-now' });
         const upd = () => {
           const c = calcLevel(L.key);
-          const diff = L.pm2 ? Math.round((c.perM2 / L.pm2 - 1) * 100) : 0;
+          if (!Number.isFinite(c.perM2)) { now.className = 'price-now off'; now.textContent = 'Калькулятор не смог посчитать этот уровень — проверьте цены работ и настройки ниже.'; return; }
+          const diff = +L.pm2 > 0 ? Math.round((c.perM2 / L.pm2 - 1) * 100) : 0;
           now.className = 'price-now' + (Math.abs(diff) > 5 ? ' off' : '');
-          now.innerHTML = `Калькулятор по текущим расценкам для двухкомнатной 58 м² (бетон): <b>≈ ${fmt(c.perM2)} ₽/м²</b>` +
-            (L.pm2 ? ` — это ${diff === 0 ? (c.perM2 === +L.pm2 ? 'совпадает с ценой на сайте' : 'почти совпадает с ценой на сайте') : (diff > 0 ? 'на ' + diff + '% больше' : 'на ' + (-diff) + '% меньше') + ', чем цена на сайте'}.` : '.');
+          now.innerHTML = `Калькулятор по текущему прайсу для двухкомнатной 58 м² (бетон): <b>≈ ${fmt(c.perM2)} ₽/м²</b>` +
+            (+L.pm2 > 0 ? ` — это ${diff === 0 ? 'почти совпадает с ценой на сайте' : (diff > 0 ? 'на ' + diff + '% больше' : 'на ' + (-diff) + '% меньше') + ', чем цена на сайте'}.` : '.');
         };
         upd();
-        const pm2Show = h('span', { class: 'muted' });
-        const showPm2 = () => pm2Show.textContent = L.pm2 ? `На сайте: от ${fmt(L.pm2)} ₽ за м²` : '';
+        const pm2Show = h('small', { class: 'fh' });
+        const showPm2 = () => pm2Show.textContent = +L.pm2 > 0 ? `На сайте: от ${fmt(L.pm2)} ₽ за м²` : '';
         showPm2();
+        const decor = () => {
+          const holder = { v: pr.decorShare == null ? null : Math.round(pr.decorShare * 100) };
+          return fld(holder, 'v', 'Сколько стен под декор, %', 'num', { int: true, step: 1, min: 5, max: 100, check: nchk({ req: true, int: true, min: 5, max: 100 }),
+            on: v => { pr.decorShare = v == null ? null : v / 100; upd(); } });
+        };
+        const det = h('details', { style: 'margin-top:12px', open: OPEN.has('lv-' + L.key), ontoggle: e => e.target.open ? OPEN.add('lv-' + L.key) : OPEN.delete('lv-' + L.key) },
+          h('summary', null, 'Что калькулятор выбирает для этого уровня (для опытных)'),
+          h('p', { class: 'hint' }, 'Эти значения калькулятор подставляет, когда посетитель выбирает уровень. От них зависит расчёт «≈ ₽/м²» выше.'),
+          h('div', { class: 'grid g2 g4' },
+            P.map(([k, l, opts]) => fld(pr, k, l, 'select', { opts, on: k === 'walls' ? v => { if (v === 'decor') { if (pr.decorShare == null) pr.decorShare = 0.1; } else delete pr.decorShare; render(); } : upd })),
+            pr.walls === 'decor' ? decor() : null,
+            fld(pr, 'installations', 'Инсталляций (подвесных унитазов), шт', 'num', { int: true, min: 0, max: 6, step: 1, check: nchk({ int: true, min: 0, max: 6 }), on: upd }),
+            fld(pr, 'led', 'Светодиодная подсветка, м', 'num', { min: 0, step: 1, check: nchk({ min: 0, max: 500 }), on: upd }),
+            fld(pr, 'drain', 'Трап в душе', 'check', { on: upd }), fld(pr, 'backsplash', 'Фартук на кухне', 'check', { on: upd }), fld(pr, 'vent', 'Вентиляция', 'check', { on: upd })));
         return h('div', { class: 'card' },
-          h('div', { class: 'card-h' }, h('span', { class: 'grow' }, L.title), h('span', { class: 'n' }, L.key)),
+          h('div', { class: 'card-h' }, h('span', { class: 'grow' }, L.title || 'Уровень')),
           h('div', { class: 'grid g2' },
-            fld(L, 'title', 'Название'), fld(L, 'icon', 'Иконка', 'icon'),
-            fld(L, 'who', 'Для кого', 'text', { cls: '' }),
-            h('label', { class: 'f' }, h('span', null, 'Цена работ, ₽ за м²'), fld(L, 'pm2', null, 'num', { min: 0, step: 100, on: () => { showPm2(); upd(); } }), pm2Show)),
+            fld(L, 'title', 'Название', 'text', { check: req }), fld(L, 'icon', 'Иконка', 'icon'),
+            fld(L, 'who', 'Для кого', 'text', { hint: 'Строчка под названием на карточке уровня' }),
+            h('label', { class: 'f' }, h('span', null, 'Цена работ, ₽ за м²'), fld(L, 'pm2', null, 'num', { min: 0, step: 100, aria: 'Цена работ, ₽ за м²', check: nchk({ req: true, pos: true }), on: () => { showPm2(); upd(); } }), pm2Show)),
           h('div', { style: 'margin:10px 0' }, now,
-            h('button', { class: 'btn sm', style: 'margin-top:6px', onclick: () => fitLevel(L) }, 'Подогнать расценки уровня под эту цену')),
-          h('p', { class: 'muted', style: 'margin:10px 0 4px' }, 'Пункты в карточке уровня'),
-          strList(L.points, { add: 'Добавить пункт' }),
-          h('div', { class: 'grid', style: 'margin-top:10px' }, fld(L, 'calcText', 'Описание в калькуляторе', 'area', { rows: 2 })),
-          h('details', { style: 'margin-top:12px' }, h('summary', { style: 'cursor:pointer;font-weight:500' }, 'Что входит в уровень (для калькулятора)'),
-            h('p', { class: 'hint' }, 'Эти значения калькулятор подставляет, когда посетитель выбирает уровень. Они же влияют на расчёт «≈ ₽/м²» выше.'),
-            h('div', { class: 'grid g2 g4' },
-              P.map(([k, l, opts]) => fld(pr, k, l, 'select', { opts, on: upd })),
-              fld(pr, 'installations', 'Инсталляций, шт', 'num', { min: 0, step: 1, on: upd }),
-              fld(pr, 'led', 'Подсветка, м', 'num', { min: 0, step: 1, on: upd }),
-              pr.walls === 'decor' || pr.decorShare != null ? fld(pr, 'decorShare', 'Доля декора на стенах (0–1)', 'num', { min: 0, step: 0.05, on: upd }) : null,
-              fld(pr, 'drain', 'Трап в душе', 'check', { on: upd }), fld(pr, 'backsplash', 'Фартук на кухне', 'check', { on: upd }), fld(pr, 'vent', 'Вентиляция', 'check', { on: upd }))));
+            h('div', { class: 'tools', style: 'margin-top:6px;gap:8px' },
+              h('button', { class: 'btn sm', type: 'button', onclick: () => fitLevel(L) }, 'Пересчитать цены работ под эту цену за м²'),
+              FIT_UNDO[L.key] ? h('button', { class: 'btn sm redline', type: 'button', onclick: () => undoFit(L.key) }, 'Отменить подгонку') : null),
+            h('p', { class: 'muted', style: 'margin-top:4px;font-size:13px' }, 'Все цены этого уровня во вкладке «Цены на работы» изменятся на один процент, чтобы калькулятор давал примерно эту цену за м².')),
+          h('p', { class: 'f', style: 'margin:10px 0 4px' }, h('span', null, 'Строчки с галочками на карточке')),
+          strList(L.points, { add: 'Добавить строчку', label: `${L.title}: строчка` }),
+          h('div', { class: 'grid', style: 'margin-top:10px' }, fld(L, 'calcText', 'Описание в калькуляторе', 'area', { rows: 2, hint: 'Показывается в калькуляторе под выбранным уровнем.' })),
+          det);
       }));
   },
 
@@ -562,27 +870,28 @@ const VIEWS = {
     const row = (w, gi, ki, keys) => {
       const locked = PROTECTED.has(w.key);
       return h('div', { class: 'wrow' },
-        h('label', { class: 'f' }, h('span', null, 'Работа'), fld(w, 'name', null)),
-        h('label', { class: 'f' }, h('span', null, 'Ед.'), fld(w, 'unit', null)),
-        h('div', { class: 'nums' }, D.levels.map(L => h('label', { class: 'f' }, h('span', null, L.title + ', ₽'), fld(w, L.key, null, 'num', { min: 0, step: 10 })))),
+        fld(w, 'name', 'Работа', 'line', { check: req }),
+        fld(w, 'unit', 'Ед.', 'text', { check: req }),
+        h('div', { class: 'nums' }, D.levels.map(L => fld(w, L.key, (L.title || '') + ', ₽', 'num', { min: 0, step: 10, check: nchk({ req: true, min: 0 }) }))),
         h('label', { class: 'f' }, h('span', null, 'Раздел'), h('select', { onchange: e => moveWork(w.key, gi, e.target.value) },
           gOpts.map(([v, t]) => h('option', { value: v, selected: v === (gi == null ? '-' : String(gi)) }, t)))),
         h('div', { class: 'tools' },
-          keys ? [h('button', { class: 'ib', title: 'Выше', disabled: ki === 0, onclick: () => moveIn(keys, ki, -1) }, '↑'),
-            h('button', { class: 'ib', title: 'Ниже', disabled: ki === keys.length - 1, onclick: () => moveIn(keys, ki, 1) }, '↓')] : null,
-          locked ? h('span', { class: 'lock', title: 'Эту работу использует калькулятор: удалить нельзя, но можно переименовать и поменять цены.' }, '🔒 в калькуляторе')
-            : h('button', { class: 'ib del', title: 'Удалить работу', onclick: () => delWork(w) }, '✕')));
+          keys ? [h('button', { class: 'ib', type: 'button', title: 'Выше', 'aria-label': 'Выше', disabled: ki === 0, onclick: () => moveIn(keys, ki, -1) }, '↑'),
+            h('button', { class: 'ib', type: 'button', title: 'Ниже', 'aria-label': 'Ниже', disabled: ki === keys.length - 1, onclick: () => moveIn(keys, ki, 1) }, '↓')] : null,
+          locked ? h('span', { class: 'lock', title: 'Эту работу использует калькулятор: удалить нельзя, но можно переименовать и поменять цены.' }, 'Нужна калькулятору — удалить нельзя')
+            : h('button', { class: 'ib del', type: 'button', title: 'Удалить работу', 'aria-label': 'Удалить работу', onclick: () => delWork(w) }, '✕')));
     };
     return h('div', null,
-      sec('Цены на работы', 'Прайс на странице цен. По этим же расценкам считает калькулятор. Работы с замком нужны калькулятору — их можно переименовать и поменять цены, но не удалить.'),
+      sec('Цены на работы', 'Прайс на странице «Цены». По этим же ценам считает калькулятор. Некоторые работы нужны калькулятору — их можно переименовать и поменять цены, но не удалить.'),
       D.groups.map((g, gi) => h('div', { class: 'card' },
         h('div', { class: 'card-h' }, h('span', { class: 'n' }, String(gi + 1).padStart(2, '0')), h('span', { class: 'grow' }, g.title),
-          itemTools(D.groups, gi, { noDel: true }),
-          h('button', { class: 'ib del', title: g.keys.length ? 'Сначала перенесите или удалите работы раздела' : 'Удалить раздел', disabled: g.keys.length > 0, onclick: () => { D.groups.splice(gi, 1); changed(); render(); } }, '✕')),
-        h('div', { class: 'grid g2' }, fld(g, 'title', 'Название раздела'), fld(g, 'icon', 'Иконка', 'icon')),
-        g.keys.filter(k => byKey[k]).map((k, ki, arr) => row(byKey[k], gi, g.keys.indexOf(k), g.keys)),
-        h('button', { class: 'btn add sm', onclick: () => addWork(g) }, '+ Добавить работу в раздел'))),
-      h('button', { class: 'btn add', onclick: () => { D.groups.push({ title: 'Новый раздел', icon: 'hammer', keys: [] }); changed(); render(); } }, '+ Добавить раздел'),
+          h('div', { class: 'tools' }, itemTools(D.groups, gi, { noDel: true }),
+          h('button',{ class: 'ib del', type: 'button', title: g.keys.length ? 'Сначала перенесите или удалите работы раздела' : 'Удалить раздел', 'aria-label': 'Удалить раздел', disabled: g.keys.length > 0,
+            onclick: () => delItem(D.groups, gi, g.title || 'раздел') }, '✕'))),
+        h('div', { class: 'grid g2' }, fld(g, 'title', 'Название раздела', 'text', { check: req }), fld(g, 'icon', 'Иконка', 'icon')),
+        g.keys.filter(k => byKey[k]).map(k => row(byKey[k], gi, g.keys.indexOf(k), g.keys)),
+        h('button', { class: 'btn add sm', type: 'button', onclick: () => addWork(g) }, '+ Добавить работу в раздел'))),
+      h('button', { class: 'btn add', type: 'button', onclick: () => { D.groups.push({ title: 'Новый раздел', icon: 'hammer', keys: [] }); changed(); render(); } }, '+ Добавить раздел'),
       loose.length ? h('div', { class: 'card', style: 'margin-top:20px' },
         h('div', { class: 'card-h' }, h('span', { class: 'grow' }, 'Без раздела — в прайсе на сайте не показываются')),
         loose.map(w => row(w, null))) : null);
@@ -593,102 +902,169 @@ const VIEWS = {
     const names = { state: 'Состояние квартиры', walls: 'Стены', floor: 'Пол', ceiling: 'Потолки', tile: 'Плитка в санузле', electric: 'Электрика' };
     const O = D.calc.options;
     return h('div', null,
-      sec('Калькулятор', 'Подписи вариантов в калькуляторе: заголовок и пояснение мелким шрифтом. Описания уровней — во вкладке «Сколько стоит ремонт», цены — в «Цены на работы».'),
+      sec('Калькулятор', 'Подписи вариантов на странице «Калькулятор»: заголовок и пояснение мелким шрифтом. Описания уровней — во вкладке «Сколько стоит ремонт», цены — в «Цены на работы».'),
       Object.keys(O).map(g => h('div', { class: 'card' },
         h('div', { class: 'card-h' }, h('span', { class: 'grow' }, names[g] || g)),
-        Object.keys(O[g]).map(k => h('div', { class: 'grid g2', style: 'margin-bottom:10px' },
-          fld(O[g][k], 't', 'Вариант', 'text'), fld(O[g][k], 'd', 'Пояснение', 'text', { ph: 'можно оставить пустым' }))))),
+        Object.keys(O[g]).map((k, i) => h('div', { class: 'grid g2', style: 'margin-bottom:10px' },
+          fld(O[g][k], 't', 'Вариант ' + (i + 1), 'text', { check: req }), fld(O[g][k], 'd', 'Пояснение', 'text', { ph: 'можно оставить пустым' }))))),
       sec('Этапы ремонта', 'Названия этапов в расчёте калькулятора. Количество и порядок этапов задаёт расчёт, поэтому здесь их можно только переименовать.'),
-      h('div', { class: 'card grid g2' }, D.stages.map((s, i) => h('label', { class: 'f' }, h('span', null, 'Этап ' + (i + 1)),
-        h('input', { type: 'text', value: s, oninput: e => { D.stages[i] = e.target.value; changed(); } })))));
+      h('div', { class: 'card grid g2' }, D.stages.map((s, i) => fld(D.stages, i, 'Этап ' + (i + 1), 'text', { check: req }))));
   },
 
   /* ===== Вопросы ===== */
   faq() {
-    const F = [['q', 'Вопрос', 'text'], ['a', 'Ответ', 'area', { rows: 4 }]];
-    const hint = h('p', { class: 'hint', html: 'В ответе можно писать <b>{base}</b>, <b>{comfort}</b>, <b>{design}</b> — на сайте подставится цена уровня за м² (например, «45 000»). Ссылка: <b>[текст](адрес)</b>, например <b>[калькуляторе](kalkulyator.html)</b>.' });
+    const hint = () => h('p', { class: 'hint' }, 'Кнопки под ответом вставляют код: {base} на сайте станет ценой уровня за м² (например, «', fmt((D.levels[0] || {}).pm2 || 0), '»), а [текст](адрес) — ссылкой. Как это будет выглядеть — видно в «На сайте» под ответом.');
+    const extra = it => {
+      const prev = h('div', { class: 'fprev' });
+      const paint = () => prev.innerHTML = it.a ? rich(it.a) : '<span class="muted">пока пусто</span>';
+      paint();
+      const ta = h('textarea', { rows: 4, value: it.a ?? '', oninput: e => { it.a = e.target.value; changed(); paint(); msg.hidden = !blank(it.a); ta.classList.toggle('bad', blank(it.a)); } });
+      const msg = h('small', { class: 'fmsg err', hidden: true }, 'Заполните');
+      const ins = make => {
+        const s = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? s;
+        const [t, from] = make(ta.value.slice(s, e), s, e);
+        ta.setRangeText(t, from, e, 'end'); ta.focus(); ta.dispatchEvent(new Event('input'));
+      };
+      const keep = e => e.preventDefault();      // не уводить курсор из ответа
+      const LINKS = [['Калькулятор', 'калькуляторе', 'kalkulyator.html'], ['Цены', 'ценах', 'ceny.html'], ['Объекты', 'объектах', 'obekty.html'], ['Контакты', 'контактах', 'kontakty.html']];
+      return h('div', { style: 'margin-top:10px' },
+        h('label', { class: 'f' }, h('span', null, 'Ответ'), ta, h('small', { class: 'fh' }, NL), msg),
+        h('div', { class: 'ins' }, h('span', null, 'Вставить цену за м²:'),
+          D.levels.map(L => h('button', { type: 'button', class: 'btn sm', onmousedown: keep, onclick: () => ins((sel, s, e) => [`{${L.key}}`, e]) }, L.title))),
+        h('div', { class: 'ins' }, h('span', null, 'Вставить ссылку на:'),
+          LINKS.map(([t, txt, url]) => h('button', { type: 'button', class: 'btn sm', title: 'Если выделить слова в ответе — ссылкой станут они', onmousedown: keep,
+            onclick: () => ins((sel, s) => [`[${sel.trim() || txt}](${url})`, s]) }, t))),
+        h('div', { class: 'f', style: 'margin-top:8px' }, h('span', null, 'На сайте:'), prev));
+    };
+    const F = [['q', 'Вопрос', 'text', { check: req }]];
+    const list = arr => objList(arr, F, () => ({ q: '', a: '' }), { title: x => x.q || 'Новый вопрос', add: 'Добавить вопрос', extra });
     return h('div', null,
-      sec('Частые вопросы — главная страница'), hint,
-      objList(D.faq.home, F, () => ({ q: '', a: '' }), { title: x => x.q || 'Новый вопрос', add: 'Добавить вопрос' }),
-      sec('Частые вопросы — страница «Ремонт под ключ»'), hint.cloneNode(true),
-      objList(D.faq.turnkey, F, () => ({ q: '', a: '' }), { title: x => x.q || 'Новый вопрос', add: 'Добавить вопрос' }));
+      sec('Частые вопросы — главная страница', 'Блок вопросов внизу главной страницы.'), hint(), list(D.faq.home),
+      sec('Частые вопросы — страница «Ремонт под ключ»'), hint(), list(D.faq.turnkey));
   },
 
   /* ===== Контакты и тексты ===== */
   texts() {
     const C = D.contacts;
-    const ITF = [['icon', 'Иконка', 'icon'], ['title', 'Заголовок', 'text'], ['text', 'Текст', 'area', { rows: 2 }]];
+    const ITF = [['icon', 'Иконка', 'icon'], ['title', 'Заголовок', 'text', { check: req }], ['text', 'Текст', 'area', { rows: 2, hint: NL, check: req }]];
     return h('div', null,
-      sec('Контакты', 'Показываются в шапке, подвале, на странице контактов и в кнопках связи.'),
+      sec('Контакты', 'Показываются в шапке, подвале, на странице «Контакты» и в кнопках связи.'),
       h('div', { class: 'card grid g2' },
-        fld(C, 'phone', 'Телефон (как показывать)', 'text', { ph: '+7 (915) 082-82-21' }),
-        fld(C, 'email', 'Почта (видна на сайте)'),
-        fld(C, 'leadEmail', 'Почта для заявок с форм сайта (не видна посетителям)'),
-        fld(C, 'wa', 'WhatsApp — ссылка', 'text', { ph: 'https://wa.me/79150828221' }),
-        fld(C, 'tg', 'Telegram — ссылка'),
-        fld(C, 'max', 'MAX — ссылка'),
-        fld(C, 'hours', 'Часы связи')),
-      h('p', { class: 'hint' }, 'Ссылка для звонка собирается из телефона автоматически. Заявки с форм уходят на «Почту для заявок» (если она пустая — на почту с сайта). Если адрес поменять, на новый адрес придёт письмо от FormSubmit — нужно один раз нажать в нём кнопку подтверждения, иначе заявки не дойдут.'),
-      sec('Цифры на главной', 'Короткие факты под первым экраном: «20+ лет в ремонте».'),
-      objList(D.facts, [['icon', 'Иконка', 'icon'], ['big', 'Число', 'text'], ['unit', 'Единица', 'text', { ph: 'лет' }], ['text', 'Подпись', 'text']],
+        fld(C, 'phone', 'Телефон', 'text', { ph: '+7 (915) 082-82-21', mode: 'tel', check: phoneChk, hint: 'Можно писать как угодно — «8 915…» или «+7…»: номер приведётся к виду +7 (915) 082-82-21.',
+          blur: el => { const n = normPhone(el.value); if (n && n !== C.phone) { C.phone = n; el.value = n; changed(); } } }),
+        fld(C, 'email', 'Почта (видна на сайте)', 'text', { mode: 'email', check: emailChk(true) }),
+        fld(C, 'leadEmail', 'Почта для заявок с форм сайта (не видна посетителям)', 'text', { mode: 'email', check: emailChk(false), hint: 'Если пусто — заявки придут на почту, которая видна на сайте.' }),
+        fld(C, 'wa', 'WhatsApp — ссылка', 'text', { ph: 'https://wa.me/79150828221', mode: 'url', check: linkChk }),
+        fld(C, 'tg', 'Telegram — ссылка', 'text', { ph: 'https://t.me/…', mode: 'url', check: linkChk }),
+        fld(C, 'max', 'MAX — ссылка', 'text', { ph: 'https://max.ru/…', mode: 'url', check: linkChk }),
+        fld(C, 'hours', 'Часы связи', 'text', { ph: 'Ежедневно 9:00–21:00' })),
+      h('p', { class: 'hint' }, 'Ссылка для звонка собирается из телефона сама. Если поменять «Почту для заявок», на новый адрес придёт письмо от FormSubmit — нужно один раз нажать в нём кнопку подтверждения, иначе заявки не дойдут.'),
+      sec('Цифры на главной', 'Короткие факты под первым экраном главной: «20+ лет в ремонте».'),
+      objList(D.facts, [['icon', 'Иконка', 'icon'], ['big', 'Число', 'text', { check: req }], ['unit', 'Единица', 'text', { ph: 'лет' }], ['text', 'Подпись', 'text', { check: req }]],
         () => ({ icon: 'award', big: '', unit: '', text: '' }), { title: x => [x.big, x.unit, x.text].filter(Boolean).join(' '), grid: 'g2 g4', add: 'Добавить цифру' }),
-      sec('Что входит в цену'),
+      sec('Что входит в цену', 'Два списка на странице «Ремонт под ключ» и на странице цен.'),
       h('div', { class: 'grid g2' },
-        h('div', { class: 'card' }, h('h3', { style: 'margin-bottom:8px' }, 'Входит'), strList(D.includes.yes)),
-        h('div', { class: 'card' }, h('h3', { style: 'margin-bottom:8px' }, 'Не входит'), strList(D.includes.no))),
-      sec('Как работаем', 'Шаги от звонка до сдачи.'),
+        h('div', { class: 'card' }, h('h3', { style: 'margin-bottom:8px' }, 'Входит'), strList(D.includes.yes, { label: 'Входит: строчка' })),
+        h('div', { class: 'card' }, h('h3', { style: 'margin-bottom:8px' }, 'Не входит'), strList(D.includes.no, { label: 'Не входит: строчка' }))),
+      sec('Как работаем', 'Шаги от звонка до сдачи — на главной и на странице «Как мы работаем».'),
       objList(D.steps, ITF, () => ({ icon: 'doc', title: '', text: '' }), { title: x => x.title, grid: 'g3', add: 'Добавить шаг' }),
-      sec('Гарантии', 'Блок «Почему нам доверяют».'),
+      sec('Гарантии', 'Блок «Почему нам доверяют» на главной.'),
       objList(D.guarantees, ITF, () => ({ icon: 'shield', title: '', text: '' }), { title: x => x.title, grid: 'g3', add: 'Добавить пункт' }));
   }
 };
 
 /* ---------- объект ---------- */
+const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't',
+  у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' };
+const STOP = new Set('квартира дом таунхаус апартаменты в во на и жк'.split(' '));
+function translit(s) {
+  const words = String(s || '').toLowerCase().split(/[^a-z0-9а-яё]+/).filter(Boolean);
+  const kept = words.filter(w => !STOP.has(w));
+  return (kept.length ? kept : words).map(w => [...w].map(c => TR[c] ?? c).join('')).join('-')
+    .replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '');
+}
+function uniqueSlug(base, self) { if (!base) return ''; let s = base, k = 2; while (D.objects.some(x => x !== self && x.slug === s)) s = base + '-' + k++; return s; }
+
 function objEditor(o) {
   const isNew = NEWOBJ.has(o);
-  // выпадающий список: варианты + текущее значение, если его нет в списке
-  const pick = (key, label, arr, empty) => { const v = o[key] || ''; const list = [...(empty ? [['', empty]] : []), ...arr.map(x => [x, x])];
-    if (v && !arr.includes(v)) list.push([v, v]); return fld(o, key, label, 'select', { opts: list }); };
-  const file = h('input', { type: 'file', accept: 'image/*', multiple: true, onchange: e => addPhotos(o, [...e.target.files]) });
-  const drop = h('label', { class: 'drop' }, file, h('b', null, '+ Добавить фото'), h('br'), h('span', { class: 'muted' }, 'можно выбрать несколько; размер уменьшается автоматически, данные о месте съёмки удаляются'));
-  drop.addEventListener('dragover', e => { e.preventDefault(); });
-  drop.addEventListener('drop', e => { e.preventDefault(); addPhotos(o, [...e.dataTransfer.files].filter(f => f.type.startsWith('image/'))); });
-  return h('div', { id: 'oedit' },
+  // выпадающий список: пары [значение, подпись] + текущее значение, если его нет в списке
+  const pick = (key, label, pairs, empty) => { const v = o[key] ?? ''; const list = [...(empty ? [['', empty]] : []), ...pairs];
+    if (v && !pairs.some(p => p[0] === v)) list.push([v, v]); return fld(o, key, label, 'select', { opts: list }); };
+  const file = h('input', { type: 'file', accept: 'image/*,.heic,.heif', multiple: true, onchange: e => { addPhotos(o, [...e.target.files]); e.target.value = ''; } });
+  const drop = h('label', { class: 'drop' }, file, h('b', null, '+ Добавить фото'), h('br'), h('span', { class: 'muted' }, 'можно выбрать сразу несколько'));
+  drop.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+  drop.addEventListener('drop', e => { e.preventDefault(); addPhotos(o, [...e.dataTransfer.files]); });
+  const url = h('small', { class: 'fh mono', style: 'overflow-wrap:anywhere' });
+  const showUrl = () => url.textContent = SITE_BASE + 'obekt.html?o=' + (o.slug || '…');
+  showUrl();
+  const slugF = fld(o, 'slug', 'Адрес страницы в интернете' + (isNew ? ' (заполняется сам)' : ' (после сохранения не меняется)'), 'text', { ro: !isNew, ph: 'zhk-primer', hint: url,
+    clean: v => v.toLowerCase().replace(/[\s_]+/g, '-').replace(/[^a-z0-9-]/g, ''),
+    on: v => { if (blank(v)) SLUGMAN.delete(o); else SLUGMAN.add(o); showUrl(); } });
+  const slugIn = slugF.querySelector('input');
+  // перетаскивание фото мышью (на компьютере)
+  let dragI = null;
+  const fine = matchMedia('(pointer: fine)').matches;
+  const photoCard = (p, i) => {
+    const pe = PEND.get(p);
+    const name = p.caption ? `«${short(p.caption, 30)}»` : `№${i + 1}`;
+    const card = h('div', { class: 'ph' + (i === 0 ? ' cover' : '') },
+      h('div', { class: 'img', draggable: fine ? 'true' : null, title: fine ? 'Перетащите мышью, чтобы поменять порядок' : null,
+        ondragstart: e => { dragI = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); } },
+        h('img', { src: thumb(o, p), alt: p.caption || '', loading: 'lazy', draggable: 'false' }),
+        i === 0 ? h('span', { class: 'tag' }, '★ Обложка') : null,
+        pe ? h('span', { class: 'tag new' }, 'новое') : null,
+        pe && pe.small ? h('span', { class: 'tag small', title: 'Фото маленькое, на сайте будет нечётким' }, 'маленькое') : null),
+      h('div', { class: 'b' },
+        fld(p, 'caption', null, 'text', { ph: 'Подпись: «Кухня»', aria: `Подпись фото ${i + 1}` }),
+        fld(p, 'stage', null, 'select', { opts: [['d', 'Готово'], ['p', 'Этап работ']], aria: `Фото ${i + 1}: готово или этап работ` }),
+        h('div', { class: 'mv' },
+          h('button', { class: 'btn sm', type: 'button', title: 'Левее', 'aria-label': `Фото ${i + 1} левее`, disabled: i === 0, onclick: () => moveIn(o.photos, i, -1) }, '←'),
+          h('button', { class: 'btn sm', type: 'button', title: 'Правее', 'aria-label': `Фото ${i + 1} правее`, disabled: i === o.photos.length - 1, onclick: () => moveIn(o.photos, i, 1) }, '→'),
+          h('button', { class: 'btn sm', type: 'button', title: 'Первое фото — обложка объекта', disabled: i === 0, onclick: () => moveTo(o.photos, i, 0) }, 'В начало'),
+          h('button', { class: 'btn sm', type: 'button', disabled: i === o.photos.length - 1, onclick: () => moveTo(o.photos, i, o.photos.length - 1) }, 'В конец')),
+        h('button', { class: 'btn sm redline pdel', type: 'button', 'aria-label': `Удалить фото ${name}`, onclick: () => delPhoto(o, p, name) }, 'Удалить')));
+    card.addEventListener('dragover', e => { if (dragI == null) return; e.preventDefault(); card.classList.add('over'); });
+    card.addEventListener('dragleave', () => card.classList.remove('over'));
+    card.addEventListener('drop', e => { if (dragI == null) return; e.preventDefault(); e.stopPropagation(); const from = dragI; dragI = null; moveTo(o.photos, from, i); });
+    card.addEventListener('dragend', () => { dragI = null; document.querySelectorAll('.ph.over').forEach(x => x.classList.remove('over')); });
+    return card;
+  };
+  return h('div', { id: 'oedit', tabindex: '-1', style: 'outline:none' },
+    h('button', { class: 'btn sm only-narrow', type: 'button', style: 'margin-bottom:10px', onclick: () => { const r = $('.oi.on') || $('.olist'); r && r.scrollIntoView({ behavior: 'smooth', block: 'start' }); const b = $('.oi.on .oi-main'); b && b.focus({ preventScroll: true }); } }, '← К списку объектов'),
     h('div', { class: 'card' },
       h('div', { class: 'card-h' }, h('span', { class: 'grow' }, o.title || 'Новый объект'),
         h('a', { class: 'btn sm', href: `obekt.html?o=${encodeURIComponent(o.slug)}`, target: '_blank', rel: 'noopener', hidden: isNew }, 'На сайте ↗'),
-        h('button', { class: 'btn sm', style: 'border-color:var(--bad);color:var(--bad)', onclick: () => delObject(o) }, 'Удалить объект')),
+        h('button', { class: 'btn sm redline', type: 'button', onclick: () => delObject(o) }, 'Удалить объект')),
       h('div', { class: 'grid g2' },
-        fld(o, 'title', 'Название', 'text', { ph: 'Квартира в ЖК «…»', on: () => { const b = $('.oi.on b'); if (b) b.textContent = o.title || 'Без названия'; } }),
-        fld(o, 'slug', isNew ? 'Адрес страницы (латиница, цифры, дефис)' : 'Адрес страницы (не меняется)', 'text', { ro: !isNew, ph: 'zhk-primer', clean: v => v.toLowerCase().replace(/[\s_]+/g, '-').replace(/[^a-z0-9-]/g, '') }),
+        fld(o, 'title', 'Название', 'text', { ph: 'Квартира в ЖК «…»', check: req, on: () => {
+          const b = $('.oi.on b'); if (b) b.textContent = o.title || 'Без названия';
+          if (isNew && !SLUGMAN.has(o)) { o.slug = uniqueSlug(translit(o.title), o); slugIn.value = o.slug; showUrl(); }
+        } }),
+        slugF,
         fld(o, 'place', 'Район / город', 'text', { ph: 'Москва, Останкинский' }),
-        pick('kind', 'Тип', ['Квартира', 'Дом', 'Таунхаус', 'Апартаменты']),
-        pick('state', 'Исходное состояние', ['Бетон', 'White box', 'Отделка застройщика', 'Вторичка', 'Ремонт дома']),
-        pick('level', 'Уровень отделки', levelOpts(), '— не указан —'),
+        pick('kind', 'Тип', ['Квартира', 'Дом', 'Таунхаус', 'Апартаменты'].map(x => [x, x])),
+        pick('state', 'Исходное состояние', ['Бетон', 'White box', 'Отделка застройщика', 'Вторичка', 'Ремонт дома'].map(x => [x, STATE_RU[x] || x])),
+        pick('level', 'Уровень отделки', D.levels.map(l => [l.key, l.title]), '— не указан —'),
         fld(o, 'period', 'Период работ', 'text', { ph: 'февраль — апрель 2022' }),
         h('div', { class: 'grid g2 g4', style: 'grid-column:1/-1' },
-          fld(o, 'year', 'Год', 'num', { step: 1 }), fld(o, 'area', 'Площадь, м²', 'num', { min: 0 }),
-          fld(o, 'rooms', 'Комнат', 'num', { min: 0, step: 1 }), fld(o, 'months', 'Срок, мес.', 'num', { min: 0, step: 0.5 })),
-        h('div', { style: 'grid-column:1/-1' }, fld(o, 'summary', 'Коротко об объекте', 'area', { rows: 3 })),
+          fld(o, 'year', 'Год', 'num', { step: 1, int: true, min: 1990, max: YEAR, check: nchk({ req: true, int: true, min: 1990, max: YEAR }) }),
+          fld(o, 'area', 'Площадь, м²', 'num', { min: 0, check: nchk({ pos: true }) }),
+          fld(o, 'rooms', 'Комнат', 'num', { min: 0, step: 1, int: true, check: nchk({ pos: true, int: true }) }),
+          fld(o, 'months', 'Срок, мес.', 'num', { min: 0, step: 0.5, check: nchk({ pos: true }) })),
+        h('div', { style: 'grid-column:1/-1' }, fld(o, 'summary', 'Коротко об объекте', 'area', { rows: 3, hint: 'Текст на странице объекта. ' + NL })),
         fld(o, 'home', 'Показывать на главной', 'check'))),
     h('div', { class: 'card' },
       h('div', { class: 'card-h' }, h('span', { class: 'grow' }, `Фото (${o.photos.length})`)),
-      h('p', { class: 'muted' }, 'Первое фото — обложка. «Готово» — фото готового ремонта, «Этап работ» — процесс. Не загружайте фото с лицами, адресами и документами.'),
-      h('div', { class: 'photos' }, o.photos.map((p, i) => h('div', { class: 'ph' },
-        h('div', { class: 'img' }, h('img', { src: thumb(o, p), alt: '', loading: 'lazy' }), i === 0 ? h('span', { class: 'tag' }, 'Обложка') : null, PEND.has(p) ? h('span', { class: 'tag new' }, 'новое') : null),
-        h('div', { class: 'b' },
-          fld(p, 'caption', null, 'text', { ph: 'Подпись: «Кухня»' }),
-          fld(p, 'stage', null, 'select', { opts: [['d', 'Готово'], ['p', 'Этап работ']] }),
-          h('div', { class: 'tools' },
-            h('button', { class: 'ib', title: 'Левее', disabled: i === 0, onclick: () => moveIn(o.photos, i, -1) }, '←'),
-            h('button', { class: 'ib', title: 'Правее', disabled: i === o.photos.length - 1, onclick: () => moveIn(o.photos, i, 1) }, '→'),
-            h('button', { class: 'ib', title: 'Сделать обложкой', disabled: i === 0, onclick: () => { o.photos.unshift(...o.photos.splice(i, 1)); changed(); render(); } }, '★'),
-            h('button', { class: 'ib del', title: 'Удалить фото', onclick: () => delPhoto(o, p) }, '✕')))))),
+      h('p', { class: 'hint', style: 'margin-top:0' }, 'Можно фото прямо с телефона. Размер уменьшается сам, место съёмки удаляется. Фото появятся на сайте после кнопки «Сохранить на сайт».'),
+      h('p', { class: 'muted' }, 'Первое фото — обложка. «Готово» — фото готового ремонта, «Этап работ» — процесс.' + (fine ? ' Порядок можно менять, перетаскивая фото мышью.' : '') + ' Не загружайте фото с лицами, адресами и документами.'),
+      h('div', { class: 'photos' }, o.photos.map(photoCard)),
       drop));
 }
 function addObject() {
-  const o = { slug: '', title: '', place: '', kind: 'Квартира', state: 'Бетон', year: new Date().getFullYear(), period: '', area: null, rooms: null, months: null, level: '', summary: '', home: false, photos: [] };
+  const o = { slug: '', title: '', place: '', kind: 'Квартира', state: 'Бетон', year: YEAR, period: '', area: null, rooms: null, months: null, level: '', summary: '', home: false, photos: [] };
   NEWOBJ.add(o); D.objects.unshift(o); CUR = 0; changed(); render();
+  const e = $('#oedit'); if (e && narrow()) e.scrollIntoView({ block: 'start' });
+  const t = $('#oedit input'); t && t.focus({ preventScroll: true });
   toast('Новый объект добавлен в начало списка. Заполните поля и добавьте фото.');
 }
 const photoPaths = (slug, n) => [`${MEDIA}${slug}/${n}.jpg`, `${MEDIA}${slug}/${n}-md.jpg`, `${MEDIA}${slug}/${n}-sm.jpg`];
@@ -697,17 +1073,18 @@ function dropPhotoFiles(o, p) {
   if (pe) { URL.revokeObjectURL(pe.url); PEND.delete(p); }
   else if (!NEWOBJ.has(o)) photoPaths(o.slug, p.n).forEach(x => DEL.add(x));
 }
-function delPhoto(o, p) {
-  if (!confirm('Удалить это фото? Файл удалится с сайта после сохранения.')) return;
-  dropPhotoFiles(o, p); o.photos.splice(o.photos.indexOf(p), 1); changed(); render();
+function delPhoto(o, p, name) {
+  ask(`Удалить фото ${name}?`, 'Файл удалится с сайта после кнопки «Сохранить на сайт».', 'Удалить', () => { dropPhotoFiles(o, p); o.photos.splice(o.photos.indexOf(p), 1); changed(); render(); }, 'danger');
 }
 function delObject(o) {
-  const rv = D.reviews.filter(r => r.obj === o.slug).length;
-  if (!confirm(`Удалить объект «${o.title || o.slug}» со всеми фото?` + (rv ? `\nК нему привязан отзыв (${rv}) — он тоже будет удалён.` : ''))) return;
-  o.photos.forEach(p => dropPhotoFiles(o, p));
-  if (rv) D.reviews = D.reviews.filter(r => r.obj !== o.slug);
-  D.objects.splice(D.objects.indexOf(o), 1);
-  CUR = Math.min(CUR, D.objects.length - 1); changed(); render();
+  const rv = D.reviews.filter(r => r.obj === o.slug && o.slug).length;
+  ask(`Удалить объект «${o.title || o.slug || 'без названия'}»${rv ? ` и ${rv} ${plural(rv, 'отзыв', 'отзыва', 'отзывов')} к нему` : ''}?`,
+    'Все фото объекта удалятся с сайта после кнопки «Сохранить на сайт».', 'Удалить', () => {
+      o.photos.forEach(p => dropPhotoFiles(o, p));
+      if (rv) D.reviews = D.reviews.filter(r => r.obj !== o.slug);
+      D.objects.splice(D.objects.indexOf(o), 1);
+      CUR = Math.min(CUR, D.objects.length - 1); changed(); render();
+    }, 'danger');
 }
 function nextN(o) {
   const used = o.photos.map(p => +p.n);
@@ -715,33 +1092,52 @@ function nextN(o) {
   if (prev) used.push(...prev.photos.map(p => +p.n));
   return Math.max(0, ...used.filter(Number.isFinite)) + 1;
 }
+/* уменьшаем по длинной стороне: 2000 / 1200 / 720 (меньшие фото не увеличиваем) */
 async function resize(file) {
   const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const out = {};
-  for (const [k, w] of [['full', 2000], ['md', 1200], ['sm', 720]]) {
-    const W = Math.min(w, bmp.width), H = Math.round(bmp.height * W / bmp.width);
+  if (!bmp.width || !bmp.height) throw new Error('empty');
+  const long = Math.max(bmp.width, bmp.height);
+  const out = { small: long < 1200 };
+  for (const [k, max] of [['full', 2000], ['md', 1200], ['sm', 720]]) {
+    const s = Math.min(1, max / long), W = Math.max(1, Math.round(bmp.width * s)), H = Math.max(1, Math.round(bmp.height * s));
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     x.drawImage(bmp, 0, 0, W, H);
     out[k] = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('jpeg')), 'image/jpeg', 0.86));
+    if (k === 'full') { out.w = W; out.h = H; }
   }
   if (bmp.close) bmp.close();
   out.url = URL.createObjectURL(out.sm);
   return out;
 }
-async function addPhotos(o, files) {
+let photoQ = Promise.resolve();
+function addPhotos(o, files) {
   if (!files.length) return;
-  let n = nextN(o), ok = 0; const bad = [];
+  PROCESSING++; changed();
+  photoQ = photoQ.then(() => addPhotosNow(o, files)).catch(() => {}).finally(() => { PROCESSING--; changed(); });
+}
+async function addPhotosNow(o, files) {
+  let n = nextN(o), ok = 0; const bad = [], small = [];
   for (let i = 0; i < files.length; i++) {
-    toast(`Обрабатываю фото ${i + 1} из ${files.length}…`, '', 0);
+    const f = files[i], name = f.name || 'фото ' + (i + 1);
+    $('#dirty').textContent = `Обрабатываю фото ${i + 1} из ${files.length}…`;
+    const heic = /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(name);
+    if (!heic && f.type && !f.type.startsWith('image/')) { bad.push([name, 'Это не фото.']); continue; }
     try {
-      const r = await resize(files[i]);
-      const p = { n: String(n++).padStart(2, '0'), stage: 'd', caption: '' };
+      const r = await resize(f);
+      if (!D || !D.objects.includes(o)) { URL.revokeObjectURL(r.url); return; }   // объект удалили или изменения отменили
+      const p = { n: String(n++).padStart(2, '0'), w: r.w, h: r.h, stage: 'd', caption: '', v: Date.now() };
       PEND.set(p, r); o.photos.push(p); ok++;
-    } catch (e) { bad.push(files[i].name); }
+      if (r.small) small.push(name);
+    } catch (e) { bad.push([name, heic ? HEIC_MSG : f.type ? 'Не получилось открыть это фото. Сохраните его как JPEG и попробуйте снова.' : 'Это не фото.']); }
   }
-  changed(); render();
-  toast(bad.length ? `Добавлено ${ok}. Не получилось открыть: ${bad.join(', ')} — сохраните их как JPEG и попробуйте снова.` : `Добавлено фото: ${ok}. Не забудьте подписи и «Сохранить на сайт».`, bad.length ? 'err' : 'ok', 6000);
+  render();
+  if (bad.length || small.length) {
+    modal(ok ? `Добавлено фото: ${ok}` : 'Фото не добавлены', h('div', null,
+      bad.length ? [h('p', null, 'Не получилось добавить:'), h('ul', null, bad.map(([n, m]) => h('li', null, h('b', null, n), ' — ', m)))] : null,
+      small.length ? h('div', { class: 'wbox' }, h('b', null, 'Фото маленькое, на сайте будет нечётким: '), small.join(', '), '. Если есть фото крупнее — лучше загрузить его.') : null));
+  } else toast(`Добавлено фото: ${ok}. Не забудьте подписи и «Сохранить на сайт».`, 'ok', 6000);
 }
 
 /* ---------- работы ---------- */
@@ -752,10 +1148,11 @@ function addWork(g) {
 }
 function delWork(w) {
   if (PROTECTED.has(w.key)) return;
-  if (!confirm(`Удалить работу «${w.name || 'без названия'}» из прайса?`)) return;
-  D.works.splice(D.works.indexOf(w), 1);
-  D.groups.forEach(g => g.keys = g.keys.filter(k => k !== w.key));
-  changed(); render();
+  ask(`Удалить работу «${short(w.name, 60) || 'без названия'}» из прайса?`, null, 'Удалить', () => {
+    D.works.splice(D.works.indexOf(w), 1);
+    D.groups.forEach(g => g.keys = g.keys.filter(k => k !== w.key));
+    changed(); render();
+  }, 'danger');
 }
 function moveWork(key, from, to) {
   if (from != null) D.groups[from].keys = D.groups[from].keys.filter(k => k !== key);
@@ -765,62 +1162,116 @@ function moveWork(key, from, to) {
 
 /* ---------- уровни: расчёт и подгонка ---------- */
 function calcLevel(k) {
-  const E = makeEngine(D);
-  const r = E.compute({ area: 58, rooms: 2, baths: 1, height: 2.7, state: 'concrete', partitions: null, ...D.presets[k], level: k });
-  return { perM2: r.perM2, exact: r.work / 58 };
+  try {
+    const E = makeEngine(D);
+    const r = E.compute({ area: 58, rooms: 2, baths: 1, height: 2.7, state: 'concrete', partitions: null, ...D.presets[k], level: k });
+    return { perM2: +r.perM2, exact: +r.work / 58 };
+  } catch (e) { return { perM2: NaN, exact: NaN }; }
 }
 function fitLevel(L) {
-  if (!L.pm2) return toast('Сначала укажите цену за м².', 'err');
+  const target = +L.pm2;
+  if (!Number.isFinite(target) || target < 5000) return toast('Сначала укажите цену за м² — не меньше 5 000 ₽.', 'err', 6000);
   const c = calcLevel(L.key);
-  if (!c.exact) return;
-  const f = L.pm2 / c.exact, pct = Math.round((f - 1) * 100);
-  if (Math.abs(pct) < 1) return toast('Расценки уже соответствуют этой цене.');
-  if (!confirm(`Все цены уровня «${L.title}» в прайсе изменятся примерно на ${pct > 0 ? '+' : ''}${pct}%, чтобы калькулятор для двушки 58 м² давал ≈ ${fmt(L.pm2)} ₽/м². Продолжить?`)) return;
-  for (let t = 0; t < 4; t++) {
-    const q = L.pm2 / calcLevel(L.key).exact;
-    if (Math.abs(q - 1) < 0.001) break;
-    D.works.forEach(w => { if (w[L.key] != null) w[L.key] = Math.max(0, Math.round(w[L.key] * q / 10) * 10); });
-  }
-  changed(); render();
-  toast(`Готово: расценки уровня «${L.title}» пересчитаны. Проверьте вкладку «Цены на работы» и сохраните.`, 'ok', 6000);
+  if (!Number.isFinite(c.exact) || c.exact <= 0) return toast('Калькулятор не может посчитать этот уровень: проверьте, что во вкладке «Цены на работы» заполнены цены уровня «' + L.title + '».', 'err', 9000);
+  const f = target / c.exact, pct = Math.round((f - 1) * 100);
+  if (Math.abs(f - 1) < 0.01) return toast('Цены работ уже соответствуют этой цене за м².');
+  if (f > 1.5 || f < 0.5) return modal('Слишком большое изменение', h('p', null,
+    `Чтобы калькулятор давал ${fmt(target)} ₽/м², все цены уровня «${L.title}» пришлось бы изменить на ${pct > 0 ? '+' : ''}${pct}% — больше чем наполовину. ` +
+    'Скорее всего, в цене за м² опечатка (лишний или пропущенный ноль). Проверьте её. Если цена верная — меняйте цены работ вручную во вкладке «Цены на работы».'));
+  ask('Пересчитать цены работ?', `Все цены уровня «${L.title}» в прайсе изменятся примерно на ${pct > 0 ? '+' : ''}${pct}%, чтобы калькулятор для двушки 58 м² давал ≈ ${fmt(target)} ₽/м². Это можно отменить.`, 'Пересчитать', () => {
+    const snap = D.works.map(w => [w.key, w[L.key]]);
+    for (let t = 0; t < 4; t++) {
+      const ex = calcLevel(L.key).exact, q = target / ex;
+      if (!Number.isFinite(q) || q <= 0 || Math.abs(q - 1) < 0.001) break;
+      D.works.forEach(w => { if (w[L.key] != null && Number.isFinite(+w[L.key])) w[L.key] = Math.max(0, Math.round(w[L.key] * q / 10) * 10); });
+    }
+    FIT_UNDO[L.key] = snap;
+    changed(); render();
+    toast(`Цены работ уровня «${L.title}» пересчитаны (≈ ${pct > 0 ? '+' : ''}${pct}%).`, 'ok', 12000, ['Отменить подгонку', () => undoFit(L.key)]);
+  });
+}
+function undoFit(k) {
+  const snap = FIT_UNDO[k]; if (!snap) return;
+  const by = Object.fromEntries(D.works.map(w => [w.key, w]));
+  snap.forEach(([key, v]) => { if (by[key]) by[key][k] = v; });
+  delete FIT_UNDO[k]; changed(); render();
+  toast('Подгонка отменена: прежние цены работ вернулись.', 'ok');
 }
 
-/* ---------- проверка ---------- */
-function validate() {
-  const e = [], slugs = new Set();
-  const bad = v => v == null || v === '' || !Number.isFinite(+v);
-  D.objects.forEach(o => {
+/* ---------- проверка перед сохранением ---------- */
+/* пустые пункты списков, которые убираем при сохранении */
+function empties(X) {
+  const out = [];
+  const sweep = (arr, isEmpty, where) => { const n = arr.filter(isEmpty).length; if (n) out.push({ where, n, apply: () => { for (let i = arr.length - 1; i >= 0; i--) if (isEmpty(arr[i])) arr.splice(i, 1); } }); };
+  X.levels.forEach(L => sweep(L.points || [], blank, `«${L.title}»: строчки с галочками`));
+  sweep(X.includes.yes, blank, 'Что входит в цену');
+  sweep(X.includes.no, blank, 'Что не входит в цену');
+  sweep(X.facts, f => blank(f.big) && blank(f.unit) && blank(f.text), 'Цифры на главной');
+  sweep(X.steps, x => blank(x.title) && blank(x.text), 'Как работаем');
+  sweep(X.guarantees, x => blank(x.title) && blank(x.text), 'Гарантии');
+  sweep(X.faq.home, x => blank(x.q) && blank(x.a), 'Частые вопросы (главная)');
+  sweep(X.faq.turnkey, x => blank(x.q) && blank(x.a), 'Частые вопросы (под ключ)');
+  sweep(X.reviews, r => blank(r.name) && blank(r.text), 'Отзывы');
+  return out;
+}
+function validate(X) {
+  const e = [], warn = [];
+  const bySlug = new Map();
+  const O = JSON.parse(ORIG);
+  X.objects.forEach((o, i) => {
     const n = `Объект «${o.title || o.slug || 'без названия'}»`;
+    if (blank(o.title)) e.push(`${n}: нет названия`);
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.slug || '')) e.push(`${n}: адрес страницы — только латинские буквы, цифры и дефис (например, zhk-sever)`);
-    else if (slugs.has(o.slug)) e.push(`${n}: адрес «${o.slug}» уже занят другим объектом`);
-    slugs.add(o.slug);
-    if (!String(o.title || '').trim()) e.push(`${n}: нет названия`);
+    else { if (!bySlug.has(o.slug)) bySlug.set(o.slug, []); bySlug.get(o.slug).push(i); }
     if (!o.photos.length) e.push(`${n}: нет ни одного фото — без фото объект на сайте не показывается`);
-    ['year', 'area', 'rooms', 'months'].forEach(k => { if (o[k] != null && !Number.isFinite(+o[k])) e.push(`${n}: поле «${k}» должно быть числом`); });
+    [['year', 'год', { req: true, int: true, min: 1990, max: YEAR }], ['area', 'площадь', { pos: true }], ['rooms', 'комнат', { pos: true, int: true }], ['months', 'срок', { pos: true }]]
+      .forEach(([k, l, r]) => { const m = numErr(o[k], r); if (m) e.push(`${n}: ${l} — ${m}`); });
   });
-  D.reviews.forEach((r, i) => {
+  bySlug.forEach((idx, slug) => {
+    if (idx.length < 2) return;
+    const nm = i => `«${X.objects[i].title || 'без названия'}»`;
+    const nw = idx.filter(i => NEWOBJ.has(D.objects[i])), old = idx.filter(i => !NEWOBJ.has(D.objects[i]));
+    if (nw.length) nw.forEach(i => e.push(`Новый объект ${nm(i)}: адрес страницы «${slug}» уже занят объектом ${idx.filter(j => j !== i).map(nm).join(', ')}. Поменяйте адрес у нового объекта.`));
+    else e.push(`Объекты ${old.map(nm).join(' и ')}: одинаковый адрес страницы «${slug}»`);
+  });
+  X.reviews.forEach((r, i) => {
     const n = `Отзыв ${i + 1}${r.name ? ' (' + r.name + ')' : ''}`;
-    if (!slugs.has(r.obj)) e.push(`${n}: не выбран объект`);
-    if (!String(r.name || '').trim() || !String(r.text || '').trim()) e.push(`${n}: заполните имя и текст`);
+    if (!bySlug.has(r.obj)) e.push(`${n}: не выбран объект`);
+    if (blank(r.name) || blank(r.text)) e.push(`${n}: заполните имя и текст`);
   });
-  D.levels.forEach(L => {
-    if (!String(L.title || '').trim()) e.push(`Уровень ${L.key}: нет названия`);
-    if (bad(L.pm2) || +L.pm2 <= 0) e.push(`Уровень «${L.title}»: укажите цену за м²`);
+  X.levels.forEach(L => {
+    const n = `Уровень «${L.title || 'без названия'}»`;
+    if (blank(L.title)) e.push(`${n}: нет названия`);
+    const m = numErr(L.pm2, { req: true, pos: true }); if (m) e.push(`${n}: цена за м² — ${m}`);
+    const pr = X.presets[L.key] || {};
+    const mi = numErr(pr.installations, { int: true, min: 0, max: 6 }); if (mi) e.push(`${n}, настройки калькулятора: инсталляций — ${mi}`);
+    const ml = numErr(pr.led, { min: 0, max: 500 }); if (ml) e.push(`${n}, настройки калькулятора: подсветка — ${ml}`);
+    if (pr.walls === 'decor') { const s = pr.decorShare == null ? null : Math.round(pr.decorShare * 1000) / 10; const md = numErr(s, { req: true, int: true, min: 5, max: 100 }); if (md) e.push(`${n}, настройки калькулятора: сколько стен под декор, % — ${md}`); }
   });
-  D.works.forEach(w => {
-    const n = `Прайс: «${w.name || 'работа без названия'}»`;
-    if (!String(w.name || '').trim()) e.push(`${n}: нет названия`);
-    if (!String(w.unit || '').trim()) e.push(`${n}: нет единицы измерения`);
-    D.levels.forEach(L => { if (bad(w[L.key]) || +w[L.key] < 0) e.push(`${n}: цена для уровня «${L.title}» должна быть числом`); });
+  X.works.forEach(w => {
+    const n = `Цены на работы: «${w.name || 'работа без названия'}»`;
+    if (blank(w.name)) e.push(`${n}: нет названия`);
+    if (blank(w.unit)) e.push(`${n}: нет единицы измерения`);
+    X.levels.forEach(L => { const m = numErr(w[L.key], { req: true, min: 0 }); if (m) e.push(`${n}: цена для уровня «${L.title}» — ${m}`); });
   });
-  D.groups.forEach((g, i) => { if (!String(g.title || '').trim()) e.push(`Раздел прайса ${i + 1}: нет названия`); });
-  [['home', 'главная'], ['turnkey', 'под ключ']].forEach(([k, t]) => D.faq[k].forEach((f, i) => {
-    if (!String(f.q || '').trim() || !String(f.a || '').trim()) e.push(`Вопросы (${t}) №${i + 1}: заполните вопрос и ответ`);
+  X.groups.forEach((g, i) => { if (blank(g.title)) e.push(`Раздел прайса ${i + 1}: нет названия`); });
+  Object.entries(X.calc.options).forEach(([g, os]) => Object.values(os).forEach((x, i) => { if (blank(x.t)) e.push(`Калькулятор: у варианта ${i + 1} в группе «${g}» нет названия`); }));
+  X.stages.forEach((s, i) => { if (blank(s)) e.push(`Этап ремонта ${i + 1}: нет названия`); });
+  [['home', 'главная'], ['turnkey', 'под ключ']].forEach(([k, t]) => X.faq[k].forEach((f, i) => {
+    if (blank(f.q) || blank(f.a)) e.push(`Частые вопросы (${t}) №${i + 1}: заполните вопрос и ответ`);
   }));
-  if (!String(D.contacts.phone || '').replace(/\D/g, '').match(/^\d{10,11}$/)) e.push('Контакты: телефон должен содержать 10–11 цифр');
-  if (!/^\S+@\S+\.\S+$/.test(D.contacts.email || '')) e.push('Контакты: проверьте адрес почты');
-  if (D.contacts.leadEmail && !/^\S+@\S+\.\S+$/.test(D.contacts.leadEmail)) e.push('Контакты: проверьте почту для заявок');
-  return e;
+  X.facts.forEach((f, i) => { if (blank(f.big) || blank(f.text)) e.push(`Цифры на главной №${i + 1}: заполните число и подпись`); });
+  X.steps.forEach((f, i) => { if (blank(f.title) || blank(f.text)) e.push(`Как работаем, шаг ${i + 1}: заполните заголовок и текст`); });
+  X.guarantees.forEach((f, i) => { if (blank(f.title) || blank(f.text)) e.push(`Гарантии, пункт ${i + 1}: заполните заголовок и текст`); });
+  const C = X.contacts;
+  if (!normPhone(C.phone)) e.push('Контакты: телефон — нужен российский номер, например +7 (915) 082-82-21');
+  if (!EMAIL.test(String(C.email || '').trim())) e.push('Контакты: проверьте адрес почты');
+  if (!blank(C.leadEmail) && !EMAIL.test(String(C.leadEmail).trim())) e.push('Контакты: проверьте почту для заявок');
+  [['wa', 'WhatsApp'], ['tg', 'Telegram'], ['max', 'MAX']].forEach(([k, t]) => {
+    if (blank(C[k])) { if (!blank((O.contacts || {})[k])) warn.push(`${t}: ссылка пустая — кнопка не будет показана на сайте.`); }
+    else if (!/^https:\/\/\S+$/.test(String(C[k]).trim())) e.push(`Контакты: ссылка ${t} должна начинаться с https://`);
+  });
+  return { e, warn };
 }
 
 /* ---------- сохранение ---------- */
@@ -840,28 +1291,68 @@ function plan() {
   if (nAdd || nDel) msg += ` (фото: ${nAdd ? '+' + nAdd : ''}${nAdd && nDel ? ', ' : ''}${nDel ? '−' + nDel : ''})`;
   return { add, del, sections, msg, nAdd, nDel };
 }
+/* понятный список «что изменится» */
+function summary(X) {
+  const O = JSON.parse(ORIG), out = [];
+  Object.keys(SECT_H).concat(Object.keys(X).filter(k => !SECT_H[k])).forEach(k => {
+    if (JSON.stringify(O[k]) === JSON.stringify(X[k])) return;
+    if (k !== 'objects') return out.push(SECT_H[k] || k);
+    const os = new Map((O.objects || []).map(o => [o.slug, o])), xs = new Map(X.objects.map(o => [o.slug, o]));
+    const nm = o => `«${o.title || o.slug}»`;
+    const added = X.objects.filter(o => !os.has(o.slug)), gone = (O.objects || []).filter(o => !xs.has(o.slug));
+    const ch = X.objects.filter(o => os.has(o.slug) && JSON.stringify(o) !== JSON.stringify(os.get(o.slug)));
+    const common = X.objects.filter(o => os.has(o.slug)).map(o => o.slug).join('|');
+    const commonO = (O.objects || []).filter(o => xs.has(o.slug)).map(o => o.slug).join('|');
+    if (added.length) out.push('Новые объекты: ' + added.map(nm).join(', '));
+    if (gone.length) out.push('Удаляются объекты: ' + gone.map(nm).join(', '));
+    if (ch.length) out.push('Изменены объекты: ' + ch.map(nm).join(', '));
+    if (common !== commonO) out.push('Порядок объектов');
+  });
+  return out;
+}
 function progress(t) { $('#dirty').textContent = t; $('#dirty').className = ''; }
 
-$('#save').onclick = async () => {
-  if (busy || !isDirty()) return;
-  const errs = validate();
-  if (errs.length) return modal('Нужно поправить перед сохранением', h('ul', null, errs.map(x => h('li', null, x))));
+function startSave() {
+  if (busy || PROCESSING || !isDirty()) return;
+  const np = normPhone(D.contacts.phone); if (np && np !== D.contacts.phone) D.contacts.phone = np;
+  const X = structuredClone(D); empties(X).forEach(a => a.apply());
+  const { e, warn } = validate(X);
+  if (e.length) return modal('Нужно поправить перед сохранением', h('ul', null, e.map(x => h('li', null, x))));
+  const em = empties(D);
+  const P = plan(), lines = summary(X);
+  const nDel = P.nDel;
+  if (P.nAdd) lines.push(`Новых фото: ${P.nAdd}`);
+  if (nDel) lines.push(`Удаляемых фото: ${nDel}`);
+  modal('Сохранить изменения на сайт?', h('div', null,
+    h('p', null, 'Что изменится:'),
+    lines.length ? h('ul', null, lines.map(x => h('li', null, x))) : h('p', { class: 'muted', style: 'margin:8px 0' }, 'Только пустые строчки — они будут убраны.'),
+    em.length ? h('p', { class: 'hint' }, 'Пустые строчки будут убраны: ', em.map(x => `${x.where} (${x.n})`).join(', '), '.') : null,
+    warn.length ? h('div', { class: 'wbox' }, warn.map(w => h('div', null, w))) : null,
+    LOCAL ? null : h('p', { class: 'muted', style: 'margin-top:8px' }, 'На сайте изменения появятся через 1–3 минуты после сохранения.')),
+    [['Сохранить', () => {
+      if (em.length) { em.forEach(a => a.apply()); render(); }
+      if (LOCAL) localResult(); else doSave(false);
+    }, 'primary'], ['Отмена']]);
+}
+function localResult() {
+  const P = plan(), txt = serialize();
+  modal('Локальный режим: что было бы сохранено', h('div', null,
+    h('p', null, h('b', null, 'Коммит: '), P.msg),
+    h('p', { style: 'margin-top:8px' }, `content.js: ${fmt(new Blob([txt]).size / 1024)} КБ; изменены разделы: ${P.sections.map(k => SECT[k] || k).join(', ') || '—'}`),
+    P.add.length ? [h('p', { style: 'margin-top:8px' }, h('b', null, 'Новые файлы:')), h('ul', null, P.add.map(x => h('li', { class: 'mono', style: 'font-size:13px' }, `${x.path} — ${fmt(x.blob.size / 1024)} КБ`)))] : null,
+    P.del.length ? [h('p', { style: 'margin-top:8px' }, h('b', null, 'Удалить файлы:')), h('ul', null, P.del.map(x => h('li', { class: 'mono', style: 'font-size:13px' }, x)))] : null),
+    [['Закрыть', null, 'primary'], ['Скачать content.js', () => { const a = h('a', { href: URL.createObjectURL(new Blob([txt], { type: 'text/javascript' })), download: 'content.js' }); a.click(); }]]);
+}
+/* force — сохранить поверх изменений, сделанных в другом месте */
+async function doSave(force) {
+  if (busy) return;
   const P = plan();
-  if (LOCAL) {
-    const txt = serialize();
-    return modal('Локальный режим: что было бы сохранено', h('div', null,
-      h('p', null, h('b', null, 'Коммит: '), P.msg),
-      h('p', { style: 'margin-top:8px' }, `content.js: ${fmt(new Blob([txt]).size / 1024)} КБ; изменены разделы: ${P.sections.map(k => SECT[k] || k).join(', ') || '—'}`),
-      P.add.length ? [h('p', { style: 'margin-top:8px' }, h('b', null, 'Новые файлы:')), h('ul', null, P.add.map(x => h('li', { class: 'mono', style: 'font-size:13px' }, `${x.path} — ${fmt(x.blob.size / 1024)} КБ`)))] : null,
-      P.del.length ? [h('p', { style: 'margin-top:8px' }, h('b', null, 'Удалить файлы:')), h('ul', null, P.del.map(x => h('li', { class: 'mono', style: 'font-size:13px' }, x)))] : null),
-      [['Скачать content.js', () => { const a = h('a', { href: URL.createObjectURL(new Blob([txt], { type: 'text/javascript' })), download: 'content.js' }); a.click(); }], ['Закрыть', null, 'primary']]);
-  }
   busy = true; changed();
   try {
     progress('Проверяю, не менялся ли сайт…');
     const ref = await gh(`/repos/${REPO}/git/ref/heads/${BRANCH}`);
     const head = ref.object.sha;
-    if (head !== BASE) {
+    if (!force && head !== BASE) {
       const f = await gh(`/repos/${REPO}/contents/${CPATH}?ref=${head}`);
       if (f.sha !== FILE_SHA) { const e = new Error('conflict'); e.conflict = true; throw e; }
     }
@@ -886,29 +1377,57 @@ $('#save').onclick = async () => {
     const nc = await gh(`/repos/${REPO}/git/commits`, { method: 'POST', body: { message: P.msg, tree: nt.sha, parents: [head] } });
     await gh(`/repos/${REPO}/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: { sha: nc.sha, force: false } });
     BASE = nc.sha; FILE_SHA = cb.sha; ORIG = JSON.stringify(D);
-    PEND.forEach((r, p) => THUMB.set(p, r.url)); PEND.clear(); DEL.clear(); NEWOBJ = new WeakSet();
+    D.objects.forEach(o => o.photos.forEach(p => { const r = PEND.get(p); if (r) THUMB.set(o.slug + '/' + p.n, r.url); }));
+    PEND.clear(); DEL.clear(); NEWOBJ = new WeakSet(); SLUGMAN = new WeakSet(); FIT_UNDO = {};
     busy = false; render();
     modal('Сохранено', h('p', null, 'Изменения отправлены. На сайте они появятся через 1–3 минуты. Если страница сайта показывает старое — обновите её ещё раз чуть позже.'), [['Хорошо', null, 'primary']]);
   } catch (e) {
     busy = false; changed();
-    if (e.conflict || e.status === 409 || e.status === 422)
-      modal('Сайт изменился', h('p', null, 'Пока вы редактировали, данные сайта обновились (другим человеком или из другой вкладки). Чтобы ничего не затереть, сохранение остановлено. Перепишите свои изменения на бумажку, обновите страницу админки и внесите их снова.'),
-        [['Обновить страницу', () => { ORIG = JSON.stringify(D); PEND.clear(); DEL.clear(); location.reload(); }, 'primary'], ['Закрыть']]);
+    if (e.conflict || e.status === 409 || e.status === 422) conflictModal();
+    else if (e.network) modal('Нет связи', h('p', null, NET_MSG));
     else if (e.status === 401 || e.status === 403)
-      modal('Нет доступа', h('p', null, 'GitHub не принял ключ: возможно, истёк срок или у ключа нет права «Contents: Read and write». Выйдите и войдите с новым ключом.'));
-    else modal('Не получилось сохранить', h('p', null, 'Ошибка: ' + e.message + '. Проверьте интернет и попробуйте ещё раз — ничего не потеряно, пока вы не закрыли страницу.'));
+      modal('Нет доступа', h('p', null, 'GitHub не принял ключ: возможно, истёк срок или у ключа нет права «Contents: Read and write». Правки пока на месте: не закрывайте страницу, войдите с новым ключом в другой вкладке и задайте пароль, потом нажмите «Сохранить» здесь ещё раз.'));
+    else modal('Не получилось сохранить', h('p', null, 'GitHub ответил ошибкой: ' + e.message + '. Подождите минуту и нажмите «Сохранить» ещё раз — правки не потеряны, пока вы не закрыли страницу.'));
   }
-};
+}
+function conflictModal() {
+  modal('Сайт изменился', h('div', null,
+    h('p', null, 'Пока вы редактировали, на сайте сохранили другие изменения (с другого устройства или из другой вкладки). Ваши правки никуда не делись. Выберите, что сделать:'),
+    h('ul', null,
+      h('li', null, h('b', null, 'Сохранить мою версию поверх'), ' — на сайте будет ровно то, что сейчас в админке, со всеми вашими фото. Тексты и цены, изменённые в другом месте, заменятся вашими.'),
+      h('li', null, h('b', null, 'Загрузить версию с сайта'), ' — откроется то, что сейчас на сайте, а ваши несохранённые правки пропадут.'))),
+    [['Сохранить мою версию поверх', () => { doSave(true); }, 'primary'],
+     ['Загрузить версию с сайта (мои несохранённые правки пропадут)', () => { reloadFromSite(); }],
+     ['Закрыть']]);
+}
+async function reloadFromSite() {
+  progress('Загружаю версию с сайта…');
+  try { await load(); toast('Загружена версия с сайта.', 'ok'); }
+  catch (e) { changed(); modal('Не получилось загрузить', h('p', null, e.network ? 'Нет связи с интернетом. Проверьте подключение и попробуйте ещё раз — ваши правки пока на месте.' : 'Ошибка: ' + e.message)); }
+}
+function resetAll() {
+  if (busy || PROCESSING || !isDirty()) return;
+  ask('Отменить все изменения?', 'Всё, что вы поменяли после последнего сохранения (вместе с новыми фото), пропадёт. Вернётся то, что сейчас на сайте.', 'Отменить изменения', () => {
+    D = JSON.parse(ORIG);
+    PEND.forEach(p => URL.revokeObjectURL(p.url)); PEND.clear(); DEL.clear();
+    NEWOBJ = new WeakSet(); SLUGMAN = new WeakSet(); FIT_UNDO = {};
+    CUR = D.objects.length ? Math.min(Math.max(CUR, 0), D.objects.length - 1) : -1;
+    render(); toast('Все изменения отменены.', 'ok');
+  }, 'danger');
+}
+$('#save').onclick = startSave;
+$('#reset').onclick = resetAll;
 
 /* ---------- старт ---------- */
 (async () => {
   if (typeof makeEngine !== 'function') { $('#app').textContent = 'Не загрузился assets/engine.js'; return; }
   if (!LOCAL && !TOKEN) return loginView();
+  $('#app').replaceChildren(h('p', { class: 'muted' }, 'Загружаю данные сайта…'));
   try { await load(); }
   catch (e) {
     if (LOCAL) { $('#app').textContent = 'Ошибка загрузки: ' + e.message; return; }
     if (e.status === 401) { TOKEN = ''; store.set(''); return loginView('Сохранённый ключ больше не действует. Войдите заново.'); }
-    loginView('Не получилось загрузить данные: ' + e.message);
+    loginView(loadErr(e));
   }
 })();
 </script>
