@@ -175,7 +175,7 @@ function reviewCard(r, opts = {}) {
   const facts = o ? [o.area && `${o.area} м²`, o.rooms && `${o.rooms}-комн.`, o.months && OBJ.months(o)].filter(Boolean).join(' · ') : '';
   const body = `
     <blockquote>${r.text}</blockquote>
-    <p class="rv-who"><span class="av" aria-hidden="true">${r.name[0]}</span><span><b>${r.name}</b>${when ? `<small>ремонт в ${when}</small>` : ''}</span></p>
+    <p class="rv-who"><b>${r.name}</b>${when ? `<small>ремонт в ${when}</small>` : ''}</p>
     ${o && opts.link ? `<span class="rv-obj"><span><b>${o.title}</b>${facts ? `<small>${facts}</small>` : ''}</span><span class="go">Смотреть объект${ico('arrow')}</span></span>` : ''}`;
   return o && opts.link
     ? `<a class="rv" href="obekt.html?o=${o.slug}#otzyv">${body}</a>`
