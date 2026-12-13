@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="assets/v2.css?v=202612131436">
 <script src="../assets/objects.js?v=202612131436" defer></script>
+<script src="../assets/reviews.js?v=1" defer></script>
 <script src="assets/v2.js?v=202612131436" defer></script>
 <style>
 .page-hero h1{font-size:clamp(30px,8vw,54px)}
@@ -60,9 +61,16 @@
   </div>
 </section>
 
+<section class="sec white" id="rv-sec" hidden>
+  <div class="wrap">
+    <div class="head"><span class="label"><b>02</b> Отзыв</span><h2>Что говорит заказчик</h2></div>
+    <div id="rv"></div>
+  </div>
+</section>
+
 <section class="sec white">
   <div class="wrap">
-    <div class="head"><span class="label"><b>02</b> Ещё объекты</span><h2>Другие работы</h2></div>
+    <div class="head"><span class="label"><b id="more-n">02</b> Ещё объекты</span><h2>Другие работы</h2></div>
     <div class="rail" id="more"></div>
     <p class="swipe"><svg class="i"><use href="#i-swipe"/></svg>Листайте в сторону</p>
   </div>
@@ -100,6 +108,13 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!o.done) document.querySelector('.tabs [data-f="d"]').remove();
   if (!o.process) document.querySelector('.tabs [data-f="p"]').remove();
   initGallery(document.getElementById('gallery'), o.photos);
+  // отзыв по этому объекту, если есть
+  const rv = (window.REVIEWS || []).filter(r => r.obj === o.slug);
+  if (rv.length) {
+    document.getElementById('rv').innerHTML = rv.map(r => reviewCard(r)).join('');
+    document.getElementById('rv-sec').hidden = false;
+    document.getElementById('more-n').textContent = '03';
+  }
   document.getElementById('more').innerHTML = all.filter(x => x !== o && x.done >= 4).slice(0, 3).map(x => objCard(x)).join('');
 });
 </script>

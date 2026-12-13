@@ -165,6 +165,25 @@ const OBJ = {
 };
 
 // карточка объекта: фото, ярлык, место, название, 2–4 цифры, ссылка
+/* ---------- отзывы (данные — ../assets/reviews.js) ----------
+   photo:true — карточка с фото объекта сверху (главная), без фото — для страницы объекта */
+function reviewCard(r, opts = {}) {
+  const o = window.OBJECTS && window.OBJECTS.find(x => x.slug === r.obj);
+  const when = o ? o.year : '';
+  const facts = o ? [o.area && `${o.area} м²`, o.months && OBJ.months(o)].filter(Boolean).join(' · ') : '';
+  const top = o && opts.photo ? `
+    <a class="rv-ph" href="obekt.html?o=${o.slug}" tabindex="-1" aria-hidden="true">
+      <img src="${o.coverPhoto.md}" srcset="${o.coverPhoto.sm} 720w, ${o.coverPhoto.md} 1200w" sizes="(min-width:960px) 400px, 85vw" alt="" loading="lazy">
+    </a>` : '';
+  return `<article class="rv${opts.photo ? '' : ' wide'}">${top}
+    ${r.sample ? '<span class="sample">образец</span>' : ''}
+    <div class="rv-in">
+      <blockquote>${r.text}</blockquote>
+      <p class="rv-who"><span class="av" aria-hidden="true">${r.name[0]}</span><span><b>${r.name}</b>${when ? `<small>ремонт в ${when}</small>` : ''}</span></p>
+      ${o && opts.photo ? `<a class="rv-obj" href="obekt.html?o=${o.slug}"><span><small>Объект</small><b>${o.title}</b>${facts ? `<small>${facts}</small>` : ''}</span>${ico('arrow')}</a>` : ''}
+    </div></article>`;
+}
+
 function objCard(o, opts = {}) {
   const c = o.coverPhoto;
   const specs = [
@@ -351,6 +370,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const want = el.dataset.objects;
     const list = want === 'all' ? window.OBJECTS : want.split(',').map(s => window.OBJECTS.find(o => o.slug === s)).filter(Boolean);
     el.innerHTML = list.map(o => objCard(o, { full: el.hasAttribute('data-full') })).join('');
+  });
+
+  // отзывы: <div data-reviews> — все, с фото объектов
+  if (window.REVIEWS) document.querySelectorAll('[data-reviews]').forEach(el => {
+    el.innerHTML = window.REVIEWS.map(r => reviewCard(r, { photo: true })).join('');
   });
 
   // формы — в прототипе никуда не отправляются
