@@ -57,11 +57,10 @@
   <div class="wrap">
     <div class="head"><span class="label"><b>01</b> Паспорт объекта</span><h2>Что за объект</h2></div>
     <dl class="passport" id="passport"></dl>
-    <p class="note"><svg class="i"><use href="#i-info"/></svg>В прототипе площадь, срок и уровень отделки — примерные, заменим реальными.</p>
   </div>
 </section>
 
-<section class="sec white" id="rv-sec" hidden>
+<section class="sec white" id="otzyv" hidden>
   <div class="wrap">
     <div class="head"><span class="label"><b>02</b> Отзыв</span><h2>Что говорит заказчик</h2></div>
     <div id="rv"></div>
@@ -99,12 +98,11 @@ document.addEventListener('DOMContentLoaded', () => {
     `<span>${ico(o.kind === 'Дом' ? 'home' : 'door')}${o.kind}</span><span>${ico('pin')}${o.place}</span><span>${ico('calendar')}${o.year}</span>`;
   document.getElementById('title').textContent = o.title;
   document.getElementById('summary').textContent = o.summary;
-  const tbd = '<dd class="tbd">уточняется</dd>';
   document.getElementById('passport').innerHTML = [
-    ['Что', 'home', `<dd>${o.kind}</dd>`], ['Где', 'pin', `<dd>${o.place}</dd>`], ['Было', 'layers', `<dd>${OBJ.from(o)}</dd>`], ['Отделка', 'roller', o.level ? `<dd>${o.level}</dd>` : tbd],
-    ['Площадь', 'area', o.area ? `<dd class="mono">${o.area} м²</dd>` : tbd], ['Комнат', 'door', o.rooms ? `<dd class="mono">${o.rooms}</dd>` : '<dd>—</dd>'],
-    ['Срок', 'clock', o.months ? `<dd class="mono">${OBJ.months(o)}</dd>` : tbd], ['Когда', 'calendar', `<dd>${o.period}</dd>`],
-  ].map(([k, i, v]) => `<div><dt>${ico(i)}${k}</dt>${v}</div>`).join('');
+    ['Что', 'home', `<dd>${o.kind}</dd>`], ['Где', 'pin', `<dd>${o.place}</dd>`], ['Было', 'layers', `<dd>${OBJ.from(o)}</dd>`], ['Отделка', 'roller', o.level && `<dd>${o.level}</dd>`],
+    ['Площадь', 'area', o.area && `<dd class="mono">${o.area} м²</dd>`], ['Комнат', 'door', o.rooms && `<dd class="mono">${o.rooms}</dd>`],
+    ['Срок', 'clock', o.months && `<dd class="mono">${OBJ.months(o)}</dd>`], ['Когда', 'calendar', `<dd>${o.period}</dd>`],
+  ].filter(([, , v]) => v).map(([k, i, v]) => `<div><dt>${ico(i)}${k}</dt>${v}</div>`).join('');
   if (!o.done) document.querySelector('.tabs [data-f="d"]').remove();
   if (!o.process) document.querySelector('.tabs [data-f="p"]').remove();
   initGallery(document.getElementById('gallery'), o.photos);
@@ -112,7 +110,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const rv = (window.REVIEWS || []).filter(r => r.obj === o.slug);
   if (rv.length) {
     document.getElementById('rv').innerHTML = rv.map(r => reviewCard(r)).join('');
-    document.getElementById('rv-sec').hidden = false;
+    const sec = document.getElementById('otzyv'); sec.hidden = false;
+    // переход с главной по ссылке …#otzyv: блок появился только сейчас, поэтому прокручиваем к нему сами
+    if (location.hash === '#otzyv') requestAnimationFrame(() => sec.scrollIntoView());
     document.getElementById('more-n').textContent = '03';
   }
   document.getElementById('more').innerHTML = all.filter(x => x !== o && x.done >= 4).slice(0, 3).map(x => objCard(x)).join('');

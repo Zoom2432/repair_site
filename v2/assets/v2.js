@@ -137,8 +137,8 @@ function footer() {
         <li>${HOURS}</li>
       </ul></div>
       <div class="legal">
-        <span>ИП Статов П. [уточнить], ИНН 000000000000 · Москва и Московская область</span>
-        <span><a href="#">Политика обработки персональных данных</a> · <a href="${ROOT}index.html">Прежняя версия сайта</a></span>
+        <span>© Статов. Ремонт · Москва и Московская область</span>
+        <span><a href="#">Политика обработки персональных данных</a></span>
       </div>
     </div>
   </footer>`;
@@ -166,22 +166,20 @@ const OBJ = {
 
 // карточка объекта: фото, ярлык, место, название, 2–4 цифры, ссылка
 /* ---------- отзывы (данные — ../assets/reviews.js) ----------
-   photo:true — карточка с фото объекта сверху (главная), без фото — для страницы объекта */
+   Главное в карточке — сам отзыв, ниже автор и объект.
+   link:true — вся карточка ведёт на страницу объекта, к блоку отзыва (#otzyv).
+   Без link — карточка на странице самого объекта. */
 function reviewCard(r, opts = {}) {
   const o = window.OBJECTS && window.OBJECTS.find(x => x.slug === r.obj);
   const when = o ? o.year : '';
-  const facts = o ? [o.area && `${o.area} м²`, o.months && OBJ.months(o)].filter(Boolean).join(' · ') : '';
-  const top = o && opts.photo ? `
-    <a class="rv-ph" href="obekt.html?o=${o.slug}" tabindex="-1" aria-hidden="true">
-      <img src="${o.coverPhoto.md}" srcset="${o.coverPhoto.sm} 720w, ${o.coverPhoto.md} 1200w" sizes="(min-width:960px) 400px, 85vw" alt="" loading="lazy">
-    </a>` : '';
-  return `<article class="rv${opts.photo ? '' : ' wide'}">${top}
-    ${r.sample ? '<span class="sample">образец</span>' : ''}
-    <div class="rv-in">
-      <blockquote>${r.text}</blockquote>
-      <p class="rv-who"><span class="av" aria-hidden="true">${r.name[0]}</span><span><b>${r.name}</b>${when ? `<small>ремонт в ${when}</small>` : ''}</span></p>
-      ${o && opts.photo ? `<a class="rv-obj" href="obekt.html?o=${o.slug}"><span><small>Объект</small><b>${o.title}</b>${facts ? `<small>${facts}</small>` : ''}</span>${ico('arrow')}</a>` : ''}
-    </div></article>`;
+  const facts = o ? [o.area && `${o.area} м²`, o.rooms && `${o.rooms}-комн.`, o.months && OBJ.months(o)].filter(Boolean).join(' · ') : '';
+  const body = `
+    <blockquote>${r.text}</blockquote>
+    <p class="rv-who"><span class="av" aria-hidden="true">${r.name[0]}</span><span><b>${r.name}</b>${when ? `<small>ремонт в ${when}</small>` : ''}</span></p>
+    ${o && opts.link ? `<span class="rv-obj"><span><b>${o.title}</b>${facts ? `<small>${facts}</small>` : ''}</span><span class="go">Смотреть объект${ico('arrow')}</span></span>` : ''}`;
+  return o && opts.link
+    ? `<a class="rv" href="obekt.html?o=${o.slug}#otzyv">${body}</a>`
+    : `<article class="rv wide">${body}</article>`;
 }
 
 function objCard(o, opts = {}) {
@@ -374,7 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // отзывы: <div data-reviews> — все, с фото объектов
   if (window.REVIEWS) document.querySelectorAll('[data-reviews]').forEach(el => {
-    el.innerHTML = window.REVIEWS.map(r => reviewCard(r, { photo: true })).join('');
+    el.innerHTML = window.REVIEWS.map(r => reviewCard(r, { link: true })).join('');
   });
 
   // формы — в прототипе никуда не отправляются
