@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="assets/v2.css?v=202612131452">
+<script>document.write('<script src="data/content.js?t=' + Math.floor(Date.now() / 6e4) + '"><\/script>')</script>
+<script src="assets/engine.js?v=1"></script>
 <script src="assets/v2.js?v=202612131452" defer></script>
 <style>
 .brief{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
@@ -63,14 +65,14 @@
         </ul>
       </div>
 
-      <form class="form" id="brief" novalidate>
+      <form class="form" id="brief" novalidate data-send="Заявка с сайта: контакты">
         <div><h2>Написать о квартире</h2><p class="sub">Если удобнее письменно. Достаточно телефона, остальное — по желанию.</p></div>
         <div class="row2">
-          <div class="field"><label for="f-area">Площадь, м²</label><input id="f-area" inputmode="numeric" placeholder="58"></div>
+          <div class="field"><label for="f-area">Площадь, м²</label><input id="f-area" data-f="Площадь, м²" inputmode="numeric" placeholder="58"></div>
           <div class="field"><label for="f-rooms">Комнат</label>
-            <select id="f-rooms"><option>Студия</option><option>1</option><option selected>2</option><option>3</option><option>4+</option></select></div>
+            <select id="f-rooms" data-f="Комнат"><option>Студия</option><option>1</option><option selected>2</option><option>3</option><option>4+</option></select></div>
         </div>
-        <fieldset class="field"><legend>Что сейчас в квартире</legend>
+        <fieldset class="field" data-f="Что сейчас в квартире"><legend>Что сейчас в квартире</legend>
           <div class="chips">
             <label><input type="radio" name="state" id="s1" checked><span>Бетон</span></label>
             <label><input type="radio" name="state" id="s2"><span>White box</span></label>
@@ -80,17 +82,19 @@
           </div></fieldset>
         <div class="row2">
           <div class="field"><label for="f-keys">Когда ключи</label>
-            <select id="f-keys"><option>Уже получили</option><option>В течение 3 месяцев</option><option>Позже</option></select></div>
+            <select id="f-keys" data-f="Когда ключи"><option>Уже получили</option><option>В течение 3 месяцев</option><option>Позже</option></select></div>
           <div class="field"><label for="f-design">Дизайн-проект</label>
-            <select id="f-design"><option>Нет</option><option>Есть</option><option>В работе</option></select></div>
+            <select id="f-design" data-f="Дизайн-проект"><option>Нет</option><option>Есть</option><option>В работе</option></select></div>
         </div>
         <div class="field"><span class="sr" id="f-plan-l">Планировка</span>
           <label class="file"><svg class="i"><use href="#i-upload"/></svg><span><b id="f-plan-n">Приложить планировку</b><small>Фото или PDF — по желанию</small></span><input id="f-plan" type="file" accept="image/*,.pdf" aria-labelledby="f-plan-l"></label></div>
+        <div class="field"><label for="f-name">Как к вам обращаться</label><input id="f-name" data-f="Имя" autocomplete="name" placeholder="Имя"></div>
         <div class="row2">
-          <div class="field"><label for="f-phone">Телефон</label><input id="f-phone" type="tel" placeholder="+7" autocomplete="tel" inputmode="tel"></div>
+          <div class="field"><label for="f-phone">Телефон</label><input id="f-phone" data-f="Телефон" type="tel" placeholder="+7" autocomplete="tel" inputmode="tel"></div>
           <div class="field"><label for="f-msg">Куда ответить</label>
-            <select id="f-msg"><option>Telegram</option><option>WhatsApp</option><option>MAX</option><option>Позвонить</option></select></div>
+            <select id="f-msg" data-f="Куда ответить"><option>Telegram</option><option>WhatsApp</option><option>MAX</option><option>Позвонить</option><option>На почту</option></select></div>
         </div>
+        <div class="field"><label for="f-note">Комментарий</label><textarea id="f-note" data-f="Комментарий" rows="3" placeholder="По желанию"></textarea></div>
         <input class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" name="website">
         <label class="consent"><input type="checkbox" id="f-ok"><span>Согласен на обработку персональных данных по <a href="#">политике</a></span></label>
         <button class="btn primary" type="submit"><svg class="i"><use href="#i-send"/></svg>Отправить</button>

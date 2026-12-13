@@ -499,3 +499,8 @@ html.no-scroll{overflow:hidden}
 /* во время закрытия блок ещё [open] — стрелку возвращаем сразу */
 body details.closing > summary > .i{transform:none!important}
 body :is(.faq details,.pg,.more-opts).closing > summary > .i{background:transparent!important;border-color:var(--ink)!important;color:var(--ink)!important}
+
+/* ошибка отправки формы */
+.form-err{display:none;margin:0;padding:14px 16px;background:#FDECEC;border:1.5px solid #C0392B;color:var(--ink);font-size:16px}
+.form-err a{color:var(--ink);font-weight:600}
+.form.sent .field,.form.sent .row2,.form.sent .consent{opacity:.55;pointer-events:none}

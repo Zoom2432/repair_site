@@ -1,17 +1,25 @@
 /* «Статов. Ремонт» — версия 2. Общие части всех страниц:
    набор иконок, шапка и меню, подвал, нижняя панель, карточки объектов,
    блоки цен, галерея и просмотр фото на весь экран.
-   Данные — общие с версией 1: ../assets/pricing.js (расценки) и ../assets/objects.js (объекты). */
+   Данные — data/content.js (правится в админке), расчёты — assets/engine.js. */
 
-const ROOT = '../'; // где лежат общие фото и данные относительно страниц v2
-const PHONE = '+7 (915) 082-82-21';
-const PHONE_HREF = 'tel:+79150828221';
-const TG = 'https://web.telegram.org/k/#1510070498';
-const WA = 'https://wa.me/79150828221';
-const MAXM = 'https://web.max.ru/166056003';
-const EMAIL = 'pstatov@yandex.ru';
+const ROOT = '../'; // где лежат общие фото относительно страниц v2
+const CT = (window.CONTENT && window.CONTENT.contacts) || {};
+const PHONE = CT.phone || '+7 (915) 082-82-21';
+const PHONE_HREF = 'tel:+' + PHONE.replace(/\D/g, '');
+const TG = CT.tg || '';
+const WA = CT.wa || '';
+const MAXM = CT.max || '';
+const EMAIL = CT.email || 'pstatov@yandex.ru';
 const EXT = ' target="_blank" rel="noopener"';
-const HOURS = 'Ежедневно 9:00–21:00';
+const HOURS = CT.hours || '';
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// короткая разметка в текстах из админки: [текст](ссылка), {base}/{comfort}/{design} — цена за м² уровня
+function rich(s) {
+  const lv = {}; ((window.CONTENT && window.CONTENT.levels) || []).forEach(l => lv[l.key] = l.pm2);
+  return esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => `<a href="${u}">${t}</a>`)
+    .replace(/\{(base|comfort|design)\}/g, (m, k) => lv[k] ? Math.round(lv[k]).toLocaleString('ru-RU') : m);
+}
 
 /* ---------- иконки: <svg class="i"><use href="#i-имя"/></svg> ---------- */
 const ICONS = {
@@ -207,10 +215,12 @@ function renderPricing() {
   const res = Object.fromEntries(keys.map(k => [k, O.compute({ ...REF, ...O.PRESETS[k], level: k })]));
   const mln = n => (n / 1e6).toFixed(1).replace('.', ',') + ' млн ₽';
   const mon = d => num(Math.round(d / 15) / 2) + ' мес.';
-  document.querySelectorAll('[data-pm2]').forEach(el => el.textContent = fmt(Math.round(res[el.dataset.pm2].perM2 / 1000) * 1000));
+  // цена за м² — та, что указана в админке (блок «Сколько стоит ремонт»)
+  const pm2 = k => { const l = (O.LEVELS || []).find(x => x.key === k); return l && +l.pm2 ? +l.pm2 : Math.round(res[k].perM2 / 1000) * 1000; };
+  document.querySelectorAll('[data-pm2]').forEach(el => el.textContent = fmt(pm2(el.dataset.pm2)));
   document.querySelectorAll('[data-ex]').forEach(el => {
-    const r = res[el.dataset.ex];
-    el.innerHTML = `Двушка 58 м² — около <b>${mln(r.work)}</b> за работу, срок около ${mon(r.days)}`;
+    const k = el.dataset.ex;
+    el.innerHTML = `Двушка 58 м² — около <b>${mln(pm2(k) * REF.area)}</b> за работу, срок около ${mon(res[k].days)}`;
   });
   // типовые квартиры строками
   document.querySelectorAll('[data-typical]').forEach(el => {
@@ -218,6 +228,35 @@ function renderPricing() {
     el.innerHTML = T.map(([n, a, rooms, baths]) => { const t = O.compute({ ...O.PRESETS.comfort, level: 'comfort', area: a, rooms, baths, state: 'concrete' });
       return `<div class="row"><span class="n">${a} м²</span><span class="t">${n}</span><span class="v">${fmt(Math.round(t.work / 1000) * 1000)} ₽</span><span class="s">срок ${t.days}–${t.days + 15} дней</span></div>`; }).join('');
   });
+}
+
+/* ---------- блоки из data/content.js ----------
+   <div data-levels[="full"]>  — карточки «Сколько стоит ремонт» (full — с подписью «для кого»)
+   <div data-includes>          — «Входит / Не входит»
+   <ol data-steps>, <div data-guarantees>, <div data-facts>, <div data-faq="home|turnkey"> */
+function renderContent() {
+  const C = window.CONTENT; if (!C) return;
+  const fill = (sel, fn) => document.querySelectorAll(sel).forEach(el => { el.innerHTML = fn(el); });
+  fill('[data-levels]', el => C.levels.map(l => `
+      <article class="price">
+        <div class="top"><span class="ic">${ico(l.icon || 'home')}</span><h3>${esc(l.title)}</h3></div>
+        ${el.dataset.levels === 'full' && l.who ? `<p class="who">${esc(l.who)}</p>` : ''}
+        <p class="sum">от <span data-pm2="${l.key}"></span> ₽ <small>за м²</small></p>
+        <ul class="checks">${(l.points || []).map(p => `<li>${ico('check')}${esc(p)}</li>`).join('')}</ul>
+        <p class="ex" data-ex="${l.key}"></p>
+        <a class="link" href="kalkulyator.html#${l.key}">Посчитать свою квартиру${ico('arrow')}</a>
+      </article>`).join(''));
+  fill('[data-includes]', () => `
+      <div class="yes"><h3><span class="ic ok">${ico('check')}</span>Входит</h3><ul>${C.includes.yes.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+      <div class="no"><h3><span class="ic off">${ico('x')}</span>Не входит</h3><ul>${C.includes.no.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`);
+  fill('[data-steps]', () => C.steps.map(s => `<li><span class="ic">${ico(s.icon)}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join(''));
+  fill('[data-guarantees]', () => C.guarantees.map(s => `<div><span class="ic">${ico(s.icon)}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`).join(''));
+  fill('[data-facts]', () => C.facts.map(f => `<div>${ico(f.icon)}<b>${esc(f.big)}${f.unit ? `<small>${esc(f.unit)}</small>` : ''}</b><span>${esc(f.text)}</span></div>`).join(''));
+  fill('[data-faq]', el => (C.faq[el.dataset.faq] || []).map(f => `<details><summary>${esc(f.q)}${ico('down')}</summary><p>${rich(f.a)}</p></details>`).join(''));
+  // контакты в разметке страниц — подставляем актуальные из данных
+  document.querySelectorAll('a[href^="tel:"]').forEach(a => { a.href = PHONE_HREF; const t = a.lastChild; if (t && t.nodeType === 3 && /\d{3}.*\d{2}.*\d{2}/.test(t.textContent)) t.textContent = PHONE; });
+  [['a[href*="telegram"], a[href*="t.me/"]', TG], ['a[href*="wa.me"]', WA], ['a[href*="max.ru"]', MAXM]].forEach(([s, u]) => u && document.querySelectorAll(s).forEach(a => a.href = u));
+  document.querySelectorAll('a[href^="mailto:"]').forEach(a => { a.href = 'mailto:' + EMAIL; if (a.textContent.includes('@')) a.textContent = EMAIL; });
 }
 
 /* ---------- галерея-слайдер ---------- */
@@ -336,6 +375,7 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+  renderContent();
   renderPricing();
 
   // меню на телефоне
@@ -366,7 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // карточки объектов: <div data-objects="all | slug,slug,…" data-full>
   if (window.OBJECTS) document.querySelectorAll('[data-objects]').forEach(el => {
     const want = el.dataset.objects;
-    const list = want === 'all' ? window.OBJECTS : want.split(',').map(s => window.OBJECTS.find(o => o.slug === s)).filter(Boolean);
+    const list = want === 'all' ? window.OBJECTS : want === 'home' ? window.OBJECTS.filter(o => o.home) : want.split(',').map(s => window.OBJECTS.find(o => o.slug === s)).filter(Boolean);
     el.innerHTML = list.map(o => objCard(o, { full: el.hasAttribute('data-full') })).join('');
   });
 
@@ -375,9 +415,59 @@ document.addEventListener('DOMContentLoaded', () => {
     el.innerHTML = window.REVIEWS.map(r => reviewCard(r, { link: true })).join('');
   });
 
-  // формы — в прототипе никуда не отправляются
-  document.querySelectorAll('form.form').forEach(f => f.addEventListener('submit', e => {
-    e.preventDefault();
-    const ok = f.querySelector('.form-ok'); ok.style.display = 'flex'; ok.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }));
+  document.querySelectorAll('form[data-send]').forEach(initLeadForm);
 });
+
+/* ---------- заявки на почту (FormSubmit.co) ----------
+   <form data-send="Тема письма" [data-extra="имяФункции"]>
+   поля с data-f="Подпись в письме"; телефон — data-f + type=tel (обязателен), согласие — .consent input.
+   data-extra — функция в window, которая возвращает доп. строки письма (например, расчёт калькулятора). */
+const LEAD_URL = 'https://formsubmit.co/ajax/' + EMAIL;
+async function sendLead(subject, fields, file) {
+  const fd = new FormData();
+  fd.append('_subject', subject);
+  fd.append('_template', 'table');
+  fd.append('_captcha', 'false');
+  Object.entries(fields).forEach(([k, v]) => { if (v !== '' && v != null) fd.append(k, v); });
+  if (file) fd.append('attachment', file);
+  const r = await fetch(LEAD_URL, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || 'HTTP ' + r.status);
+  return j;
+}
+function initLeadForm(f) {
+  const btn = f.querySelector('button[type=submit]'), ok = f.querySelector('.form-ok');
+  let err = f.querySelector('.form-err');
+  if (!err) { err = document.createElement('p'); err.className = 'form-err'; err.setAttribute('role', 'alert'); btn.after(err); }
+  const fail = (msg, el) => { err.innerHTML = msg; err.style.display = 'block'; if (el) el.focus(); };
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); err.style.display = 'none';
+    const tel = f.querySelector('input[type=tel]'), agree = f.querySelector('.consent input');
+    if (tel && tel.value.replace(/\D/g, '').length < 10) return fail('Укажите телефон — по нему Пётр с вами свяжется.', tel);
+    if (agree && !agree.checked) return fail('Нужно согласие на обработку данных.', agree);
+    const hp = f.querySelector('.hp');
+    const fields = {};
+    f.querySelectorAll('[data-f]').forEach(el => {
+      let v;
+      if (el.tagName === 'FIELDSET') { const c = el.querySelector('input:checked'); v = c ? c.closest('label').textContent.trim() : ''; }
+      else if (el.type === 'file') return;
+      else if (el.type === 'checkbox') v = el.checked ? 'да' : '';
+      else v = el.value.trim();
+      fields[el.dataset.f] = v;
+    });
+    if (f.dataset.extra && window[f.dataset.extra]) Object.assign(fields, window[f.dataset.extra]());
+    fields['Страница'] = location.href.split('#')[0];
+    const fileIn = f.querySelector('input[type=file]'), file = fileIn && fileIn.files[0];
+    if (file && file.size > 9.5e6) return fail('Файл больше 10 МБ — пришлите его в мессенджер после звонка.', fileIn);
+    const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Отправляем…';
+    try {
+      if (!(hp && hp.value)) await sendLead(f.dataset.send, fields, file);
+      f.classList.add('sent');
+      ok.style.display = 'flex'; ok.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      btn.style.display = 'none';
+    } catch (x) {
+      fail(`Не получилось отправить. Позвоните <a href="${PHONE_HREF}">${PHONE}</a> или напишите на <a href="mailto:${EMAIL}">${EMAIL}</a>.`);
+      btn.disabled = false; btn.innerHTML = label;
+    }
+  });
+}

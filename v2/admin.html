@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Админка — Статов. Ремонт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F7F8FA;--white:#fff;--ink:#14213D;--muted:#56627A;--line:#D9E0EC;--blue:#2B59C3;--blue-dark:#1F4499;--blue-soft:#E7EDF9;--ok:#2E7D4F;--ok-soft:#E3F2E9;--bad:#B3261E;--bad-soft:#FBE9E7;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--sans)}
+a{color:var(--blue)}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:600}
+h2{font-size:22px}h3{font-size:18px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.muted{color:var(--muted);font-size:14px}
+.mono{font-family:var(--mono)}
+[hidden]{display:none!important}
+
+/* шапка */
+.top{position:sticky;top:0;z-index:20;background:var(--white);border-bottom:1px solid var(--line)}
+.top-in{max-width:1200px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.brand{font-weight:600;font-size:17px;margin-right:auto}
+.brand span{color:var(--blue)}
+.top a.site{font-size:14px}
+#dirty{font-size:13px;color:var(--muted)}
+@media(max-width:639px){
+  .top-in{padding:8px 12px;gap:4px 10px}.brand{font-size:15px}
+  #save{order:1;min-height:38px;padding:6px 12px;font-size:14px}
+  #dirty{order:2;margin-right:auto}.top a.site{order:3;font-size:13px}
+  #logout{order:4;min-height:28px;padding:2px 8px;font-size:13px}
+}
+#dirty.on{color:var(--bad)}
+.tabs{max-width:1200px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:10px 10px 12px;font-size:15px;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--blue);font-weight:600}
+
+main{max-width:1200px;margin:0 auto;padding:18px 16px 80px}
+.banner{background:var(--blue-soft);border:1px solid #c9d6f3;padding:10px 14px;margin-bottom:16px;font-size:14px}
+
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border:1.5px solid var(--ink);background:var(--white);cursor:pointer;font-weight:500;font-size:15px;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--blue-soft)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-dark)}
+.btn:disabled{opacity:.45;cursor:default;background:var(--white);color:var(--ink);border-color:var(--ink)}
+.btn.primary:disabled{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.sm{min-height:34px;padding:4px 10px;font-size:14px}
+.btn.add{border-style:dashed;width:100%;margin-top:10px}
+.ib{width:34px;height:34px;min-height:34px;padding:0;border:1px solid var(--line);background:var(--white);cursor:pointer;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.ib:hover:not(:disabled){border-color:var(--ink)}
+.ib:disabled{opacity:.3;cursor:default}
+.ib.del:hover:not(:disabled){border-color:var(--bad);color:var(--bad)}
+.tools{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+
+/* карточки и поля */
+.card{background:var(--white);border:1px solid var(--line);padding:14px;margin-bottom:12px}
+.card-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.card-h .n{font-family:var(--mono);color:var(--muted);font-size:14px}
+.card-h .grow{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec{margin:26px 0 10px}
+.sec:first-child{margin-top:0}
+.sec p{margin-top:4px}
+.grid{display:grid;gap:10px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);min-width:0}
+label.f>span{font-weight:500}
+input[type=text],input[type=number],input[type=password],input[type=url],input[type=email],select,textarea{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);background:var(--white);border-radius:0;min-height:40px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
+input:read-only{background:var(--paper);color:var(--muted)}
+textarea{resize:vertical;min-height:72px}
+input.bad,textarea.bad{border-color:var(--bad);background:var(--bad-soft)}
+label.ck{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;min-height:40px}
+label.ck input{width:20px;height:20px;margin:0}
+.row{display:flex;gap:8px;align-items:flex-start}
+.row>.grow{flex:1;min-width:0}
+.hint{font-size:13px;color:var(--muted);background:var(--paper);border-left:3px solid var(--line);padding:6px 10px;margin:6px 0 10px}
+@media(min-width:640px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}}
+
+/* объекты */
+.objs{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.objs>*,.grid>*{min-width:0}
+@media(min-width:960px){.objs{grid-template-columns:330px 1fr;align-items:start}.olist{position:sticky;top:118px;max-height:calc(100vh - 130px);overflow:auto}}
+.oi{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);background:var(--white);margin-bottom:6px;cursor:pointer}
+.oi.on{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.oi img{width:56px;height:42px;object-fit:cover;background:var(--paper);flex:none}
+.oi .t{flex:1;min-width:0;font-size:14px;line-height:1.3}
+.oi .t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oi .t small{color:var(--muted)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.ph{border:1px solid var(--line);background:var(--white);display:flex;flex-direction:column}
+.ph .img{position:relative;aspect-ratio:4/3;background:var(--paper)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .tag{position:absolute;left:0;top:0;background:var(--blue);color:#fff;font-size:12px;padding:2px 6px}
+.ph .tag.new{left:auto;right:0;background:var(--ok)}
+.ph .b{padding:6px;display:grid;gap:6px}
+.ph input,.ph select{min-height:34px;padding:5px 7px;font-size:14px}
+.ph .tools{justify-content:space-between;flex-wrap:nowrap;gap:2px}
+.ph .ib{width:30px;height:30px;min-height:30px;font-size:14px}
+@media(max-width:639px){.photos{grid-template-columns:1fr 1fr;gap:8px}.card{padding:12px}}
+.drop{display:block;border:1.5px dashed var(--ink);padding:16px;text-align:center;cursor:pointer;margin-top:10px;background:var(--white)}
+.drop:hover{background:var(--blue-soft)}
+.drop input{display:none}
+
+/* уровни */
+.price-now{font-size:14px;padding:8px 10px;background:var(--paper);border:1px solid var(--line)}
+.price-now b{font-family:var(--mono)}
+.price-now.off{background:#FFF6E0;border-color:#F0D58C}
+
+/* прайс работ */
+.wrow{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.wrow:first-of-type{border-top:0}
+.wrow .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.wrow .nums{align-items:end}
+.wrow .nums label{font-size:12px}
+.wrow .nums label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lock{font-size:12px;color:var(--muted);white-space:nowrap}
+@media(min-width:900px){
+  .wrow{grid-template-columns:minmax(0,1fr) 80px 330px 170px auto;align-items:end}
+  .wrow .nums{grid-template-columns:repeat(3,110px)}
+}
+
+/* всплывашки */
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:min(560px,calc(100% - 24px));background:var(--ink);color:#fff;padding:12px 16px;font-size:15px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#toast.ok{background:var(--ok)}#toast.err{background:var(--bad)}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(20,33,61,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal>div{background:var(--white);max-width:640px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px;border:1.5px solid var(--ink)}
+.modal ul{padding-left:20px;margin:10px 0}
+.modal li{margin:4px 0}
+.modal .tools{margin-top:14px;justify-content:flex-end}
+
+/* вход */
+.login{max-width:620px;margin:10px auto}
+.login ol{padding-left:22px}
+.login li{margin:6px 0}
+.login .card{padding:18px}
+.err-t{color:var(--bad);font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <span class="brand">Статов. Ремонт · <span>админка</span></span>
+    <a class="site" href="https://zoom2432.github.io/repair_site/v2/index.html" target="_blank" rel="noopener">Открыть сайт ↗</a>
+    <span id="dirty"></span>
+    <button class="btn primary" id="save" hidden disabled>Сохранить на сайт</button>
+    <button class="btn sm" id="logout" hidden>Выйти</button>
+  </div>
+  <nav class="tabs" id="tabs" hidden></nav>
+</header>
+<main id="app"><p class="muted">Загрузка…</p></main>
+<div id="toast" hidden></div>
+<script src="assets/engine.js?v=1"></script>
+<script>
+'use strict';
+/* ======================================================================
+   Админка «Статов. Ремонт».
+   Читает v2/data/content.js из репозитория на GitHub, даёт его править
+   и сохраняет одним коммитом (вместе с новыми/удалёнными фото).
+   ?local=1 — проверка без GitHub: данные с локального сервера, вместо
+   сохранения показывается список изменений.
+   ====================================================================== */
+const REPO = 'Zoom2432/repair_site', BRANCH = 'main', CPATH = 'v2/data/content.js', MEDIA = 'media/objects/';
+const LOCAL = new URLSearchParams(location.search).has('local');
+const ICONS = 'award home shield clock check sofa compass user team lock camera chat ruler doc pen roller key wallet calc phone area door pin hammer bolt drop wall floor ceiling bath broom truck layers ruble eye calendar photo info'.split(' ');
+/* Эти работы считает калькулятор (assets/engine.js) — удалять нельзя */
+const PROTECTED = new Set('protect demolition partitions panel elPoint lowVoltage ledStrip plumbBath plumbKitchen installation drain vent plaster screed floorHeat waterproof tileStd tileLarge tileXL backsplash ceilStretch ceilGkl ceilComplex puttyWall wallpaper puttyPaint paint decor slopes floorLam floorWood floorTile doorStd doorHidden skirtStd skirtShadow elFinish plumbFinish clean'.split(' '));
+const TABS = [
+  ['objects', 'Объекты'], ['reviews', 'Отзывы'], ['levels', 'Сколько стоит ремонт'], ['works', 'Цены на работы'],
+  ['calc', 'Калькулятор'], ['faq', 'Частые вопросы'], ['texts', 'Контакты и тексты']
+];
+const SECT = { contacts: 'контакты', facts: 'цифры', levels: 'уровни и цены за м²', presets: 'наборы уровней', includes: 'что входит в цену',
+  steps: 'как работаем', guarantees: 'гарантии', faq: 'вопросы', stages: 'этапы', works: 'прайс работ', groups: 'разделы прайса',
+  calc: 'калькулятор', objects: 'объекты', reviews: 'отзывы' };
+
+let D = null, ORIG = '', HEAD = '', BASE = null, FILE_SHA = null;
+let TAB = (location.hash.slice(1) in Object.fromEntries(TABS)) ? location.hash.slice(1) : 'objects';
+let CUR = 0;                    // выбранный объект
+let NEWOBJ = new WeakSet();     // объекты, ещё не сохранённые на сайт (у них можно менять адрес)
+const PEND = new Map();         // фото → { full, md, sm, url } — новые, ещё не загруженные
+const THUMB = new WeakMap();    // фото → objectURL (после сохранения, пока сайт не обновился)
+const DEL = new Set();          // пути файлов к удалению
+let busy = false;
+
+/* ---------- мелочи ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, a, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(a || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (['value', 'checked', 'disabled', 'selected', 'readOnly'].includes(k)) e[k] = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c.nodeType ? c : String(c));
+  return e;
+}
+const fmt = n => Math.round(n).toLocaleString('ru-RU');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = {
+  get() { try { return localStorage.getItem('statov_admin_token') || ''; } catch (e) { return ''; } },
+  set(v) { try { v ? localStorage.setItem('statov_admin_token', v) : localStorage.removeItem('statov_admin_token'); } catch (e) {} }
+};
+let TOKEN = store.get();
+
+let toastT;
+function toast(msg, kind = '', ms = 4000) {
+  const t = $('#toast'); t.textContent = msg; t.className = kind; t.hidden = false;
+  clearTimeout(toastT); if (ms) toastT = setTimeout(() => t.hidden = true, ms);
+}
+function modal(title, body, buttons = [['Закрыть']]) {
+  const m = h('div', { class: 'modal', role: 'dialog' });
+  const close = () => m.remove();
+  m.append(h('div', null, h('h2', null, title), body,
+    h('div', { class: 'tools' }, buttons.map(([t, fn, cls]) => h('button', { class: 'btn ' + (cls || ''), onclick: () => { close(); fn && fn(); } }, t)))));
+  m.addEventListener('click', e => { if (e.target === m) close(); });
+  document.body.append(m);
+  return m;
+}
+
+/* ---------- состояние «есть несохранённое» ---------- */
+const isDirty = () => !!D && (JSON.stringify(D) !== ORIG || PEND.size > 0 || DEL.size > 0);
+function changed() {
+  const d = isDirty();
+  $('#save').disabled = !d || busy;
+  $('#dirty').textContent = busy ? '' : d ? '● есть несохранённые изменения' : 'всё сохранено';
+  $('#dirty').className = d ? 'on' : '';
+}
+addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- GitHub ---------- */
+async function gh(path, opt = {}) {
+  const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', Authorization: 'Bearer ' + TOKEN };
+  if (opt.body) headers['Content-Type'] = 'application/json';
+  const r = await fetch('https://api.github.com' + path, { method: opt.method || 'GET', headers, body: opt.body && JSON.stringify(opt.body), cache: 'no-store' });
+  if (!r.ok) {
+    let m = ''; try { m = (await r.json()).message; } catch (e) {}
+    const err = new Error(m || r.statusText); err.status = r.status; throw err;
+  }
+  return r.status === 204 ? null : r.json();
+}
+const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const blobB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); });
+
+function parseContent(txt) {
+  const i = txt.indexOf('window.CONTENT');
+  if (i < 0) throw new Error('в content.js не найдено window.CONTENT');
+  const a = txt.indexOf('{', i), b = txt.lastIndexOf('}');
+  HEAD = txt.slice(0, i);
+  return JSON.parse(txt.slice(a, b + 1));
+}
+const serialize = () => HEAD + 'window.CONTENT = ' + JSON.stringify(D, null, 1) + ';\n';
+
+async function load() {
+  $('#app').replaceChildren(h('p', { class: 'muted' }, 'Загружаю данные сайта…'));
+  let txt;
+  if (LOCAL) {
+    txt = await (await fetch('data/content.js?t=' + Date.now(), { cache: 'no-store' })).text();
+  } else {
+    const ref = await gh(`/repos/${REPO}/git/ref/heads/${BRANCH}`);
+    BASE = ref.object.sha;
+    const f = await gh(`/repos/${REPO}/contents/${CPATH}?ref=${BASE}`);
+    FILE_SHA = f.sha;
+    txt = b64dec(f.content);
+  }
+  D = parseContent(txt);
+  ORIG = JSON.stringify(D);
+  PEND.forEach(p => URL.revokeObjectURL(p.url)); PEND.clear(); DEL.clear(); NEWOBJ = new WeakSet();
+  CUR = D.objects.length ? 0 : -1;
+  $('#tabs').hidden = false; $('#save').hidden = false; $('#logout').hidden = LOCAL;
+  render();
+}
+
+/* ---------- вход ---------- */
+function loginView(err) {
+  $('#tabs').hidden = true; $('#save').hidden = true; $('#logout').hidden = true; $('#dirty').textContent = '';
+  const inp = h('input', { type: 'password', placeholder: 'github_pat_…', autocomplete: 'off', spellcheck: 'false' });
+  const rem = h('input', { type: 'checkbox', checked: true });
+  const go = async () => {
+    const v = inp.value.trim(); if (!v) return inp.focus();
+    TOKEN = v; if (rem.checked) store.set(v);
+    try { await load(); }
+    catch (e) { TOKEN = ''; store.set(''); loginView(e.status === 401 ? 'Ключ не подошёл: проверьте, что скопировали его целиком и срок не истёк.' : e.status === 404 || e.status === 403 ? 'У этого ключа нет доступа к репозиторию ' + REPO + '. Проверьте шаги 4–5.' : 'Не получилось загрузить данные: ' + e.message); }
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  $('#app').replaceChildren(h('section', { class: 'login' },
+    h('h2', null, 'Вход в админку'),
+    h('p', { style: 'margin:8px 0 14px' }, 'Админка сохраняет изменения прямо в файлы сайта на GitHub. Для входа нужен ключ доступа — его создают один раз.'),
+    h('div', { class: 'card' },
+      h('ol', null,
+        h('li', null, 'Войдите на github.com под владельцем репозитория ', h('b', null, REPO), '.'),
+        h('li', null, 'Откройте ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'страницу создания ключа'), ' (Settings → Developer settings → Fine-grained tokens → Generate new token).'),
+        h('li', null, 'Token name — например, «Админка сайта». Expiration — на сколько выдать ключ (можно 1 год).'),
+        h('li', null, 'Repository access → ', h('b', null, 'Only select repositories'), ' → выберите ', h('b', null, 'repair_site'), '.'),
+        h('li', null, 'Permissions → Repository permissions → ', h('b', null, 'Contents: Read and write'), '. Остальное не трогайте.'),
+        h('li', null, 'Нажмите Generate token, скопируйте ключ (начинается с github_pat_) и вставьте ниже.')),
+      h('label', { class: 'f', style: 'margin-top:12px' }, h('span', null, 'Ключ доступа'), inp),
+      h('label', { class: 'ck' }, rem, 'Запомнить на этом устройстве'),
+      h('button', { class: 'btn primary', style: 'width:100%;margin-top:6px', onclick: go }, 'Войти'),
+      err && h('p', { class: 'err-t' }, err),
+      h('p', { class: 'muted', style: 'margin-top:10px' }, 'Ключ хранится только в этом браузере и никуда, кроме GitHub, не отправляется. Не пересылайте его другим людям. На чужом компьютере снимите галочку «Запомнить».'))));
+  setTimeout(() => inp.focus(), 50);
+}
+$('#logout').onclick = () => {
+  if (isDirty() && !confirm('Есть несохранённые изменения. Выйти без сохранения?')) return;
+  TOKEN = ''; store.set(''); D = null; ORIG = ''; PEND.clear(); DEL.clear(); loginView();
+};
+
+/* ---------- поля ---------- */
+function num(v) { return v === '' || v == null ? null : +v; }
+/* поле, привязанное к obj[key] */
+function fld(obj, key, label, type = 'text', o = {}) {
+  let el;
+  const upd = v => { obj[key] = v; changed(); o.on && o.on(v); };
+  if (type === 'area') el = h('textarea', { rows: o.rows || 3, value: obj[key] ?? '', placeholder: o.ph, oninput: e => upd(e.target.value) });
+  else if (type === 'num') el = h('input', { type: 'number', inputmode: 'decimal', step: o.step || 'any', min: o.min, value: obj[key] ?? '', placeholder: o.ph, oninput: e => upd(num(e.target.value)) });
+  else if (type === 'select') {
+    el = h('select', { onchange: e => upd(o.cast ? o.cast(e.target.value) : e.target.value) },
+      o.opts.map(([v, t]) => h('option', { value: v, selected: String(obj[key] ?? '') === String(v) }, t)));
+  }
+  else if (type === 'icon') return fld(obj, key, label, 'select', { ...o, opts: (!obj[key] || ICONS.includes(obj[key]) ? ICONS : [obj[key], ...ICONS]).map(i => [i, i]) });
+  else if (type === 'check') return h('label', { class: 'ck' }, h('input', { type: 'checkbox', checked: !!obj[key], onchange: e => upd(e.target.checked) }), label);
+  else el = h('input', { type: 'text', value: obj[key] ?? '', placeholder: o.ph, list: o.list, readOnly: o.ro, oninput: e => upd(o.clean ? (e.target.value = o.clean(e.target.value)) : e.target.value) });
+  return label == null ? el : h('label', { class: 'f' + (o.cls ? ' ' + o.cls : '') }, h('span', null, label), el);
+}
+function moveIn(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; changed(); render(); }
+function itemTools(arr, i, opt = {}) {
+  return h('div', { class: 'tools' },
+    h('button', { class: 'ib', title: 'Выше', disabled: i === 0, onclick: () => moveIn(arr, i, -1) }, '↑'),
+    h('button', { class: 'ib', title: 'Ниже', disabled: i === arr.length - 1, onclick: () => moveIn(arr, i, 1) }, '↓'),
+    opt.noDel ? null : h('button', { class: 'ib del', title: 'Удалить', onclick: () => { if (opt.confirm && !confirm(opt.confirm)) return; arr.splice(i, 1); changed(); render(); } }, '✕'));
+}
+/* список объектов {…} с полями */
+function objList(arr, fields, make, o = {}) {
+  return h('div', null,
+    arr.map((it, i) => h('div', { class: 'card' },
+      h('div', { class: 'card-h' }, h('span', { class: 'n' }, String(i + 1).padStart(2, '0')), h('span', { class: 'grow' }, o.title ? o.title(it) : ''), itemTools(arr, i, { confirm: 'Удалить этот пункт?' })),
+      h('div', { class: 'grid ' + (o.grid || '') }, fields.map(([k, l, t, opt]) => fld(it, k, l, t, opt))))),
+    h('button', { class: 'btn add', onclick: () => { arr.push(make()); changed(); render(); } }, '+ ' + (o.add || 'Добавить')));
+}
+/* список строк */
+function strList(arr, o = {}) {
+  return h('div', null,
+    arr.map((s, i) => h('div', { class: 'row', style: 'margin-bottom:6px' },
+      h('div', { class: 'grow' }, h('input', { type: 'text', value: s, placeholder: o.ph, oninput: e => { arr[i] = e.target.value; changed(); } })),
+      itemTools(arr, i))),
+    h('button', { class: 'btn add sm', onclick: () => { arr.push(''); changed(); render(); } }, '+ ' + (o.add || 'Добавить строку')));
+}
+const sec = (title, sub) => h('div', { class: 'sec' }, h('h2', null, title), sub && h('p', { class: 'muted' }, sub));
+
+/* ---------- отрисовка ---------- */
+function render() {
+  const nav = $('#tabs');
+  nav.replaceChildren(...TABS.map(([k, t]) => h('button', { 'aria-selected': String(k === TAB), onclick: () => { TAB = k; history.replaceState(null, '', '#' + k + ''); render(); scrollTo(0, 0); } }, t)));
+  const v = VIEWS[TAB]();
+  $('#app').replaceChildren(LOCAL ? h('div', { class: 'banner' }, 'Локальный режим проверки: данные взяты с этого компьютера, кнопка «Сохранить» ничего не отправляет, а только показывает список изменений.') : '', v);
+  changed();
+}
+
+const thumb = (o, p) => (PEND.get(p) || {}).url || THUMB.get(p) || `../${MEDIA}${o.slug}/${p.n}-sm.jpg`;
+const origObj = slug => JSON.parse(ORIG).objects.find(x => x.slug === slug);
+const levelOpts = () => D.levels.map(l => l.title);
+
+const VIEWS = {
+  /* ===== Объекты ===== */
+  objects() {
+    const list = h('div', { class: 'olist' },
+      h('p', { class: 'muted', style: 'margin-bottom:8px' }, 'Порядок здесь = порядок на странице «Объекты». Первое фото объекта — обложка.'),
+      D.objects.map((o, i) => h('div', { class: 'oi' + (i === CUR ? ' on' : ''), onclick: e => { if (e.target.closest('button')) return; CUR = i; render(); if (innerWidth < 960) $('#oedit') && $('#oedit').scrollIntoView({ behavior: 'smooth' }); } },
+        o.photos[0] ? h('img', { src: thumb(o, o.photos[0]), alt: '', loading: 'lazy' }) : h('img', { alt: '' }),
+        h('div', { class: 't' }, h('b', null, o.title || 'Без названия'), h('small', null, `${o.photos.length} фото${o.home ? ' · на главной' : ''}${NEWOBJ.has(o) ? ' · новый' : ''}`)),
+        h('div', { class: 'tools' },
+          h('button', { class: 'ib', title: 'Выше', disabled: i === 0, onclick: () => { moveIn(D.objects, i, -1); if (CUR === i) CUR--; else if (CUR === i - 1) CUR++; render(); } }, '↑'),
+          h('button', { class: 'ib', title: 'Ниже', disabled: i === D.objects.length - 1, onclick: () => { moveIn(D.objects, i, 1); if (CUR === i) CUR++; else if (CUR === i + 1) CUR--; render(); } }, '↓')))),
+      h('button', { class: 'btn add', onclick: addObject }, '+ Добавить объект'));
+    const o = D.objects[CUR];
+    return h('div', null, sec('Объекты', 'Квартиры и дома в портфолио. Отметка «На главной» выводит объект на главную страницу.'),
+      h('div', { class: 'objs' }, list, o ? objEditor(o) : h('div', { class: 'card muted' }, 'Выберите объект слева или добавьте новый.')));
+  },
+
+  /* ===== Отзывы ===== */
+  reviews() {
+    const opts = [['', '— выберите объект —'], ...D.objects.map(o => [o.slug, o.title || o.slug])];
+    return h('div', null, sec('Отзывы', 'Каждый отзыв привязан к объекту: на карточке видно, о какой квартире речь, а по клику открывается страница объекта.'),
+      objList(D.reviews, [['obj', 'Объект', 'select', { opts }], ['name', 'Имя заказчика', 'text', { ph: 'Ольга' }], ['text', 'Текст отзыва', 'area', { rows: 5 }]],
+        () => ({ obj: '', name: '', text: '' }), { title: r => r.name || 'Новый отзыв', add: 'Добавить отзыв' }));
+  },
+
+  /* ===== Уровни ===== */
+  levels() {
+    const P = [
+      ['walls', 'Стены', [['wallpaper', 'обои'], ['paint', 'покраска'], ['decor', 'покраска + декор']]],
+      ['floor', 'Пол', [['lam', 'ламинат / кварцвинил'], ['wood', 'инженерная доска'], ['tile', 'керамогранит']]],
+      ['ceiling', 'Потолки', [['stretch', 'натяжные'], ['gkl', 'гипсокартон'], ['complex', 'многоуровневые']]],
+      ['tile', 'Плитка', [['std', 'стандарт'], ['large', 'крупная 60×120'], ['xl', 'очень крупная']]],
+      ['electric', 'Электрика', [['std', 'стандарт'], ['ext', 'расширенная'], ['project', 'по проекту']]],
+      ['heat', 'Тёплый пол', [['none', 'нет'], ['bath', 'в санузле'], ['bathKitchen', 'санузел и кухня']]],
+      ['doors', 'Двери', [['std', 'обычные'], ['hidden', 'скрытые']]],
+      ['skirt', 'Плинтус', [['std', 'обычный'], ['shadow', 'теневой']]]
+    ];
+    return h('div', null, sec('Сколько стоит ремонт', 'Три уровня отделки. Цена «от … ₽ за м²» показывается на главной, на странице цен и в вопросах. Калькулятор считает по расценкам из вкладки «Цены на работы».'),
+      D.levels.map(L => {
+        const pr = D.presets[L.key] || (D.presets[L.key] = {});
+        const now = h('div', { class: 'price-now' });
+        const upd = () => {
+          const c = calcLevel(L.key);
+          const diff = L.pm2 ? Math.round((c.perM2 / L.pm2 - 1) * 100) : 0;
+          now.className = 'price-now' + (Math.abs(diff) > 5 ? ' off' : '');
+          now.innerHTML = `Калькулятор по текущим расценкам для двухкомнатной 58 м² (бетон): <b>≈ ${fmt(c.perM2)} ₽/м²</b>` +
+            (L.pm2 ? ` — это ${diff === 0 ? (c.perM2 === +L.pm2 ? 'совпадает с ценой на сайте' : 'почти совпадает с ценой на сайте') : (diff > 0 ? 'на ' + diff + '% больше' : 'на ' + (-diff) + '% меньше') + ', чем цена на сайте'}.` : '.');
+        };
+        upd();
+        const pm2Show = h('span', { class: 'muted' });
+        const showPm2 = () => pm2Show.textContent = L.pm2 ? `На сайте: от ${fmt(L.pm2)} ₽ за м²` : '';
+        showPm2();
+        return h('div', { class: 'card' },
+          h('div', { class: 'card-h' }, h('span', { class: 'grow' }, L.title), h('span', { class: 'n' }, L.key)),
+          h('div', { class: 'grid g2' },
+            fld(L, 'title', 'Название'), fld(L, 'icon', 'Иконка', 'icon'),
+            fld(L, 'who', 'Для кого', 'text', { cls: '' }),
+            h('label', { class: 'f' }, h('span', null, 'Цена работ, ₽ за м²'), fld(L, 'pm2', null, 'num', { min: 0, step: 100, on: () => { showPm2(); upd(); } }), pm2Show)),
+          h('div', { style: 'margin:10px 0' }, now,
+            h('button', { class: 'btn sm', style: 'margin-top:6px', onclick: () => fitLevel(L) }, 'Подогнать расценки уровня под эту цену')),
+          h('p', { class: 'muted', style: 'margin:10px 0 4px' }, 'Пункты в карточке уровня'),
+          strList(L.points, { add: 'Добавить пункт' }),
+          h('div', { class: 'grid', style: 'margin-top:10px' }, fld(L, 'calcText', 'Описание в калькуляторе', 'area', { rows: 2 })),
+          h('details', { style: 'margin-top:12px' }, h('summary', { style: 'cursor:pointer;font-weight:500' }, 'Что входит в уровень (для калькулятора)'),
+            h('p', { class: 'hint' }, 'Эти значения калькулятор подставляет, когда посетитель выбирает уровень. Они же влияют на расчёт «≈ ₽/м²» выше.'),
+            h('div', { class: 'grid g2 g4' },
+              P.map(([k, l, opts]) => fld(pr, k, l, 'select', { opts, on: upd })),
+              fld(pr, 'installations', 'Инсталляций, шт', 'num', { min: 0, step: 1, on: upd }),
+              fld(pr, 'led', 'Подсветка, м', 'num', { min: 0, step: 1, on: upd }),
+              pr.walls === 'decor' || pr.decorShare != null ? fld(pr, 'decorShare', 'Доля декора на стенах (0–1)', 'num', { min: 0, step: 0.05, on: upd }) : null,
+              fld(pr, 'drain', 'Трап в душе', 'check', { on: upd }), fld(pr, 'backsplash', 'Фартук на кухне', 'check', { on: upd }), fld(pr, 'vent', 'Вентиляция', 'check', { on: upd }))));
+      }));
+  },
+
+  /* ===== Цены на работы ===== */
+  works() {
+    const byKey = Object.fromEntries(D.works.map(w => [w.key, w]));
+    const grouped = new Set(D.groups.flatMap(g => g.keys));
+    const loose = D.works.filter(w => !grouped.has(w.key));
+    const gOpts = [...D.groups.map((g, i) => [String(i), g.title || 'Раздел ' + (i + 1)]), ['-', '— без раздела —']];
+    const row = (w, gi, ki, keys) => {
+      const locked = PROTECTED.has(w.key);
+      return h('div', { class: 'wrow' },
+        h('label', { class: 'f' }, h('span', null, 'Работа'), fld(w, 'name', null)),
+        h('label', { class: 'f' }, h('span', null, 'Ед.'), fld(w, 'unit', null)),
+        h('div', { class: 'nums' }, D.levels.map(L => h('label', { class: 'f' }, h('span', null, L.title + ', ₽'), fld(w, L.key, null, 'num', { min: 0, step: 10 })))),
+        h('label', { class: 'f' }, h('span', null, 'Раздел'), h('select', { onchange: e => moveWork(w.key, gi, e.target.value) },
+          gOpts.map(([v, t]) => h('option', { value: v, selected: v === (gi == null ? '-' : String(gi)) }, t)))),
+        h('div', { class: 'tools' },
+          keys ? [h('button', { class: 'ib', title: 'Выше', disabled: ki === 0, onclick: () => moveIn(keys, ki, -1) }, '↑'),
+            h('button', { class: 'ib', title: 'Ниже', disabled: ki === keys.length - 1, onclick: () => moveIn(keys, ki, 1) }, '↓')] : null,
+          locked ? h('span', { class: 'lock', title: 'Эту работу использует калькулятор: удалить нельзя, но можно переименовать и поменять цены.' }, '🔒 в калькуляторе')
+            : h('button', { class: 'ib del', title: 'Удалить работу', onclick: () => delWork(w) }, '✕')));
+    };
+    return h('div', null,
+      sec('Цены на работы', 'Прайс на странице цен. По этим же расценкам считает калькулятор. Работы с замком нужны калькулятору — их можно переименовать и поменять цены, но не удалить.'),
+      D.groups.map((g, gi) => h('div', { class: 'card' },
+        h('div', { class: 'card-h' }, h('span', { class: 'n' }, String(gi + 1).padStart(2, '0')), h('span', { class: 'grow' }, g.title),
+          itemTools(D.groups, gi, { noDel: true }),
+          h('button', { class: 'ib del', title: g.keys.length ? 'Сначала перенесите или удалите работы раздела' : 'Удалить раздел', disabled: g.keys.length > 0, onclick: () => { D.groups.splice(gi, 1); changed(); render(); } }, '✕')),
+        h('div', { class: 'grid g2' }, fld(g, 'title', 'Название раздела'), fld(g, 'icon', 'Иконка', 'icon')),
+        g.keys.filter(k => byKey[k]).map((k, ki, arr) => row(byKey[k], gi, g.keys.indexOf(k), g.keys)),
+        h('button', { class: 'btn add sm', onclick: () => addWork(g) }, '+ Добавить работу в раздел'))),
+      h('button', { class: 'btn add', onclick: () => { D.groups.push({ title: 'Новый раздел', icon: 'hammer', keys: [] }); changed(); render(); } }, '+ Добавить раздел'),
+      loose.length ? h('div', { class: 'card', style: 'margin-top:20px' },
+        h('div', { class: 'card-h' }, h('span', { class: 'grow' }, 'Без раздела — в прайсе на сайте не показываются')),
+        loose.map(w => row(w, null))) : null);
+  },
+
+  /* ===== Калькулятор ===== */
+  calc() {
+    const names = { state: 'Состояние квартиры', walls: 'Стены', floor: 'Пол', ceiling: 'Потолки', tile: 'Плитка в санузле', electric: 'Электрика' };
+    const O = D.calc.options;
+    return h('div', null,
+      sec('Калькулятор', 'Подписи вариантов в калькуляторе: заголовок и пояснение мелким шрифтом. Описания уровней — во вкладке «Сколько стоит ремонт», цены — в «Цены на работы».'),
+      Object.keys(O).map(g => h('div', { class: 'card' },
+        h('div', { class: 'card-h' }, h('span', { class: 'grow' }, names[g] || g)),
+        Object.keys(O[g]).map(k => h('div', { class: 'grid g2', style: 'margin-bottom:10px' },
+          fld(O[g][k], 't', 'Вариант', 'text'), fld(O[g][k], 'd', 'Пояснение', 'text', { ph: 'можно оставить пустым' }))))),
+      sec('Этапы ремонта', 'Названия этапов в расчёте калькулятора. Количество и порядок этапов задаёт расчёт, поэтому здесь их можно только переименовать.'),
+      h('div', { class: 'card grid g2' }, D.stages.map((s, i) => h('label', { class: 'f' }, h('span', null, 'Этап ' + (i + 1)),
+        h('input', { type: 'text', value: s, oninput: e => { D.stages[i] = e.target.value; changed(); } })))));
+  },
+
+  /* ===== Вопросы ===== */
+  faq() {
+    const F = [['q', 'Вопрос', 'text'], ['a', 'Ответ', 'area', { rows: 4 }]];
+    const hint = h('p', { class: 'hint', html: 'В ответе можно писать <b>{base}</b>, <b>{comfort}</b>, <b>{design}</b> — на сайте подставится цена уровня за м² (например, «45 000»). Ссылка: <b>[текст](адрес)</b>, например <b>[калькуляторе](kalkulyator.html)</b>.' });
+    return h('div', null,
+      sec('Частые вопросы — главная страница'), hint,
+      objList(D.faq.home, F, () => ({ q: '', a: '' }), { title: x => x.q || 'Новый вопрос', add: 'Добавить вопрос' }),
+      sec('Частые вопросы — страница «Ремонт под ключ»'), hint.cloneNode(true),
+      objList(D.faq.turnkey, F, () => ({ q: '', a: '' }), { title: x => x.q || 'Новый вопрос', add: 'Добавить вопрос' }));
+  },
+
+  /* ===== Контакты и тексты ===== */
+  texts() {
+    const C = D.contacts;
+    const ITF = [['icon', 'Иконка', 'icon'], ['title', 'Заголовок', 'text'], ['text', 'Текст', 'area', { rows: 2 }]];
+    return h('div', null,
+      sec('Контакты', 'Показываются в шапке, подвале, на странице контактов и в кнопках связи.'),
+      h('div', { class: 'card grid g2' },
+        fld(C, 'phone', 'Телефон (как показывать)', 'text', { ph: '+7 (915) 082-82-21' }),
+        fld(C, 'email', 'Почта'),
+        fld(C, 'wa', 'WhatsApp — ссылка', 'text', { ph: 'https://wa.me/79150828221' }),
+        fld(C, 'tg', 'Telegram — ссылка'),
+        fld(C, 'max', 'MAX — ссылка'),
+        fld(C, 'hours', 'Часы связи')),
+      h('p', { class: 'hint' }, 'Ссылка для звонка собирается из телефона автоматически. Заявки с форм сайта уходят на эту почту. Если её поменять, на новый адрес придёт письмо от FormSubmit — нужно один раз нажать в нём кнопку подтверждения, иначе заявки не дойдут.'),
+      sec('Цифры на главной', 'Короткие факты под первым экраном: «20+ лет в ремонте».'),
+      objList(D.facts, [['icon', 'Иконка', 'icon'], ['big', 'Число', 'text'], ['unit', 'Единица', 'text', { ph: 'лет' }], ['text', 'Подпись', 'text']],
+        () => ({ icon: 'award', big: '', unit: '', text: '' }), { title: x => [x.big, x.unit, x.text].filter(Boolean).join(' '), grid: 'g2 g4', add: 'Добавить цифру' }),
+      sec('Что входит в цену'),
+      h('div', { class: 'grid g2' },
+        h('div', { class: 'card' }, h('h3', { style: 'margin-bottom:8px' }, 'Входит'), strList(D.includes.yes)),
+        h('div', { class: 'card' }, h('h3', { style: 'margin-bottom:8px' }, 'Не входит'), strList(D.includes.no))),
+      sec('Как работаем', 'Шаги от звонка до сдачи.'),
+      objList(D.steps, ITF, () => ({ icon: 'doc', title: '', text: '' }), { title: x => x.title, grid: 'g3', add: 'Добавить шаг' }),
+      sec('Гарантии', 'Блок «Почему нам доверяют».'),
+      objList(D.guarantees, ITF, () => ({ icon: 'shield', title: '', text: '' }), { title: x => x.title, grid: 'g3', add: 'Добавить пункт' }));
+  }
+};
+
+/* ---------- объект ---------- */
+function objEditor(o) {
+  const isNew = NEWOBJ.has(o);
+  const dl = (id, arr) => h('datalist', { id }, arr.map(v => h('option', { value: v })));
+  const file = h('input', { type: 'file', accept: 'image/*', multiple: true, onchange: e => addPhotos(o, [...e.target.files]) });
+  const drop = h('label', { class: 'drop' }, file, h('b', null, '+ Добавить фото'), h('br'), h('span', { class: 'muted' }, 'можно выбрать несколько; размер уменьшается автоматически, данные о месте съёмки удаляются'));
+  drop.addEventListener('dragover', e => { e.preventDefault(); });
+  drop.addEventListener('drop', e => { e.preventDefault(); addPhotos(o, [...e.dataTransfer.files].filter(f => f.type.startsWith('image/'))); });
+  return h('div', { id: 'oedit' },
+    h('div', { class: 'card' },
+      h('div', { class: 'card-h' }, h('span', { class: 'grow' }, o.title || 'Новый объект'),
+        h('a', { class: 'btn sm', href: `obekt.html?o=${encodeURIComponent(o.slug)}`, target: '_blank', rel: 'noopener', hidden: isNew }, 'На сайте ↗'),
+        h('button', { class: 'btn sm', style: 'border-color:var(--bad);color:var(--bad)', onclick: () => delObject(o) }, 'Удалить объект')),
+      dl('dl-kind', ['Квартира', 'Дом', 'Таунхаус', 'Апартаменты']),
+      dl('dl-state', ['Бетон', 'White box', 'Вторичка', 'Отделка застройщика']),
+      dl('dl-level', levelOpts()),
+      h('div', { class: 'grid g2' },
+        fld(o, 'title', 'Название', 'text', { ph: 'Квартира в ЖК «…»', on: () => { const b = $('.oi.on b'); if (b) b.textContent = o.title || 'Без названия'; } }),
+        fld(o, 'slug', isNew ? 'Адрес страницы (латиница, цифры, дефис)' : 'Адрес страницы (не меняется)', 'text', { ro: !isNew, ph: 'zhk-primer', clean: v => v.toLowerCase().replace(/[\s_]+/g, '-').replace(/[^a-z0-9-]/g, '') }),
+        fld(o, 'place', 'Район / город', 'text', { ph: 'Москва, Останкинский' }),
+        fld(o, 'kind', 'Тип', 'text', { list: 'dl-kind' }),
+        fld(o, 'state', 'Исходное состояние', 'text', { list: 'dl-state' }),
+        fld(o, 'level', 'Уровень отделки', 'text', { list: 'dl-level' }),
+        fld(o, 'period', 'Период работ', 'text', { ph: 'февраль — апрель 2022' }),
+        h('div', { class: 'grid g2 g4', style: 'grid-column:1/-1' },
+          fld(o, 'year', 'Год', 'num', { step: 1 }), fld(o, 'area', 'Площадь, м²', 'num', { min: 0 }),
+          fld(o, 'rooms', 'Комнат', 'num', { min: 0, step: 1 }), fld(o, 'months', 'Срок, мес.', 'num', { min: 0, step: 0.5 })),
+        h('div', { style: 'grid-column:1/-1' }, fld(o, 'summary', 'Коротко об объекте', 'area', { rows: 3 })),
+        fld(o, 'home', 'Показывать на главной', 'check'))),
+    h('div', { class: 'card' },
+      h('div', { class: 'card-h' }, h('span', { class: 'grow' }, `Фото (${o.photos.length})`)),
+      h('p', { class: 'muted' }, 'Первое фото — обложка. «Готово» — фото готового ремонта, «Этап работ» — процесс. Не загружайте фото с лицами, адресами и документами.'),
+      h('div', { class: 'photos' }, o.photos.map((p, i) => h('div', { class: 'ph' },
+        h('div', { class: 'img' }, h('img', { src: thumb(o, p), alt: '', loading: 'lazy' }), i === 0 ? h('span', { class: 'tag' }, 'Обложка') : null, PEND.has(p) ? h('span', { class: 'tag new' }, 'новое') : null),
+        h('div', { class: 'b' },
+          fld(p, 'caption', null, 'text', { ph: 'Подпись: «Кухня»' }),
+          fld(p, 'stage', null, 'select', { opts: [['d', 'Готово'], ['p', 'Этап работ']] }),
+          h('div', { class: 'tools' },
+            h('button', { class: 'ib', title: 'Левее', disabled: i === 0, onclick: () => moveIn(o.photos, i, -1) }, '←'),
+            h('button', { class: 'ib', title: 'Правее', disabled: i === o.photos.length - 1, onclick: () => moveIn(o.photos, i, 1) }, '→'),
+            h('button', { class: 'ib', title: 'Сделать обложкой', disabled: i === 0, onclick: () => { o.photos.unshift(...o.photos.splice(i, 1)); changed(); render(); } }, '★'),
+            h('button', { class: 'ib del', title: 'Удалить фото', onclick: () => delPhoto(o, p) }, '✕')))))),
+      drop));
+}
+function addObject() {
+  const o = { slug: '', title: '', place: '', kind: 'Квартира', state: 'Бетон', year: new Date().getFullYear(), period: '', area: null, rooms: null, months: null, level: '', summary: '', home: false, photos: [] };
+  NEWOBJ.add(o); D.objects.unshift(o); CUR = 0; changed(); render();
+  toast('Новый объект добавлен в начало списка. Заполните поля и добавьте фото.');
+}
+const photoPaths = (slug, n) => [`${MEDIA}${slug}/${n}.jpg`, `${MEDIA}${slug}/${n}-md.jpg`, `${MEDIA}${slug}/${n}-sm.jpg`];
+function dropPhotoFiles(o, p) {
+  const pe = PEND.get(p);
+  if (pe) { URL.revokeObjectURL(pe.url); PEND.delete(p); }
+  else if (!NEWOBJ.has(o)) photoPaths(o.slug, p.n).forEach(x => DEL.add(x));
+}
+function delPhoto(o, p) {
+  if (!confirm('Удалить это фото? Файл удалится с сайта после сохранения.')) return;
+  dropPhotoFiles(o, p); o.photos.splice(o.photos.indexOf(p), 1); changed(); render();
+}
+function delObject(o) {
+  const rv = D.reviews.filter(r => r.obj === o.slug).length;
+  if (!confirm(`Удалить объект «${o.title || o.slug}» со всеми фото?` + (rv ? `\nК нему привязан отзыв (${rv}) — он тоже будет удалён.` : ''))) return;
+  o.photos.forEach(p => dropPhotoFiles(o, p));
+  if (rv) D.reviews = D.reviews.filter(r => r.obj !== o.slug);
+  D.objects.splice(D.objects.indexOf(o), 1);
+  CUR = Math.min(CUR, D.objects.length - 1); changed(); render();
+}
+function nextN(o) {
+  const used = o.photos.map(p => +p.n);
+  const prev = !NEWOBJ.has(o) && origObj(o.slug);
+  if (prev) used.push(...prev.photos.map(p => +p.n));
+  return Math.max(0, ...used.filter(Number.isFinite)) + 1;
+}
+async function resize(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const out = {};
+  for (const [k, w] of [['full', 2000], ['md', 1200], ['sm', 720]]) {
+    const W = Math.min(w, bmp.width), H = Math.round(bmp.height * W / bmp.width);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(bmp, 0, 0, W, H);
+    out[k] = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('jpeg')), 'image/jpeg', 0.86));
+  }
+  if (bmp.close) bmp.close();
+  out.url = URL.createObjectURL(out.sm);
+  return out;
+}
+async function addPhotos(o, files) {
+  if (!files.length) return;
+  let n = nextN(o), ok = 0; const bad = [];
+  for (let i = 0; i < files.length; i++) {
+    toast(`Обрабатываю фото ${i + 1} из ${files.length}…`, '', 0);
+    try {
+      const r = await resize(files[i]);
+      const p = { n: String(n++).padStart(2, '0'), stage: 'd', caption: '' };
+      PEND.set(p, r); o.photos.push(p); ok++;
+    } catch (e) { bad.push(files[i].name); }
+  }
+  changed(); render();
+  toast(bad.length ? `Добавлено ${ok}. Не получилось открыть: ${bad.join(', ')} — сохраните их как JPEG и попробуйте снова.` : `Добавлено фото: ${ok}. Не забудьте подписи и «Сохранить на сайт».`, bad.length ? 'err' : 'ok', 6000);
+}
+
+/* ---------- работы ---------- */
+function addWork(g) {
+  let key; do key = 'w' + Math.random().toString(36).slice(2, 8); while (D.works.some(w => w.key === key));
+  const w = { key, name: '', unit: 'м²' }; D.levels.forEach(L => w[L.key] = null);
+  D.works.push(w); g.keys.push(key); changed(); render();
+}
+function delWork(w) {
+  if (PROTECTED.has(w.key)) return;
+  if (!confirm(`Удалить работу «${w.name || 'без названия'}» из прайса?`)) return;
+  D.works.splice(D.works.indexOf(w), 1);
+  D.groups.forEach(g => g.keys = g.keys.filter(k => k !== w.key));
+  changed(); render();
+}
+function moveWork(key, from, to) {
+  if (from != null) D.groups[from].keys = D.groups[from].keys.filter(k => k !== key);
+  if (to !== '-') D.groups[+to].keys.push(key);
+  changed(); render();
+}
+
+/* ---------- уровни: расчёт и подгонка ---------- */
+function calcLevel(k) {
+  const E = makeEngine(D);
+  const r = E.compute({ area: 58, rooms: 2, baths: 1, height: 2.7, state: 'concrete', partitions: null, ...D.presets[k], level: k });
+  return { perM2: r.perM2, exact: r.work / 58 };
+}
+function fitLevel(L) {
+  if (!L.pm2) return toast('Сначала укажите цену за м².', 'err');
+  const c = calcLevel(L.key);
+  if (!c.exact) return;
+  const f = L.pm2 / c.exact, pct = Math.round((f - 1) * 100);
+  if (Math.abs(pct) < 1) return toast('Расценки уже соответствуют этой цене.');
+  if (!confirm(`Все цены уровня «${L.title}» в прайсе изменятся примерно на ${pct > 0 ? '+' : ''}${pct}%, чтобы калькулятор для двушки 58 м² давал ≈ ${fmt(L.pm2)} ₽/м². Продолжить?`)) return;
+  for (let t = 0; t < 4; t++) {
+    const q = L.pm2 / calcLevel(L.key).exact;
+    if (Math.abs(q - 1) < 0.001) break;
+    D.works.forEach(w => { if (w[L.key] != null) w[L.key] = Math.max(0, Math.round(w[L.key] * q / 10) * 10); });
+  }
+  changed(); render();
+  toast(`Готово: расценки уровня «${L.title}» пересчитаны. Проверьте вкладку «Цены на работы» и сохраните.`, 'ok', 6000);
+}
+
+/* ---------- проверка ---------- */
+function validate() {
+  const e = [], slugs = new Set();
+  const bad = v => v == null || v === '' || !Number.isFinite(+v);
+  D.objects.forEach(o => {
+    const n = `Объект «${o.title || o.slug || 'без названия'}»`;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.slug || '')) e.push(`${n}: адрес страницы — только латинские буквы, цифры и дефис (например, zhk-sever)`);
+    else if (slugs.has(o.slug)) e.push(`${n}: адрес «${o.slug}» уже занят другим объектом`);
+    slugs.add(o.slug);
+    if (!String(o.title || '').trim()) e.push(`${n}: нет названия`);
+    if (!o.photos.length) e.push(`${n}: нет ни одного фото — без фото объект на сайте не показывается`);
+    ['year', 'area', 'rooms', 'months'].forEach(k => { if (o[k] != null && !Number.isFinite(+o[k])) e.push(`${n}: поле «${k}» должно быть числом`); });
+  });
+  D.reviews.forEach((r, i) => {
+    const n = `Отзыв ${i + 1}${r.name ? ' (' + r.name + ')' : ''}`;
+    if (!slugs.has(r.obj)) e.push(`${n}: не выбран объект`);
+    if (!String(r.name || '').trim() || !String(r.text || '').trim()) e.push(`${n}: заполните имя и текст`);
+  });
+  D.levels.forEach(L => {
+    if (!String(L.title || '').trim()) e.push(`Уровень ${L.key}: нет названия`);
+    if (bad(L.pm2) || +L.pm2 <= 0) e.push(`Уровень «${L.title}»: укажите цену за м²`);
+  });
+  D.works.forEach(w => {
+    const n = `Прайс: «${w.name || 'работа без названия'}»`;
+    if (!String(w.name || '').trim()) e.push(`${n}: нет названия`);
+    if (!String(w.unit || '').trim()) e.push(`${n}: нет единицы измерения`);
+    D.levels.forEach(L => { if (bad(w[L.key]) || +w[L.key] < 0) e.push(`${n}: цена для уровня «${L.title}» должна быть числом`); });
+  });
+  D.groups.forEach((g, i) => { if (!String(g.title || '').trim()) e.push(`Раздел прайса ${i + 1}: нет названия`); });
+  [['home', 'главная'], ['turnkey', 'под ключ']].forEach(([k, t]) => D.faq[k].forEach((f, i) => {
+    if (!String(f.q || '').trim() || !String(f.a || '').trim()) e.push(`Вопросы (${t}) №${i + 1}: заполните вопрос и ответ`);
+  }));
+  if (!String(D.contacts.phone || '').replace(/\D/g, '').match(/^\d{10,11}$/)) e.push('Контакты: телефон должен содержать 10–11 цифр');
+  if (!/^\S+@\S+\.\S+$/.test(D.contacts.email || '')) e.push('Контакты: проверьте адрес почты');
+  return e;
+}
+
+/* ---------- сохранение ---------- */
+function plan() {
+  const add = [];
+  D.objects.forEach(o => o.photos.forEach(p => {
+    const r = PEND.get(p); if (!r) return;
+    const [a, b, c] = photoPaths(o.slug, p.n);
+    add.push({ path: a, blob: r.full }, { path: b, blob: r.md }, { path: c, blob: r.sm });
+  }));
+  const addSet = new Set(add.map(x => x.path));
+  const del = [...DEL].filter(p => !addSet.has(p));
+  const O = JSON.parse(ORIG);
+  const sections = [...new Set([...Object.keys(O), ...Object.keys(D)])].filter(k => JSON.stringify(O[k]) !== JSON.stringify(D[k]));
+  const nAdd = add.length / 3, nDel = del.filter(p => p.endsWith('-sm.jpg')).length;
+  let msg = 'Админка: ' + (sections.map(k => SECT[k] || k).join(', ') || 'фото');
+  if (nAdd || nDel) msg += ` (фото: ${nAdd ? '+' + nAdd : ''}${nAdd && nDel ? ', ' : ''}${nDel ? '−' + nDel : ''})`;
+  return { add, del, sections, msg, nAdd, nDel };
+}
+function progress(t) { $('#dirty').textContent = t; $('#dirty').className = ''; }
+
+$('#save').onclick = async () => {
+  if (busy || !isDirty()) return;
+  const errs = validate();
+  if (errs.length) return modal('Нужно поправить перед сохранением', h('ul', null, errs.map(x => h('li', null, x))));
+  const P = plan();
+  if (LOCAL) {
+    const txt = serialize();
+    return modal('Локальный режим: что было бы сохранено', h('div', null,
+      h('p', null, h('b', null, 'Коммит: '), P.msg),
+      h('p', { style: 'margin-top:8px' }, `content.js: ${fmt(new Blob([txt]).size / 1024)} КБ; изменены разделы: ${P.sections.map(k => SECT[k] || k).join(', ') || '—'}`),
+      P.add.length ? [h('p', { style: 'margin-top:8px' }, h('b', null, 'Новые файлы:')), h('ul', null, P.add.map(x => h('li', { class: 'mono', style: 'font-size:13px' }, `${x.path} — ${fmt(x.blob.size / 1024)} КБ`)))] : null,
+      P.del.length ? [h('p', { style: 'margin-top:8px' }, h('b', null, 'Удалить файлы:')), h('ul', null, P.del.map(x => h('li', { class: 'mono', style: 'font-size:13px' }, x)))] : null),
+      [['Скачать content.js', () => { const a = h('a', { href: URL.createObjectURL(new Blob([txt], { type: 'text/javascript' })), download: 'content.js' }); a.click(); }], ['Закрыть', null, 'primary']]);
+  }
+  busy = true; changed();
+  try {
+    progress('Проверяю, не менялся ли сайт…');
+    const ref = await gh(`/repos/${REPO}/git/ref/heads/${BRANCH}`);
+    const head = ref.object.sha;
+    if (head !== BASE) {
+      const f = await gh(`/repos/${REPO}/contents/${CPATH}?ref=${head}`);
+      if (f.sha !== FILE_SHA) { const e = new Error('conflict'); e.conflict = true; throw e; }
+    }
+    const commit = await gh(`/repos/${REPO}/git/commits/${head}`);
+    let existing = null;
+    if (P.del.length) {
+      const t = await gh(`/repos/${REPO}/git/trees/${commit.tree.sha}?recursive=1`);
+      if (!t.truncated) existing = new Set(t.tree.map(x => x.path));
+    }
+    const tree = [];
+    const txt = serialize();
+    const cb = await gh(`/repos/${REPO}/git/blobs`, { method: 'POST', body: { content: txt, encoding: 'utf-8' } });
+    tree.push({ path: CPATH, mode: '100644', type: 'blob', sha: cb.sha });
+    for (let i = 0; i < P.add.length; i++) {
+      progress(`Загружаю фото: файл ${i + 1} из ${P.add.length}…`);
+      const b = await gh(`/repos/${REPO}/git/blobs`, { method: 'POST', body: { content: await blobB64(P.add[i].blob), encoding: 'base64' } });
+      tree.push({ path: P.add[i].path, mode: '100644', type: 'blob', sha: b.sha });
+    }
+    P.del.forEach(p => { if (!existing || existing.has(p)) tree.push({ path: p, mode: '100644', type: 'blob', sha: null }); });
+    progress('Сохраняю…');
+    const nt = await gh(`/repos/${REPO}/git/trees`, { method: 'POST', body: { base_tree: commit.tree.sha, tree } });
+    const nc = await gh(`/repos/${REPO}/git/commits`, { method: 'POST', body: { message: P.msg, tree: nt.sha, parents: [head] } });
+    await gh(`/repos/${REPO}/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: { sha: nc.sha, force: false } });
+    BASE = nc.sha; FILE_SHA = cb.sha; ORIG = JSON.stringify(D);
+    PEND.forEach((r, p) => THUMB.set(p, r.url)); PEND.clear(); DEL.clear(); NEWOBJ = new WeakSet();
+    busy = false; render();
+    modal('Сохранено', h('p', null, 'Изменения отправлены. На сайте они появятся через 1–3 минуты. Если страница сайта показывает старое — обновите её ещё раз чуть позже.'), [['Хорошо', null, 'primary']]);
+  } catch (e) {
+    busy = false; changed();
+    if (e.conflict || e.status === 409 || e.status === 422)
+      modal('Сайт изменился', h('p', null, 'Пока вы редактировали, данные сайта обновились (другим человеком или из другой вкладки). Чтобы ничего не затереть, сохранение остановлено. Перепишите свои изменения на бумажку, обновите страницу админки и внесите их снова.'),
+        [['Обновить страницу', () => { ORIG = JSON.stringify(D); PEND.clear(); DEL.clear(); location.reload(); }, 'primary'], ['Закрыть']]);
+    else if (e.status === 401 || e.status === 403)
+      modal('Нет доступа', h('p', null, 'GitHub не принял ключ: возможно, истёк срок или у ключа нет права «Contents: Read and write». Выйдите и войдите с новым ключом.'));
+    else modal('Не получилось сохранить', h('p', null, 'Ошибка: ' + e.message + '. Проверьте интернет и попробуйте ещё раз — ничего не потеряно, пока вы не закрыли страницу.'));
+  }
+};
+
+/* ---------- старт ---------- */
+(async () => {
+  if (typeof makeEngine !== 'function') { $('#app').textContent = 'Не загрузился assets/engine.js'; return; }
+  if (!LOCAL && !TOKEN) return loginView();
+  try { await load(); }
+  catch (e) {
+    if (LOCAL) { $('#app').textContent = 'Ошибка загрузки: ' + e.message; return; }
+    if (e.status === 401) { TOKEN = ''; store.set(''); return loginView('Сохранённый ключ больше не действует. Войдите заново.'); }
+    loginView('Не получилось загрузить данные: ' + e.message);
+  }
+})();
+</script>
+</body>
+</html>

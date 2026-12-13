@@ -11,7 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="assets/v2.css?v=202612131452">
-<script src="../assets/pricing.js?v=202612131452" defer></script>
+<script>document.write('<script src="data/content.js?t=' + Math.floor(Date.now() / 6e4) + '"><\/script>')</script>
+<script src="assets/engine.js?v=1"></script>
 <script src="assets/v2.js?v=202612131452" defer></script>
 <style>
 /* ===== калькулятор: mobile first ===== */
@@ -159,6 +160,16 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
 .res .foot{padding:18px;display:flex;flex-direction:column;gap:14px;border-top:2px solid var(--ink)}
 .res .foot .btn{width:100%}
 .res .foot p{font-size:15px;color:var(--muted)}
+/* форма отправки расчёта */
+.ksend{display:grid;gap:16px;scroll-margin-top:calc(var(--header-h) + 16px)}
+.res{scroll-margin-top:calc(var(--header-h) + 16px)}
+.ksend[hidden]{display:none}
+.ksend .kh h3{font-size:22px}
+.ksend .kh p{margin-top:6px}
+.ksend .form-ok{margin:0}
+.ksend.sent #sendClose{display:none}
+.ksend.sent .field,.ksend.sent .consent{opacity:.55;pointer-events:none}
+@media (min-width:1080px){.res.sending{position:static;max-height:none}}
 
 /* нижняя полоса с итогом на телефоне */
 .mt{display:none}
@@ -341,7 +352,20 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--bl
         </dl>
         <div class="list" id="rStages"></div>
         <div class="foot">
-          <a class="btn primary" href="kontakty.html#brief"><svg class="i"><use href="#i-send"/></svg>Отправить расчёт прорабу</a>
+          <button type="button" class="btn primary" id="sendOpen" aria-controls="ksend" aria-expanded="false"><svg class="i"><use href="#i-send"/></svg>Отправить расчёт прорабу</button>
+          <form class="ksend" id="ksend" data-send="Расчёт из калькулятора" data-extra="calcLead" novalidate hidden>
+            <div class="kh"><h3>Отправить расчёт</h3><p>Пётр получит все выбранные параметры и сумму. Оставьте телефон — он перезвонит или напишет.</p></div>
+            <div class="field"><label for="k-name">Как к вам обращаться</label><input id="k-name" data-f="Имя" autocomplete="name" placeholder="Имя"></div>
+            <div class="field"><label for="k-phone">Телефон</label><input id="k-phone" data-f="Телефон" type="tel" placeholder="+7" autocomplete="tel" inputmode="tel"></div>
+            <div class="field"><label for="k-msg">Куда ответить</label>
+              <select id="k-msg" data-f="Куда ответить"><option>Позвонить</option><option>WhatsApp</option><option>Telegram</option><option>MAX</option><option>На почту</option></select></div>
+            <div class="field"><label for="k-note">Комментарий</label><textarea id="k-note" data-f="Комментарий" rows="3" placeholder="Адрес, сроки, вопросы — по желанию"></textarea></div>
+            <input class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" name="website">
+            <label class="consent"><input type="checkbox" id="k-ok"><span>Согласен на обработку персональных данных по <a href="#">политике</a></span></label>
+            <button class="btn primary" type="submit"><svg class="i"><use href="#i-send"/></svg>Отправить Петру</button>
+            <button class="btn line" type="button" id="sendClose">Назад к расчёту</button>
+            <div class="form-ok" role="status"><svg class="i"><use href="#i-check"/></svg><span>Расчёт отправлен. Пётр свяжется с вами удобным способом.</span></div>
+          </form>
           <p>Ориентир по нашим расценкам, только работы. Материалы — отдельно, по чекам. Точная смета — после замера, с реальными объёмами вашей квартиры.</p>
         </div>
       </aside>
@@ -382,7 +406,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     ['base', 'comfort', 'design'].forEach(k => {
       const r = O.compute({ area: 58, rooms: 2, baths: 1, height: 2.7, state: 'concrete', ...O.PRESETS[k], level: k });
-      document.querySelector(`[data-lvpm="${k}"]`).innerHTML = `${fmt(Math.round(r.perM2 / 1000) * 1000)} ₽<small>за м²</small>`;
+      const set = +(O.LEVELS.find(l => l.key === k) || {}).pm2;
+      document.querySelector(`[data-lvpm="${k}"]`).innerHTML = `${fmt(set || Math.round(r.perM2 / 1000) * 1000)} ₽<small>за м²</small>`;
     });
   }
   function render() {
@@ -434,6 +459,52 @@ document.addEventListener('DOMContentLoaded', () => {
     if (b.dataset.for === 'partitions') partTouched = true;
     render();
   }));
+
+  // тексты уровней и вариантов — из data/content.js (правятся в админке)
+  const C = window.CONTENT;
+  C.levels.forEach(l => {
+    const box = f.querySelector(`input[name=level][value="${l.key}"]`)?.nextElementSibling; if (!box) return;
+    box.querySelector('.lh b').textContent = l.title;
+    box.querySelector('.who').textContent = l.who || '';
+    box.querySelector('.ds').textContent = l.calcText || '';
+    if (l.icon) box.querySelector('.ic use').setAttribute('href', '#i-' + l.icon);
+  });
+  Object.entries(C.calc.options || {}).forEach(([name, vals]) => Object.entries(vals).forEach(([v, o]) => {
+    const lab = f.querySelector(`input[name=${name}][value="${v}"]`)?.closest('label.op'); if (!lab) return;
+    if (o.t) lab.querySelector('.t').textContent = o.t;
+    const d = lab.querySelector('.d');
+    if (d) { d.textContent = o.d || ''; d.hidden = !o.d; }
+  }));
+
+  // отправка расчёта: все выбранные параметры и сумма уходят в письме
+  const txt = n => { const el = f.querySelector(`input[name=${n}]:checked`); if (!el) return ''; const l = el.closest('label'); return (l.querySelector('.t') || l).textContent.trim(); };
+  const yes = id => $(id).checked ? 'да' : 'нет';
+  window.calcLead = () => {
+    const r = O.compute(read());
+    return {
+      'Уровень': O.PRESETS[r.input.level]?.title || r.input.level,
+      'Квартира': `${r.input.area} м², комнат: ${txt('rooms')}, санузлов: ${txt('baths')}, потолок ${txt('height')} м`,
+      'Что сейчас в квартире': txt('state'),
+      'Стены': `${txt('walls')}; новые перегородки ${$('partitions').value} м²`,
+      'Полы': `${txt('floor')}; тёплый пол: ${txt('heat')}`,
+      'Потолки': txt('ceiling'),
+      'Санузлы и кухня': `плитка: ${txt('tile')}; подвесных унитазов: ${$('installations').value}; трап: ${yes('drain')}; фартук: ${yes('backsplash')}; вытяжка в коробе: ${yes('vent')}`,
+      'Электрика': `${txt('electric')}; подсветка лентой ${$('led').value} м`,
+      'Двери и плинтус': `${txt('doors')}; плинтус ${txt('skirt').toLowerCase()}`,
+      'Итого за работы': `${fmt(r.work)} ₽ (≈ ${fmt(r.perM2)} ₽/м²)`,
+      'Срок': `${r.days}–${r.days + 15} дней`,
+      'По этапам': r.stages.map(s => `${s.n}. ${s.name} — ${fmt(s.sum)} ₽`).join('\n'),
+    };
+  };
+  const ks = $('ksend'), open = $('sendOpen'), res = $('result');
+  const toggleSend = on => {
+    ks.hidden = !on; open.hidden = on; res.classList.toggle('sending', on);
+    open.setAttribute('aria-expanded', String(on));
+    if (on) { ks.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); setTimeout(() => $('k-name').focus({ preventScroll: true }), 350); }
+    else open.focus();
+  };
+  open.addEventListener('click', () => toggleSend(true));
+  $('sendClose').addEventListener('click', () => { toggleSend(false); res.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); });
 
   const start = ['base', 'comfort', 'design'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'comfort';
   autoPart(); applyLevel(start);

@@ -11,7 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="assets/v2.css?v=202612131452">
-<script src="../assets/pricing.js?v=202612131452" defer></script>
+<script>document.write('<script src="data/content.js?t=' + Math.floor(Date.now() / 6e4) + '"><\/script>')</script>
+<script src="assets/engine.js?v=1"></script>
 <script src="assets/v2.js?v=202612131452" defer></script>
 <style>
 /* этапы: номер, название, сумма; полоса доли под ними */
@@ -92,7 +93,7 @@
   <div class="wrap">
     <div class="entries" data-hide-bar>
       <a class="entry" href="kalkulyator.html"><span class="ic"><svg class="i"><use href="#i-calc"/></svg></span><span class="k">Калькулятор</span><h3>Посчитать свою квартиру</h3><svg class="i go"><use href="#i-arrow"/></svg><p>Смета по этапам за пару минут</p></a>
-      <a class="entry" href="#za-metr"><span class="ic"><svg class="i"><use href="#i-area"/></svg></span><span class="k">Цена за м²</span><h3>25 / 45 / 55 тыс. ₽</h3><svg class="i go"><use href="#i-arrow"/></svg><p>Три уровня отделки, только работы</p></a>
+      <a class="entry" href="#za-metr"><span class="ic"><svg class="i"><use href="#i-area"/></svg></span><span class="k">Цена за м²</span><h3 id="pm2s">от 25 тыс. ₽</h3><svg class="i go"><use href="#i-arrow"/></svg><p>Три уровня отделки, только работы</p></a>
       <a class="entry" href="#rates"><span class="ic"><svg class="i"><use href="#i-list"/></svg></span><span class="k">Прайс</span><h3>Цены на отдельные работы</h3><svg class="i go"><use href="#i-arrow"/></svg><p>По ним считается любая смета</p></a>
     </div>
   </div>
@@ -101,102 +102,28 @@
 <section class="sec" id="za-metr">
   <div class="wrap">
     <div class="head"><span class="label"><b>01</b> Цена за м²</span><h2>Сколько стоит квадратный метр</h2><p>Только работы. Пример суммы — двухкомнатная 58 м², бетон, один санузел.</p></div>
-    <div class="prices">
-      <article class="price">
-        <div class="top"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span><h3>Базовый</h3></div>
-        <p class="who">Под сдачу, продажу или когда важен бюджет</p>
-        <p class="sum">от <span data-pm2="base">25 000</span> ₽ <small>за м²</small></p>
-        <ul class="checks">
-          <li><svg class="i"><use href="#i-check"/></svg>Обои и ламинат</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Натяжные потолки</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Обычная плитка в санузле</li>
-        </ul>
-        <p class="ex" data-ex="base"></p>
-        <a class="link" href="kalkulyator.html#base">Посчитать свою квартиру<svg class="i"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="price">
-        <div class="top"><span class="ic"><svg class="i"><use href="#i-sofa"/></svg></span><h3>Комфорт</h3></div>
-        <p class="who">Для жизни в своей квартире</p>
-        <p class="sum">от <span data-pm2="comfort">45 000</span> ₽ <small>за м²</small></p>
-        <ul class="checks">
-          <li><svg class="i"><use href="#i-check"/></svg>Покраска стен</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Инженерная доска</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Потолки из гипсокартона</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Крупная плитка, тёплый пол</li>
-        </ul>
-        <p class="ex" data-ex="comfort"></p>
-        <a class="link" href="kalkulyator.html#comfort">Посчитать свою квартиру<svg class="i"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="price">
-        <div class="top"><span class="ic"><svg class="i"><use href="#i-compass"/></svg></span><h3>Под дизайн-проект</h3></div>
-        <p class="who">Если у вас есть проект от дизайнера</p>
-        <p class="sum">от <span data-pm2="design">55 000</span> ₽ <small>за м²</small></p>
-        <ul class="checks">
-          <li><svg class="i"><use href="#i-check"/></svg>Работа по чертежам</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Потолки с подсветкой</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Декоративные стены</li>
-          <li><svg class="i"><use href="#i-check"/></svg>Теневой плинтус</li>
-        </ul>
-        <p class="ex" data-ex="design"></p>
-        <a class="link" href="kalkulyator.html#design">Посчитать свою квартиру<svg class="i"><use href="#i-arrow"/></svg></a>
-      </article>
-    </div>
+    <div class="prices" data-levels="full"></div>
     <p class="note"><svg class="i"><use href="#i-info"/></svg>Материалы покупаются отдельно, по чекам. Вы видите каждую покупку.</p>
-  </div>
-</section>
-
-<section class="sec white">
-  <div class="wrap">
-    <div class="head"><span class="label"><b>02</b> По этапам</span><h2>Сколько стоит каждый этап</h2><p>Уровень «Комфорт», 58 м². Платите после приёмки каждого этапа.</p></div>
-    <div class="stl" id="st"></div>
-  </div>
-</section>
-
-<section class="sec" id="tipovye">
-  <div class="wrap">
-    <div class="head"><span class="label"><b>03</b> Типовые квартиры</span><h2>Студия, одно-, двух- и трёхкомнатная</h2><p>Уровень «Комфорт», бетон. Трёхкомнатная — с двумя санузлами.</p></div>
-    <div class="types" id="tp"></div>
   </div>
 </section>
 
 <section class="sec white" id="rates">
   <div class="wrap">
-    <div class="head"><span class="label"><b>04</b> Расценки</span><h2>Цены на работы</h2><p>Только работы, без материалов. Чем выше уровень, тем строже требования к ровности, поэтому та же работа стоит дороже.</p></div>
+    <div class="head"><span class="label"><b>02</b> Расценки</span><h2>Цены на работы</h2><p>Только работы, без материалов. Чем выше уровень, тем строже требования к ровности, поэтому та же работа стоит дороже.</p></div>
     <div class="pl" id="rt"></div>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
-    <div class="head"><span class="label"><b>05</b> Без сюрпризов</span><h2>Что входит в цену</h2></div>
-    <div class="inout">
-      <div class="yes">
-        <h3><span class="ic ok"><svg class="i"><use href="#i-check"/></svg></span>Входит</h3>
-        <ul>
-          <li>Все работы по смете — от защиты подъезда до уборки</li>
-          <li>Закупка и доставка материалов по согласованному списку</li>
-          <li>Подъём, вынос и вывоз мусора</li>
-          <li>Согласование работ с управляющей компанией</li>
-          <li>Фото- и видеоотчёты, схемы электрики и сантехники</li>
-        </ul>
-      </div>
-      <div class="no">
-        <h3><span class="ic off"><svg class="i"><use href="#i-x"/></svg></span>Не входит</h3>
-        <ul>
-          <li>Сами материалы — оплата по чекам</li>
-          <li>Дизайн-проект</li>
-          <li>Сборка мебели и кухни, установка техники</li>
-          <li>Кондиционеры и вентиляция с рекуперацией</li>
-          <li>Узаконивание перепланировки</li>
-        </ul>
-      </div>
-    </div>
+    <div class="head"><span class="label"><b>03</b> Без сюрпризов</span><h2>Что входит в цену</h2></div>
+    <div class="inout" data-includes></div>
   </div>
 </section>
 
 <section class="sec white">
   <div class="wrap">
-    <div class="head"><span class="label"><b>06</b> Оплата</span><h2>Как платить</h2></div>
+    <div class="head"><span class="label"><b>04</b> Оплата</span><h2>Как платить</h2></div>
     <ol class="steps">
       <li><span class="ic"><svg class="i"><use href="#i-wallet"/></svg></span><h3>Без аванса за работы</h3><p>Первый платёж — после приёмки первого этапа</p></li>
       <li><span class="ic"><svg class="i"><use href="#i-truck"/></svg></span><h3>Материалы на этап вперёд</h3><p>Согласуем список и сумму, закупаем, присылаем чеки</p></li>
@@ -220,37 +147,15 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const O = window.OTVES, fmt = O.fmt;
-  const ref = { area: 58, rooms: 2, baths: 1, height: 2.7, state: 'concrete' };
-  const c = O.compute({ ...ref, ...O.PRESETS.comfort, level: 'comfort' });
-  const max = Math.max(...c.stages.map(s => s.sum));
-  document.getElementById('st').innerHTML = c.stages.map(s => { const pc = s.sum / c.work * 100;
-    return `<div class="st"><span class="n">${String(s.n).padStart(2, '0')}</span><span class="nm">${s.name}</span>
-      <span class="br"><span class="tr"><i style="width:${(s.sum / max * 100).toFixed(1)}%"></i></span><span class="pc">${pc.toFixed(1).replace('.', ',')} %</span></span>
-      <span class="pr">${fmt(s.sum)} ₽</span></div>`; }).join('') +
-    `<div class="st total"><span class="n"></span><span class="nm">Всего за работу</span><span class="br"></span><span class="pr">${fmt(c.work)} ₽</span></div>`;
-
-  const types = [['Студия', 28, 1, 1, 'door'], ['Однокомнатная', 38, 1, 1, 'home'], ['Двухкомнатная', 58, 2, 1, 'sofa'], ['Трёхкомнатная', 80, 3, 2, 'team']];
-  document.getElementById('tp').innerHTML = types.map(([n, a, rooms, baths, i]) => {
-    const t = O.compute({ ...O.PRESETS.comfort, level: 'comfort', area: a, rooms, baths, state: 'concrete' });
-    return `<div class="ty"><span class="ic sm">${ico(i)}</span><span class="a">${a} м²</span><h3>${n}</h3><span class="w">${fmt(Math.round(t.work / 1000) * 1000)} ₽</span><span class="d">${t.days}–${t.days + 15} дней</span></div>`;
-  }).join('');
-
-  const GROUPS = [
-    ['Подготовка и перегородки', 'hammer', ['protect', 'demolition', 'partitions']],
-    ['Электрика', 'bolt', ['panel', 'elPoint', 'lowVoltage', 'ledStrip', 'elFinish']],
-    ['Сантехника и вентиляция', 'drop', ['plumbBath', 'plumbKitchen', 'installation', 'drain', 'vent', 'plumbFinish']],
-    ['Стены', 'wall', ['plaster', 'puttyWall', 'wallpaper', 'puttyPaint', 'paint', 'decor', 'slopes']],
-    ['Полы', 'floor', ['screed', 'floorHeat', 'floorLam', 'floorWood', 'floorTile']],
-    ['Санузел и кухонный фартук', 'bath', ['waterproof', 'tileStd', 'tileLarge', 'tileXL', 'backsplash']],
-    ['Потолки', 'ceiling', ['ceilStretch', 'ceilGkl', 'ceilComplex']],
-    ['Двери, плинтусы, уборка', 'door', ['doorStd', 'doorHidden', 'skirtStd', 'skirtShadow', 'clean']],
-  ];
+  const GROUPS = window.CONTENT.groups.map(g => [g.title, g.icon, g.keys.filter(k => O.R[k])]).filter(g => g[2].length);
+  const L = O.LEVELS.map(l => +l.pm2).filter(Boolean);
+  if (L.length) document.getElementById('pm2s').textContent = L.map(v => Math.round(v / 1000)).join(' / ') + ' тыс. ₽';
   const w = n => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? 'работа' : m >= 2 && m <= 4 && (h < 12 || h > 14) ? 'работы' : 'работ'; };
   document.getElementById('rt').innerHTML = GROUPS.map(([g, i, ks], gi) => `
-    <details class="pg"${gi === 0 ? ' open' : ''}><summary><span class="ic">${ico(i)}</span><span class="tt">${g}<small>${ks.length} ${w(ks.length)}</small></span>${ico('down')}</summary>
+    <details class="pg"${gi === 0 ? ' open' : ''}><summary><span class="ic">${ico(i)}</span><span class="tt">${esc(g)}<small>${ks.length} ${w(ks.length)}</small></span>${ico('down')}</summary>
       <div class="pg-body">
         <div class="pi h"><span>Работа</span><span>Базовый</span><span>Комфорт</span><span>Дизайн-проект</span></div>
-        ${ks.map(k => `<div class="pi"><span class="nm">${O.R[k].name}<small>за ${O.R[k].unit}</small></span>
+        ${ks.map(k => `<div class="pi"><span class="nm">${esc(O.R[k].name)}<small>за ${esc(O.R[k].unit)}</small></span>
           <span class="ps"><span><small>Базовый</small>${fmt(O.rate(k, 'base'))} ₽</span><span><small>Комфорт</small>${fmt(O.rate(k, 'comfort'))} ₽</span><span><small>Дизайн</small>${fmt(O.rate(k, 'design'))} ₽</span></span></div>`).join('')}
       </div></details>`).join('');
 });
