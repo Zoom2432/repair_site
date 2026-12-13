@@ -72,6 +72,12 @@ main{max-width:1200px;margin:0 auto;padding:18px 16px 80px}
 label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);min-width:0}
 label.f>span{font-weight:500}
 input[type=text],input[type=number],input[type=password],input[type=url],input[type=email],select,textarea{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);background:var(--white);border-radius:0;min-height:40px}
+select{-webkit-appearance:none;appearance:none;cursor:pointer;padding-right:36px;text-overflow:ellipsis;
+  background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231F4FD1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;transition:border-color .15s,background-color .15s}
+select:hover{border-color:var(--ink-2,#3a4150);background-color:var(--paper)}
+select:disabled{cursor:default;opacity:.6}
+select option{color:var(--ink,#111);background:var(--white)}
+.ph select{padding-right:28px;background-position:right 8px center;background-size:12px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
 input:read-only{background:var(--paper);color:var(--muted)}
 textarea{resize:vertical;min-height:72px}
@@ -640,7 +646,9 @@ const VIEWS = {
 /* ---------- объект ---------- */
 function objEditor(o) {
   const isNew = NEWOBJ.has(o);
-  const dl = (id, arr) => h('datalist', { id }, arr.map(v => h('option', { value: v })));
+  // выпадающий список: варианты + текущее значение, если его нет в списке
+  const pick = (key, label, arr, empty) => { const v = o[key] || ''; const list = [...(empty ? [['', empty]] : []), ...arr.map(x => [x, x])];
+    if (v && !arr.includes(v)) list.push([v, v]); return fld(o, key, label, 'select', { opts: list }); };
   const file = h('input', { type: 'file', accept: 'image/*', multiple: true, onchange: e => addPhotos(o, [...e.target.files]) });
   const drop = h('label', { class: 'drop' }, file, h('b', null, '+ Добавить фото'), h('br'), h('span', { class: 'muted' }, 'можно выбрать несколько; размер уменьшается автоматически, данные о месте съёмки удаляются'));
   drop.addEventListener('dragover', e => { e.preventDefault(); });
@@ -650,16 +658,13 @@ function objEditor(o) {
       h('div', { class: 'card-h' }, h('span', { class: 'grow' }, o.title || 'Новый объект'),
         h('a', { class: 'btn sm', href: `obekt.html?o=${encodeURIComponent(o.slug)}`, target: '_blank', rel: 'noopener', hidden: isNew }, 'На сайте ↗'),
         h('button', { class: 'btn sm', style: 'border-color:var(--bad);color:var(--bad)', onclick: () => delObject(o) }, 'Удалить объект')),
-      dl('dl-kind', ['Квартира', 'Дом', 'Таунхаус', 'Апартаменты']),
-      dl('dl-state', ['Бетон', 'White box', 'Вторичка', 'Отделка застройщика']),
-      dl('dl-level', levelOpts()),
       h('div', { class: 'grid g2' },
         fld(o, 'title', 'Название', 'text', { ph: 'Квартира в ЖК «…»', on: () => { const b = $('.oi.on b'); if (b) b.textContent = o.title || 'Без названия'; } }),
         fld(o, 'slug', isNew ? 'Адрес страницы (латиница, цифры, дефис)' : 'Адрес страницы (не меняется)', 'text', { ro: !isNew, ph: 'zhk-primer', clean: v => v.toLowerCase().replace(/[\s_]+/g, '-').replace(/[^a-z0-9-]/g, '') }),
         fld(o, 'place', 'Район / город', 'text', { ph: 'Москва, Останкинский' }),
-        fld(o, 'kind', 'Тип', 'text', { list: 'dl-kind' }),
-        fld(o, 'state', 'Исходное состояние', 'text', { list: 'dl-state' }),
-        fld(o, 'level', 'Уровень отделки', 'text', { list: 'dl-level' }),
+        pick('kind', 'Тип', ['Квартира', 'Дом', 'Таунхаус', 'Апартаменты']),
+        pick('state', 'Исходное состояние', ['Бетон', 'White box', 'Отделка застройщика', 'Вторичка', 'Ремонт дома']),
+        pick('level', 'Уровень отделки', levelOpts(), '— не указан —'),
         fld(o, 'period', 'Период работ', 'text', { ph: 'февраль — апрель 2022' }),
         h('div', { class: 'grid g2 g4', style: 'grid-column:1/-1' },
           fld(o, 'year', 'Год', 'num', { step: 1 }), fld(o, 'area', 'Площадь, м²', 'num', { min: 0 }),
