@@ -303,7 +303,7 @@ function openViewer(list, start) {
 /* ---------- сборка страницы ---------- */
 document.body.insertAdjacentHTML('afterbegin', header(document.body.dataset.page || ''));
 document.body.insertAdjacentHTML('beforeend', footer());
-if (!document.body.classList.contains('no-bar')) document.body.insertAdjacentHTML('beforeend', bottomBar());
+// нижняя панель «Позвонить / Рассчитать» отключена по просьбе заказчика (функция bottomBar оставлена)
 
 /* ---------- плавное раскрытие: все <details> на сайте и меню ----------
    Высота блока анимируется от текущей до конечной, содержимое плавно проявляется.

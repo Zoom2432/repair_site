@@ -27,8 +27,7 @@
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + 16px)}
-body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 var(--f-sans);-webkit-tap-highlight-color:transparent;
-  padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))} /* место под нижнюю панель на телефоне */
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 var(--f-sans);-webkit-tap-highlight-color:transparent}
 body.no-bar{padding-bottom:0}
 img{max-width:100%;height:auto;display:block}
 a{color:var(--blue)}
