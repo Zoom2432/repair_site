@@ -460,20 +460,25 @@ function typo(root) {
    <form data-send="Тема письма" [data-extra="имяФункции"]>
    поля с data-f="Подпись в письме"; телефон — data-f + type=tel (обязателен), согласие — .consent input.
    data-extra — функция в window, которая возвращает доп. строки письма (например, расчёт калькулятора). */
-const LEAD_URL = 'https://formsubmit.co/ajax/' + (CT.leadEmail || EMAIL);
+// На своём хостинге (statov.ru) заявки принимает api/lead.php; на GitHub Pages PHP нет — там старый способ через FormSubmit.
+const LEAD_STATIC = /github\.io$/.test(location.hostname);
+const LEAD_URL = LEAD_STATIC ? 'https://formsubmit.co/ajax/' + (CT.leadEmail || EMAIL) : 'api/lead.php';
 async function sendLead(subject, fields, file) {
   const fd = new FormData();
-  fd.append('_subject', subject);
-  fd.append('_template', 'table');
-  fd.append('_captcha', 'false');
-  Object.entries(fields).forEach(([k, v]) => { if (v !== '' && v != null) fd.append(k, v); });
-  if (file) fd.append('attachment', file);
+  const clean = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== '' && v != null));
+  if (LEAD_STATIC) {
+    fd.append('_subject', subject); fd.append('_template', 'table'); fd.append('_captcha', 'false');
+    Object.entries(clean).forEach(([k, v]) => fd.append(k, v));
+    if (file) fd.append('attachment', file);
+  } else {
+    fd.append('subject', subject); fd.append('fields', JSON.stringify(clean));
+    if (file) fd.append('file', file);
+  }
   const r = await fetch(LEAD_URL, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || 'HTTP ' + r.status);
+  if (!r.ok || !(j.ok === true || String(j.success) === 'true')) throw new Error(j.error || j.message || 'HTTP ' + r.status);
   return j;
-}
-function initLeadForm(f) {
+}function initLeadForm(f) {
   const btn = f.querySelector('button[type=submit]'), ok = f.querySelector('.form-ok');
   const label = btn.innerHTML;
   let err = f.querySelector('.form-err');

@@ -1,0 +1,5 @@
+# Служебные файлы не открываются из интернета
+<FilesMatch "^(lib|setpass)\.php$">
+  Require all denied
+</FilesMatch>
+Options -Indexes

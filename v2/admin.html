@@ -208,7 +208,7 @@ details>summary{cursor:pointer;font-weight:500;min-height:40px;display:flex;alig
 <header class="top">
   <div class="top-in">
     <span class="brand">Статов. Ремонт · <span>админка</span></span>
-    <a class="site" id="site" href="https://zoom2432.github.io/repair_site/v2/index.html" target="_blank" rel="noopener">Открыть сайт ↗</a>
+    <a class="site" id="site" href="index.html" target="_blank" rel="noopener">Открыть сайт ↗</a>
     <div class="acts" id="acts" hidden>
       <span id="dirty" aria-live="polite"></span>
       <button class="btn" id="reset" type="button" disabled>Отменить все изменения</button>
@@ -226,13 +226,17 @@ details>summary{cursor:pointer;font-weight:500;min-height:40px;display:flex;alig
 'use strict';
 /* ======================================================================
    Админка «Статов. Ремонт».
-   Читает v2/data/content.js из репозитория на GitHub, даёт его править
-   и сохраняет одним коммитом (вместе с новыми/удалёнными фото).
-   ?local=1 — проверка без GitHub: данные с локального сервера, вместо
+   Читает data/content.js с сервера сайта (api/admin.php), даёт его править
+   и сохраняет сразу на сервер вместе с новыми/удалёнными фото.
+   Вход — по паролю, пароль проверяет сервер.
+   ?local=1 — проверка без сервера: данные с локального сервера, вместо
    сохранения показывается список изменений.
    ====================================================================== */
-const REPO = 'Zoom2432/repair_site', BRANCH = 'main', CPATH = 'v2/data/content.js', MEDIA = 'media/objects/';
-const SITE_BASE = 'https://zoom2432.github.io/repair_site/v2/';
+const API = 'api/admin.php', MEDIA = 'media/objects/';
+// адрес сайта (для показа ссылок на объекты) и где лежат фото относительно админки
+const SITE_BASE = location.href.replace(/[^/]*([?#].*)?$/, '');
+const MROOT = /\/v2\/[^/]*$/.test(location.pathname) ? '../' : '';
+const ON_GH = /github\.io$/.test(location.hostname);
 const LOCAL = new URLSearchParams(location.search).has('local');
 const YEAR = new Date().getFullYear();
 /* запасной список иконок, если не удалось прочитать assets/v2.js */
@@ -265,7 +269,7 @@ const STATE_RU = { 'White box': 'Белая отделка (white box)' };
 const HEIC_MSG = 'Это фото в формате HEIC (iPhone). Откройте его в галерее и отправьте/сохраните как JPEG, или в настройках камеры iPhone выберите «Наиболее совместимый».';
 const NET_MSG = 'Нет связи с интернетом. Проверьте подключение и нажмите «Сохранить» ещё раз — правки не потеряны.';
 
-let D = null, ORIG = '', HEAD = '', BASE = null, FILE_SHA = null;
+let D = null, ORIG = '', HEAD = '', VERSION = '';
 let TAB = (location.hash.slice(1) in Object.fromEntries(SHOWN_TABS)) ? location.hash.slice(1) : 'objects';
 let CUR = 0;                    // выбранный объект
 let NEWOBJ = new WeakSet();     // объекты, ещё не сохранённые на сайт (у них можно менять адрес)
@@ -298,11 +302,7 @@ const blank = s => !String(s ?? '').trim();
 const short = (s, n = 40) => { s = String(s ?? '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const plural = (n, a, b, c) => { const m = n % 10, mm = n % 100; return m === 1 && mm !== 11 ? a : m >= 2 && m <= 4 && (mm < 12 || mm > 14) ? b : c; };
 const narrow = () => matchMedia('(max-width: 959px)').matches;
-const store = {
-  get() { try { return localStorage.getItem('statov_admin_token') || ''; } catch (e) { return ''; } },
-  set(v) { try { v ? localStorage.setItem('statov_admin_token', v) : localStorage.removeItem('statov_admin_token'); } catch (e) {} }
-};
-let TOKEN = store.get();
+try { localStorage.removeItem('statov_admin_token'); } catch (e) {} // ключ GitHub из старой версии админки больше не нужен
 /* имя в родительном падеже — для «Удалить отзыв Ольги?» (только для одного слова) */
 function genName(n) {
   n = String(n || '').trim();
@@ -374,21 +374,18 @@ addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.r
 /* высота шапки — чтобы выбранный объект не прятался под ней */
 new ResizeObserver(() => document.documentElement.style.setProperty('--toph', $('.top').offsetHeight + 'px')).observe($('.top'));
 
-/* ---------- GitHub ---------- */
-async function gh(path, opt = {}) {
-  const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', Authorization: 'Bearer ' + TOKEN };
-  if (opt.body) headers['Content-Type'] = 'application/json';
+/* ---------- сервер ---------- */
+async function api(a, body) {
   let r;
-  try { r = await fetch('https://api.github.com' + path, { method: opt.method || 'GET', headers, body: opt.body && JSON.stringify(opt.body), cache: 'no-store' }); }
+  const opt = { cache: 'no-store', credentials: 'same-origin' };
+  if (body) { opt.method = 'POST'; opt.body = body; opt.headers = { 'X-Admin': '1' }; }
+  try { r = await fetch(API + '?a=' + a, opt); }
   catch (e) { const err = new Error('нет связи с интернетом'); err.network = true; throw err; }
-  if (!r.ok) {
-    let m = ''; try { m = (await r.json()).message; } catch (e) {}
-    const err = new Error(m || r.statusText); err.status = r.status; throw err;
-  }
-  return r.status === 204 ? null : r.json();
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok || !j.ok) { const err = new Error(j.error || r.statusText || 'ошибка сервера'); err.status = r.status; err.conflict = !!j.conflict; throw err; }
+  return j;
 }
-const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
-const blobB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); });
+const form = o => { const fd = new FormData(); Object.entries(o).forEach(([k, v]) => fd.append(k, v)); return fd; };
 const errText = e => e.network ? 'нет связи с интернетом. Проверьте подключение и попробуйте ещё раз' : e.message;
 
 function parseContent(txt) {
@@ -430,11 +427,8 @@ async function load() {
     try { txt = await (await fetch('data/content.js?t=' + Date.now(), { cache: 'no-store' })).text(); }
     catch (e) { const err = new Error('нет связи'); err.network = true; throw err; }
   } else {
-    const ref = await gh(`/repos/${REPO}/git/ref/heads/${BRANCH}`);
-    BASE = ref.object.sha;
-    const f = await gh(`/repos/${REPO}/contents/${CPATH}?ref=${BASE}`);
-    FILE_SHA = f.sha;
-    txt = b64dec(f.content);
+    const j = await api('load');
+    txt = j.content; VERSION = j.version;
   }
   const X = parseContent(txt);
   normalize(X);
@@ -448,41 +442,7 @@ async function load() {
 }
 if (LOCAL) $('#site').href = 'index.html';
 
-/* ---------- вход по паролю ----------
-   Временное решение, пока сайт на GitHub Pages (без своего сервера).
-   Ключ GitHub шифруется паролем (PBKDF2 + AES-GCM) и лежит на сайте в data/admin-key.json.
-   Пароль никуда не отправляется: он только расшифровывает ключ в браузере.
-   Поэтому пароль должен быть длинным — зашифрованный файл может скачать кто угодно. */
-const KEY_PATH = 'v2/data/admin-key.json';
-const ITER = 600000;
-const u8b64 = a => btoa(String.fromCharCode(...a));
-const b64u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function passKey(pass, salt, iter) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-}
-async function sealToken(token, pass) {
-  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await passKey(pass, salt, ITER), new TextEncoder().encode(token));
-  return { v: 1, iter: ITER, salt: u8b64(salt), iv: u8b64(iv), data: u8b64(new Uint8Array(data)) };
-}
-async function openToken(k, pass) {
-  const key = await passKey(pass, b64u8(k.salt), k.iter);
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(k.iv) }, key, b64u8(k.data));
-  return new TextDecoder().decode(plain);
-}
-async function fetchKeyFile() {
-  try { const r = await fetch('data/admin-key.json?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; }
-  catch (e) { return null; }
-}
-// сохранить зашифрованный ключ на сайт (нужен действующий TOKEN)
-async function saveKeyFile(pass) {
-  const k = await sealToken(TOKEN, pass);
-  let sha;
-  try { sha = (await gh(`/repos/${REPO}/contents/${KEY_PATH}?ref=${BRANCH}`)).sha; } catch (e) { if (e.status !== 404) throw e; }
-  const content = btoa(unescape(encodeURIComponent(JSON.stringify(k, null, 1) + '\n')));
-  await gh(`/repos/${REPO}/contents/${KEY_PATH}`, { method: 'PUT', body: { message: 'Админка: пароль для входа', content, branch: BRANCH, ...(sha ? { sha } : {}) } });
-}
+/* ---------- пароль ---------- */
 /* поле пароля с кнопкой «показать» */
 function secret(inp) {
   const b = h('button', { type: 'button', class: 'eye', 'aria-pressed': 'false', 'aria-label': 'Показать введённое' }, 'показать');
@@ -494,7 +454,7 @@ function passFields(submit) {
   const p1 = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'не короче 10 символов' });
   const p2 = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'ещё раз' });
   if (submit) onEnter([p1, p2], submit);
-  // '' — оба поля пустые (пароль не задаётся), null — всё верно, иначе текст ошибки
+  // '' — оба поля пустые, null — всё верно, иначе текст ошибки
   const check = () => {
     const a = p1.value, b = p2.value;
     if (!a && !b) return '';
@@ -503,20 +463,20 @@ function passFields(submit) {
     if (!b) return 'Повторите пароль во втором поле.';
     return a !== b ? 'Пароли не совпадают.' : null;
   };
-  return { p1, p2, check, els: [h('label', { class: 'f' }, h('span', null, 'Пароль для входа'), secret(p1)), h('label', { class: 'f' }, h('span', null, 'Повторите пароль'), secret(p2))] };
+  return { p1, p2, check, els: [h('label', { class: 'f' }, h('span', null, 'Новый пароль'), secret(p1)), h('label', { class: 'f' }, h('span', null, 'Повторите пароль'), secret(p2))] };
 }
 function passwordModal() {
   const err = h('p', { class: 'err-t', hidden: true });
   let m;
   const pf = passFields(() => m && m.querySelector('.btn.primary').click());
   const fail = t => { err.textContent = t; err.hidden = false; return false; };
-  m = modal('Пароль для входа', h('div', null,
-    h('p', { style: 'margin-bottom:10px' }, 'После этого в админку можно входить по паролю с любого устройства. Старый пароль перестанет работать.'), pf.els, err),
+  m = modal('Сменить пароль', h('div', null,
+    h('p', { style: 'margin-bottom:10px' }, 'Новый пароль начнёт действовать сразу. На других устройствах админка попросит войти заново.'), pf.els, err),
     [['Сохранить пароль', async () => {
       const bad = pf.check(); if (bad !== null) return fail(bad || 'Введите пароль.');
       err.hidden = true;
-      try { await saveKeyFile(pf.p1.value); toast('Пароль сохранён. Начнёт работать на сайте через 1–3 минуты.', 'ok', 7000); }
-      catch (e) { return fail('Не получилось сохранить пароль: ' + errText(e) + '.'); }
+      try { await api('password', form({ password: pf.p1.value })); toast('Пароль изменён.', 'ok', 6000); }
+      catch (e) { return fail('Не получилось сменить пароль: ' + errText(e) + '.'); }
     }, 'primary'], ['Отмена']], { focus: pf.p1 });
   return m;
 }
@@ -524,15 +484,16 @@ const loadErr = e => e.network ? 'Нет связи с интернетом. П�
 
 /* ---------- вход ---------- */
 function hideWork() { $('#tabs').hidden = true; $('#acts').hidden = true; $('#logout').hidden = true; $('#pass').hidden = true; }
-async function loginView(err, mode) {
+function noPasswordView() {
   hideWork();
-  if (mode !== 'token') {
-    const k = await fetchKeyFile();
-    if (k) return passLoginView(k, err);
-  }
-  tokenLoginView(err);
+  $('#app').replaceChildren(h('section', { class: 'login' },
+    h('h2', null, 'Пароль ещё не задан'),
+    h('div', { class: 'card', style: 'margin-top:14px' },
+      h('p', null, 'Пароль для входа задаётся один раз с компьютера, где настроен доступ к хостингу. Откройте PowerShell и выполните:'),
+      h('pre', { class: 'mono', style: 'white-space:pre-wrap;background:var(--bg);padding:10px;margin:10px 0;font-size:13px' }, 'ssh -t -i $HOME\\.ssh\\statov_regru u3774813@31.31.197.28 "php www/statov.ru/api/setpass.php"'),
+      h('p', { class: 'muted' }, 'Введите пароль два раза (при вводе символы не видны) и обновите эту страницу.'))));
 }
-function passLoginView(k, err) {
+function loginView(err) {
   hideWork();
   const inp = h('input', { type: 'password', autocomplete: 'current-password', id: 'lpass' });
   const rem = h('input', { type: 'checkbox', checked: true });
@@ -544,16 +505,16 @@ function passLoginView(k, err) {
     if (btn.disabled) return;
     if (!inp.value) { showErr('Введите пароль.'); return inp.focus(); }
     errEl.hidden = true; btn.disabled = true; btn.textContent = 'Проверяю…';
-    let t;
-    try { t = await openToken(k, inp.value); }
-    catch (e) { idle(); showErr('Неверный пароль. Проверьте раскладку клавиатуры (русская/английская) и Caps Lock.'); inp.focus(); inp.select(); return; }
-    TOKEN = t; if (rem.checked) store.set(t);
-    try { await load(); }
+    try { await api('login', form({ password: inp.value, remember: rem.checked ? '1' : '' })); }
     catch (e) {
-      TOKEN = ''; store.set(''); idle();
-      if (e.status === 401) return tokenLoginView('Пароль верный, но ключ GitHub больше не действует (истёк срок или его удалили). Создайте новый ключ и задайте пароль заново.');
-      showErr(loadErr(e));
+      idle();
+      showErr(e.status === 403 ? 'Неверный пароль. Проверьте раскладку клавиатуры (русская/английская) и Caps Lock.'
+        : e.status === 429 ? 'Слишком много попыток. Подождите 15 минут и попробуйте снова.'
+        : e.status === 409 ? 'Пароль ещё не задан.' : loadErr(e));
+      inp.focus(); inp.select(); return;
     }
+    try { await load(); }
+    catch (e) { idle(); showErr(loadErr(e)); }
   };
   btn.onclick = go;
   onEnter([inp], go);
@@ -561,62 +522,13 @@ function passLoginView(k, err) {
     h('h2', null, 'Вход в админку'),
     h('div', { class: 'card', style: 'margin-top:14px' },
       h('label', { class: 'f' }, h('span', null, 'Пароль'), secret(inp)),
-      h('label', { class: 'ck' }, rem, 'Запомнить на этом устройстве'),
-      btn, errEl,
-      h('p', { class: 'muted', style: 'margin-top:12px' }, 'Забыли пароль? ', h('a', { href: '#', onclick: e => { e.preventDefault(); tokenLoginView(); } }, 'Войдите по ключу GitHub'), ' и задайте новый.'))));
-  setTimeout(() => inp.focus(), 50);
-}
-function tokenLoginView(err) {
-  hideWork();
-  const inp = h('input', { type: 'password', placeholder: 'github_pat_…', autocomplete: 'off', spellcheck: 'false', id: 'ltoken' });
-  const errEl = h('p', { class: 'err-t', role: 'alert' }, err || ''); errEl.hidden = !err;
-  const showErr = m => { errEl.textContent = m; errEl.hidden = false; };
-  const rem = h('input', { type: 'checkbox', checked: true });
-  const btn = h('button', { class: 'btn primary', type: 'button', style: 'width:100%;margin-top:6px' }, 'Войти');
-  const idle = () => { btn.disabled = false; btn.textContent = 'Войти'; };
-  const go = async () => {
-    if (btn.disabled) return;
-    const v = inp.value.trim(); if (!v) { showErr('Вставьте ключ доступа.'); return inp.focus(); }
-    const bad = pf.check(); if (bad) return showErr(bad);
-    errEl.hidden = true; btn.disabled = true; btn.textContent = 'Проверяю…';
-    TOKEN = v; if (rem.checked) store.set(v);
-    try { await load(); }
-    catch (e) {
-      TOKEN = ''; store.set(''); idle();
-      return showErr(e.status === 401 ? 'Ключ не подошёл: проверьте, что скопировали его целиком и срок не истёк.' : e.status === 404 || e.status === 403 ? 'У этого ключа нет доступа к репозиторию ' + REPO + '. Проверьте шаги 4–5.' : loadErr(e));
-    }
-    if (pf.p1.value) {
-      try { await saveKeyFile(pf.p1.value); toast('Пароль сохранён. Входить по нему можно будет через 1–3 минуты.', 'ok', 8000); }
-      catch (e) { toast('Вход выполнен, но пароль сохранить не удалось: ' + errText(e), 'err', 9000); }
-    }
-  };
-  const pf = passFields(go);
-  btn.onclick = go;
-  onEnter([inp], go);
-  $('#app').replaceChildren(h('section', { class: 'login' },
-    h('h2', null, 'Вход в админку'),
-    h('p', { style: 'margin:8px 0 14px' }, 'Админка сохраняет изменения прямо в файлы сайта на GitHub. Для входа нужен ключ доступа — его создают один раз.'),
-    h('div', { class: 'card' },
-      h('ol', null,
-        h('li', null, 'Войдите на github.com под владельцем репозитория ', h('b', null, REPO), '.'),
-        h('li', null, 'Откройте ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'страницу создания ключа'), ' (Settings → Developer settings → Fine-grained tokens → Generate new token).'),
-        h('li', null, 'Token name — например, «Админка сайта». Expiration — на сколько выдать ключ (можно 1 год).'),
-        h('li', null, 'Repository access → ', h('b', null, 'Only select repositories'), ' → выберите ', h('b', null, 'repair_site'), '.'),
-        h('li', null, 'Permissions → Repository permissions → ', h('b', null, 'Contents: Read and write'), '. Остальное не трогайте.'),
-        h('li', null, 'Нажмите Generate token, скопируйте ключ (начинается с github_pat_) и вставьте ниже.')),
-      h('label', { class: 'f', style: 'margin-top:12px' }, h('span', null, 'Ключ доступа'), secret(inp)),
-      h('div', { style: 'margin:16px 0 4px;padding-top:14px;border-top:1px dashed var(--line)' },
-        h('b', null, 'Чтобы дальше входить по паролю'),
-        h('p', { class: 'muted', style: 'margin:4px 0 10px' }, 'Придумайте пароль — ключ сохранится на сайте в зашифрованном виде, и с любого устройства будет достаточно пароля. Можно пропустить.')),
-      h('div', { class: 'grid' }, pf.els),
-      h('label', { class: 'ck' }, rem, 'Запомнить на этом устройстве'),
-      btn, errEl,
-      h('p', { class: 'muted', style: 'margin-top:10px' }, 'Ключ хранится только в этом браузере и никуда, кроме GitHub, не отправляется. Не пересылайте его другим людям. На чужом компьютере снимите галочку «Запомнить».'))));
+      h('label', { class: 'ck' }, rem, 'Запомнить на этом устройстве (на 30 дней)'),
+      btn, errEl)));
   setTimeout(() => inp.focus(), 50);
 }
 $('#pass').onclick = () => passwordModal();
 $('#logout').onclick = () => {
-  const out = () => { TOKEN = ''; store.set(''); D = null; ORIG = ''; PEND.clear(); DEL.clear(); loginView(); };
+  const out = async () => { try { await api('logout', form({})); } catch (e) {} D = null; ORIG = ''; PEND.clear(); DEL.clear(); loginView(); };
   if (isDirty()) ask('Выйти без сохранения?', 'Есть несохранённые изменения — они пропадут.', 'Выйти', out, 'danger'); else out();
 };
 
@@ -756,7 +668,7 @@ function render() {
   changed();
 }
 
-const thumb = (o, p) => (PEND.get(p) || {}).url || THUMB.get(o.slug + '/' + p.n) || `../${MEDIA}${o.slug}/${p.n}-sm.jpg${p.v ? '?v=' + p.v : ''}`;
+const thumb = (o, p) => (PEND.get(p) || {}).url || THUMB.get(o.slug + '/' + p.n) || `${MROOT}${MEDIA}${o.slug}/${p.n}-sm.jpg${p.v ? '?v=' + p.v : ''}`;
 const origObj = slug => JSON.parse(ORIG).objects.find(x => x.slug === slug);
 const levelTitle = k => (D.levels.find(l => l.key === k) || {}).title || k;
 /* превью ответа так, как его покажет сайт */
@@ -1331,7 +1243,7 @@ function startSave() {
     lines.length ? h('ul', null, lines.map(x => h('li', null, x))) : h('p', { class: 'muted', style: 'margin:8px 0' }, 'Только пустые строчки — они будут убраны.'),
     em.length ? h('p', { class: 'hint' }, 'Пустые строчки будут убраны: ', em.map(x => `${x.where} (${x.n})`).join(', '), '.') : null,
     warn.length ? h('div', { class: 'wbox' }, warn.map(w => h('div', null, w))) : null,
-    LOCAL ? null : h('p', { class: 'muted', style: 'margin-top:8px' }, 'На сайте изменения появятся через 1–3 минуты после сохранения.')),
+    LOCAL ? null : h('p', { class: 'muted', style: 'margin-top:8px' }, 'На сайте изменения появятся сразу после сохранения.')),
     [['Сохранить', () => {
       if (em.length) { em.forEach(a => a.apply()); render(); }
       if (LOCAL) localResult(); else doSave(false);
@@ -1352,45 +1264,22 @@ async function doSave(force) {
   const P = plan();
   busy = true; changed();
   try {
-    progress('Проверяю, не менялся ли сайт…');
-    const ref = await gh(`/repos/${REPO}/git/ref/heads/${BRANCH}`);
-    const head = ref.object.sha;
-    if (!force && head !== BASE) {
-      const f = await gh(`/repos/${REPO}/contents/${CPATH}?ref=${head}`);
-      if (f.sha !== FILE_SHA) { const e = new Error('conflict'); e.conflict = true; throw e; }
-    }
-    const commit = await gh(`/repos/${REPO}/git/commits/${head}`);
-    let existing = null;
-    if (P.del.length) {
-      const t = await gh(`/repos/${REPO}/git/trees/${commit.tree.sha}?recursive=1`);
-      if (!t.truncated) existing = new Set(t.tree.map(x => x.path));
-    }
-    const tree = [];
-    const txt = serialize();
-    const cb = await gh(`/repos/${REPO}/git/blobs`, { method: 'POST', body: { content: txt, encoding: 'utf-8' } });
-    tree.push({ path: CPATH, mode: '100644', type: 'blob', sha: cb.sha });
-    for (let i = 0; i < P.add.length; i++) {
-      progress(`Загружаю фото: файл ${i + 1} из ${P.add.length}…`);
-      const b = await gh(`/repos/${REPO}/git/blobs`, { method: 'POST', body: { content: await blobB64(P.add[i].blob), encoding: 'base64' } });
-      tree.push({ path: P.add[i].path, mode: '100644', type: 'blob', sha: b.sha });
-    }
-    P.del.forEach(p => { if (!existing || existing.has(p)) tree.push({ path: p, mode: '100644', type: 'blob', sha: null }); });
-    progress('Сохраняю…');
-    const nt = await gh(`/repos/${REPO}/git/trees`, { method: 'POST', body: { base_tree: commit.tree.sha, tree } });
-    const nc = await gh(`/repos/${REPO}/git/commits`, { method: 'POST', body: { message: P.msg, tree: nt.sha, parents: [head] } });
-    await gh(`/repos/${REPO}/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: { sha: nc.sha, force: false } });
-    BASE = nc.sha; FILE_SHA = cb.sha; ORIG = JSON.stringify(D);
+    const fd = form({ content: serialize(), base: VERSION, force: force ? '1' : '', del: JSON.stringify(P.del) });
+    P.add.forEach(x => { fd.append('photo[]', x.blob, x.path.split('/').pop()); fd.append('photoPath[]', x.path); });
+    progress(P.add.length ? `Загружаю фото (${P.nAdd}) и сохраняю…` : 'Сохраняю…');
+    const j = await api('save', fd);
+    VERSION = j.version; ORIG = JSON.stringify(D);
     D.objects.forEach(o => o.photos.forEach(p => { const r = PEND.get(p); if (r) THUMB.set(o.slug + '/' + p.n, r.url); }));
     PEND.clear(); DEL.clear(); NEWOBJ = new WeakSet(); SLUGMAN = new WeakSet(); FIT_UNDO = {};
     busy = false; render();
-    modal('Сохранено', h('p', null, 'Изменения отправлены. На сайте они появятся через 1–3 минуты. Если страница сайта показывает старое — обновите её ещё раз чуть позже.'), [['Хорошо', null, 'primary']]);
+    modal('Сохранено', h('p', null, 'Изменения уже на сайте. Если открытая страница сайта показывает старое — обновите её (данные могут обновиться в течение минуты).'), [['Хорошо', null, 'primary']]);
   } catch (e) {
     busy = false; changed();
-    if (e.conflict || e.status === 409 || e.status === 422) conflictModal();
+    if (e.conflict) conflictModal();
     else if (e.network) modal('Нет связи', h('p', null, NET_MSG));
-    else if (e.status === 401 || e.status === 403)
-      modal('Нет доступа', h('p', null, 'GitHub не принял ключ: возможно, истёк срок или у ключа нет права «Contents: Read and write». Правки пока на месте: не закрывайте страницу, войдите с новым ключом в другой вкладке и задайте пароль, потом нажмите «Сохранить» здесь ещё раз.'));
-    else modal('Не получилось сохранить', h('p', null, 'GitHub ответил ошибкой: ' + e.message + '. Подождите минуту и нажмите «Сохранить» ещё раз — правки не потеряны, пока вы не закрыли страницу.'));
+    else if (e.status === 401)
+      modal('Нужно войти заново', h('p', null, 'Вход истёк или пароль сменили на другом устройстве. Правки пока на месте: не закрывайте эту страницу, откройте админку в новой вкладке, войдите там, затем вернитесь сюда и нажмите «Сохранить» ещё раз.'));
+    else modal('Не получилось сохранить', h('p', null, 'Сервер ответил: ' + e.message + '. Подождите минуту и нажмите «Сохранить» ещё раз — правки не потеряны, пока вы не закрыли страницу.'));
   }
 }
 function conflictModal() {
@@ -1424,14 +1313,23 @@ $('#reset').onclick = resetAll;
 /* ---------- старт ---------- */
 (async () => {
   if (typeof makeEngine !== 'function') { $('#app').textContent = 'Не загрузился assets/engine.js'; return; }
-  if (!LOCAL && !TOKEN) return loginView();
-  $('#app').replaceChildren(h('p', { class: 'muted' }, 'Загружаю данные сайта…'));
-  try { await load(); }
-  catch (e) {
-    if (LOCAL) { $('#app').textContent = 'Ошибка загрузки: ' + e.message; return; }
-    if (e.status === 401) { TOKEN = ''; store.set(''); return loginView('Сохранённый ключ больше не действует. Войдите заново.'); }
-    loginView(loadErr(e));
+  if (ON_GH) {
+    $('#app').replaceChildren(h('section', { class: 'login' }, h('h2', null, 'Админка переехала'),
+      h('p', { style: 'margin-top:10px' }, 'Сайт теперь живёт на своём хостинге. Админка: ', h('a', { href: 'https://statov.ru/admin.html' }, 'statov.ru/admin.html'), '.')));
+    return;
   }
+  if (LOCAL) {
+    try { await load(); } catch (e) { $('#app').textContent = 'Ошибка загрузки: ' + e.message; }
+    return;
+  }
+  $('#app').replaceChildren(h('p', { class: 'muted' }, 'Загружаю…'));
+  let st;
+  try { st = await api('status'); }
+  catch (e) { $('#app').replaceChildren(h('p', { class: 'err-t' }, loadErr(e))); return; }
+  if (!st.hasPassword) return noPasswordView();
+  if (!st.auth) return loginView();
+  try { await load(); }
+  catch (e) { if (e.status === 401) return loginView(); loginView(loadErr(e)); }
 })();
 </script>
 </body>
