@@ -251,6 +251,9 @@ const TABS = [
   ['objects', 'Объекты'], ['reviews', 'Отзывы'], ['levels', 'Сколько стоит ремонт'], ['works', 'Цены на работы'],
   ['calc', 'Калькулятор'], ['faq', 'Частые вопросы'], ['texts', 'Контакты и тексты']
 ];
+// Скрытые разделы: вкладка не показывается, но код и данные остаются. Чтобы вернуть — убрать ключ из списка.
+const HIDDEN_TABS = new Set(['calc']);
+const SHOWN_TABS = TABS.filter(([k]) => !HIDDEN_TABS.has(k));
 const SECT = { contacts: 'контакты', facts: 'цифры', levels: 'уровни и цены за м²', presets: 'наборы уровней', includes: 'что входит в цену',
   steps: 'как работаем', guarantees: 'гарантии', faq: 'вопросы', stages: 'этапы', works: 'прайс работ', groups: 'разделы прайса',
   calc: 'калькулятор', objects: 'объекты', reviews: 'отзывы' };
@@ -263,7 +266,7 @@ const HEIC_MSG = 'Это фото в формате HEIC (iPhone). Открой�
 const NET_MSG = 'Нет связи с интернетом. Проверьте подключение и нажмите «Сохранить» ещё раз — правки не потеряны.';
 
 let D = null, ORIG = '', HEAD = '', BASE = null, FILE_SHA = null;
-let TAB = (location.hash.slice(1) in Object.fromEntries(TABS)) ? location.hash.slice(1) : 'objects';
+let TAB = (location.hash.slice(1) in Object.fromEntries(SHOWN_TABS)) ? location.hash.slice(1) : 'objects';
 let CUR = 0;                    // выбранный объект
 let NEWOBJ = new WeakSet();     // объекты, ещё не сохранённые на сайт (у них можно менять адрес)
 let SLUGMAN = new WeakSet();    // у нового объекта адрес исправлен вручную — больше не подставляем из названия
@@ -745,8 +748,8 @@ function render() {
   closePop();
   const go = k => { TAB = k; history.replaceState(null, '', '#' + k); render(); scrollTo(0, 0); };
   const nav = $('#tabs');
-  nav.replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', 'aria-selected': String(k === TAB), 'aria-current': k === TAB ? 'page' : null, onclick: () => go(k) }, t)),
-    h('label', { class: 'tabsel' }, 'Раздел:', h('select', { onchange: e => go(e.target.value) }, TABS.map(([k, t]) => h('option', { value: k, selected: k === TAB }, t)))));
+  nav.replaceChildren(...SHOWN_TABS.map(([k, t]) => h('button', { type: 'button', 'aria-selected': String(k === TAB), 'aria-current': k === TAB ? 'page' : null, onclick: () => go(k) }, t)),
+    h('label', { class: 'tabsel' }, 'Раздел:', h('select', { onchange: e => go(e.target.value) }, SHOWN_TABS.map(([k, t]) => h('option', { value: k, selected: k === TAB }, t)))));
   const v = VIEWS[TAB]();
   $('#app').replaceChildren(LOCAL ? h('div', { class: 'banner' }, 'Локальный режим проверки: данные взяты с этого компьютера, кнопка «Сохранить» ничего не отправляет, а только показывает список изменений.') : '', v);
   document.querySelectorAll('textarea.line').forEach(autoH);
